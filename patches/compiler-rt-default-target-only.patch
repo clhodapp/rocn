@@ -1,0 +1,17 @@
+Build compiler-rt for the default target only.
+
+The runtimes build otherwise also builds the i386 builtins with -m32,
+which needs 32-bit glibc headers that the Nix toolchain does not have.
+The runtimes build passes COMPILER_RT_* variables through to the
+builtins build.
+
+--- a/compiler/pre_hook_amd-llvm.cmake
++++ b/compiler/pre_hook_amd-llvm.cmake
+@@ -99,6 +99,7 @@
+ # disabling more explicitly after a bug fix enabled.
+ set(LLVM_INCLUDE_BENCHMARKS OFF)
+ set(LLVM_TARGETS_TO_BUILD "AMDGPU;Native;SPIRV" CACHE STRING "Enable LLVM Targets" FORCE)
++set(COMPILER_RT_DEFAULT_TARGET_ONLY ON CACHE BOOL "Build compiler-rt for the default target only" FORCE)
+
+ # Packaging.
+ set(PACKAGE_VENDOR "AMD" CACHE STRING "Vendor" FORCE)

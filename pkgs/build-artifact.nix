@@ -27,6 +27,9 @@
   pkg-config,
   jq,
   cmake-purifier,
+  stdenv,
+  # The GCC prefix that prebuilt.sh names in clang's config file.
+  gcc-prefix,
   # The Python environment of TheRock's requirements.txt
   # (therock-python).
   python,
@@ -89,6 +92,13 @@ let
   # sub-build, in the lock run and in the sandbox.
   parallelLevel = "16";
 
+  # Read by prebuilt.sh, in the lock run and in the sandbox.
+  clangConfig = {
+    ROCN_GCC_PREFIX = "${gcc-prefix}";
+    ROCN_TRIPLES = "${stdenv.hostPlatform.parsed.cpu.name}-unknown-linux-gnu ${stdenv.hostPlatform.parsed.cpu.name}-pc-linux-gnu";
+    ROCN_DYNAMIC_LINKER = stdenv.cc.bintools.dynamicLinker;
+  };
+
   nativeBuildInputs = [
     ninja
     git
@@ -136,6 +146,7 @@ let
     # the lockfile does not record.
     CMAKE_GENERATOR = "Ninja";
     CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
+    inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
   };
 
   passthru = {
@@ -161,6 +172,7 @@ else
     # The lock run sets the same generator in lockShell.
     CMAKE_GENERATOR = "Ninja";
     CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
+    inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
     # An artifact is a slice of one TheRock tree: its symbolic links and
     # $ORIGIN-relative RPATH entries name files in the slices of other
     # artifacts, which resolve once the slices are put together. Shrinking

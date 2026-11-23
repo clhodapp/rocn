@@ -30,3 +30,24 @@ for dep in "$@"; do
   done
 done
 rm -f "$build/artifact_manifest.txt"
+
+# The clang that TheRock builds has no Nix wrapper. A config file beside
+# it, named for the target, gives it the GCC prefix of glibc and GCC
+# (pkgs/gcc-prefix): in the LLVM build tree, for the runtimes that clang
+# builds, and in the amd-llvm stage, for the builds that use that stage.
+# LLVM takes its default target from the host it detects, whose vendor
+# field is `unknown` in one environment and `pc` in another, and clang
+# looks the file up by the exact target name, so the file goes under
+# each name in ROCN_TRIPLES.
+if [ -n "${ROCN_GCC_PREFIX:-}" ]; then
+  for dir in "$build/compiler/amd-llvm/build/bin" "$build/compiler/amd-llvm/stage/lib/llvm/bin"; do
+    mkdir -p "$dir"
+    for triple in $ROCN_TRIPLES; do
+      # The programs clang links, some of which the build runs, get the
+      # dynamic loader of the store and a run path to the libraries of
+      # the prefix, in place of /lib64/ld-linux-x86-64.so.2.
+      printf -- '--gcc-toolchain=%s\n-Wl,--dynamic-linker=%s\n-Wl,-rpath,%s/lib\n' \
+        "$ROCN_GCC_PREFIX" "$ROCN_DYNAMIC_LINKER" "$ROCN_GCC_PREFIX" >"$dir/$triple.cfg"
+    done
+  done
+fi

@@ -91,8 +91,10 @@ let
   # requirements.txt, locked by pip-purifier in python/.
   therock-python = callPackage ./therock-python { };
 
+  gcc-prefix = callPackage ./gcc-prefix { };
+
   buildArtifact = callPackage ./build-artifact.nix {
-    inherit lock;
+    inherit lock gcc-prefix;
     python = therock-python;
   };
 
@@ -121,5 +123,5 @@ once
 ) byFamily
 // lib.mapAttrs' (stage: drv: lib.nameValuePair "therock-source-${stage}" drv) sources
 // {
-  inherit therock-python;
+  inherit therock-python gcc-prefix;
 }
