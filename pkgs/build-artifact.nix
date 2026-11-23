@@ -1,0 +1,173 @@
+# SPDX-License-Identifier: MIT
+#
+# Builds one TheRock artifact with cmake-purifier's buildCMakeProject,
+# from its lockfile locks/<attribute>.json, which records the downloads
+# that building the artifact makes; the build replays them.
+#
+# The artifacts it depends on (`deps`, the whole closure) go into the
+# build directory before the configure (prebuilt.sh). TheRock is then
+# configured with the artifact and its dependencies enabled, and builds
+# the target `artifact-<name>`. The output holds the artifact's
+# directories, `artifacts/<name>_<component>_<generic|family>`, laid out
+# as paths of the build tree, so a later build copies them in the same
+# way.
+#
+# An artifact without a lockfile evaluates to a derivation that fails
+# and names the command that writes the lockfile, `rocn-lock
+# <attribute>`. Either way, `passthru.lockShell` is the environment that
+# command locks in: the build's toolchain and libraries, the dependency
+# outputs, and the arguments of `cmake-purifier lock`.
+{
+  lib,
+  mkShell,
+  runCommand,
+  cmake,
+  ninja,
+  git,
+  pkg-config,
+  jq,
+  cmake-purifier,
+  # The Python environment of TheRock's requirements.txt
+  # (therock-python).
+  python,
+  # The libraries TheRock bundles under third-party/sysdeps, which it
+  # finds on the system with THEROCK_BUNDLE_SYSDEPS off.
+  bzip2,
+  elfutils,
+  expat,
+  gmp,
+  hwloc,
+  libbacktrace,
+  libcap,
+  libdrm,
+  libiberty,
+  libmnl,
+  libnl,
+  libpciaccess,
+  mpfr,
+  ncurses,
+  numactl,
+  sqlite,
+  util-linux,
+  xz,
+  zlib,
+  zstd,
+  lock,
+}:
+{
+  name,
+  # The attribute path in the package set, which names the lockfile.
+  attr,
+  src,
+  features,
+  families,
+  deps,
+}:
+let
+  lockFile = ../locks + "/${attr}.json";
+  locked = builtins.pathExists lockFile;
+  target = "artifact-${name}";
+
+  # The configure arguments, which the lock run records and the build
+  # passes first.
+  flags = [
+    "-DTHEROCK_ENABLE_ALL=OFF"
+    "-DTHEROCK_BUNDLE_SYSDEPS=OFF"
+    "-DTHEROCK_AMDGPU_FAMILIES=${lib.concatStringsSep ";" families}"
+  ]
+  ++ lib.optional (builtins.length families > 1) "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn"
+  ++ map (f: "-DTHEROCK_ENABLE_${f}=ON") features;
+
+  nativeBuildInputs = [
+    ninja
+    git
+    pkg-config
+    python
+  ];
+  buildInputs = [
+    bzip2
+    elfutils
+    expat
+    gmp
+    hwloc
+    libbacktrace
+    libcap
+    libdrm
+    libiberty
+    libmnl
+    libnl
+    libpciaccess
+    mpfr
+    ncurses
+    numactl
+    sqlite
+    util-linux
+    xz
+    zlib
+    zstd
+  ];
+
+  lockShell = mkShell {
+    name = "rocn-lock-${name}";
+    packages = nativeBuildInputs ++ [
+      cmake
+      cmake-purifier.cmake-purifier
+      jq
+    ];
+    inherit buildInputs;
+    ROCN_ATTR = attr;
+    ROCN_SRC = src;
+    ROCN_TARGET = target;
+    ROCN_PREBUILT = ./prebuilt.sh;
+    ROCN_DEPS = lib.concatStringsSep " " deps;
+    ROCN_FLAGS = builtins.toJSON flags;
+    # The generator of the sandbox build, set in the environment, which
+    # the lockfile does not record.
+    CMAKE_GENERATOR = "Ninja";
+  };
+
+  passthru = {
+    inherit name families lockShell;
+  };
+
+  unlocked = runCommand "therock-${name}-${lock.version}-unlocked" { inherit passthru; } ''
+    echo "rocn: ${attr} has no lockfile; run rocn-lock ${attr}" >&2
+    exit 1
+  '';
+in
+if !locked then
+  unlocked
+else
+  (cmake-purifier.buildCMakeProject {
+    pname = "therock-${name}";
+    inherit (lock) version;
+    inherit src lockFile;
+    inherit nativeBuildInputs buildInputs;
+    cmakeBuildDir = "build";
+    # TheRock needs Ninja: a custom command of one directory is the
+    # dependency of a target in another, which Makefiles do not follow.
+    # The lock run sets the same generator in lockShell.
+    CMAKE_GENERATOR = "Ninja";
+    # An artifact is a slice of one TheRock tree: its symbolic links and
+    # $ORIGIN-relative RPATH entries name files in the slices of other
+    # artifacts, which resolve once the slices are put together. Shrinking
+    # the RPATHs would drop those entries, and TheRock's packaging notes
+    # that stock patchelf corrupts libraries split per GPU target.
+    dontCheckForBrokenSymlinks = true;
+    dontPatchELF = true;
+    preConfigure = ''
+      bash ${./prebuilt.sh} build ${lib.escapeShellArgs deps}
+    '';
+    buildPhase = ''
+      runHook preBuild
+      cmake --build . --target ${target} --parallel "$NIX_BUILD_CORES"
+      runHook postBuild
+    '';
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out/artifacts
+      cp -r artifacts/${name}_* $out/artifacts/
+      runHook postInstall
+    '';
+    inherit passthru;
+  }).packages."therock-${name}"

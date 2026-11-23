@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+#
+# rocn-lock <attribute>...
+#
+# Writes locks/<attribute>.json, the cmake-purifier lockfile of each named
+# artifact (`base`, `amd-llvm`, `blas-gfx120X`), from the root of the rocn
+# repository. For each one it enters the artifact's lockShell, which
+# builds the artifacts it depends on and holds the build's toolchain,
+# and runs `cmake-purifier lock` there: the lock run fills the build
+# directory with the dependencies (prebuilt.sh), configures TheRock with
+# the artifact's flags, builds the artifact's target and records the
+# downloads. An artifact's dependencies must be locked first, since the
+# lockShell builds them.
+set -euo pipefail
+
+[ $# -ge 1 ] || {
+  echo "usage: rocn-lock <attribute>..." >&2
+  exit 2
+}
+[ -f flake.nix ] && [ -d pkgs ] || {
+  echo "rocn-lock: run from the root of the rocn repository" >&2
+  exit 2
+}
+mkdir -p locks
+
+for attr in "$@"; do
+  echo "rocn-lock: locking $attr" >&2
+  # shellcheck disable=SC2016
+  nix develop ".#$attr.lockShell" --command bash -euo pipefail -c '
+    mapfile -t flags < <(jq -r ".[]" <<<"$ROCN_FLAGS")
+    # A writable copy of the source, as the sandbox build has: some
+    # sub-projects write generated files into their source tree.
+    src=$(mktemp -d)
+    trap "chmod -R u+w \"$src\"; rm -rf \"$src\"" EXIT
+    cp -r "$ROCN_SRC"/. "$src"/
+    chmod -R u+w "$src"
+    cmake-purifier lock -S "$src" --lockfile "locks/$ROCN_ATTR.json" \
+      --target "$ROCN_TARGET" --no-install \
+      --pre-configure "bash $ROCN_PREBUILT \"\$CMAKE_PURIFIER_BUILD_DIR\" $ROCN_DEPS" \
+      "${flags[@]}"
+  '
+done

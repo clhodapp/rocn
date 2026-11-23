@@ -1,0 +1,691 @@
+{
+  "tag": "therock-10.2",
+  "rev": "9a27442c51d1857d642a0990bdd5de19a55226aa",
+  "version": "10.2.0",
+  "submodules": {
+    "half": "base/half",
+    "rocm-cmake": "base/rocm-cmake",
+    "llvm-project": "compiler/amd-llvm",
+    "HIPIFY": "compiler/hipify",
+    "spirv-llvm-translator": "compiler/spirv-llvm-translator",
+    "rocgdb": "debug-tools/rocgdb/source",
+    "libhipcxx": "math-libs/libhipcxx",
+    "rocm-docs": "rocm-docs",
+    "rocm-libraries": "rocm-libraries",
+    "rocm-systems": "rocm-systems",
+    "amd-mesa": "third-party/sysdeps/common/mesa-fork"
+  },
+  "entries": [
+    {
+      "path": "therock",
+      "git": {
+        "url": "https://github.com/ROCm/TheRock",
+        "rev": "9a27442c51d1857d642a0990bdd5de19a55226aa",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-acWPEdBYNpiIGirOoJq+UccFpdPonxRpgvi/PtbQrWY="
+    },
+    {
+      "path": "base/half",
+      "git": {
+        "url": "https://github.com/ROCm/half",
+        "rev": "207ee58595a64b5c4a70df221f1e6e704b807811",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-If9O5BEeymsLN+C0drZsPSxEWXpJTxeDBGNHNXSumm4="
+    },
+    {
+      "path": "base/rocm-cmake",
+      "git": {
+        "url": "https://github.com/ROCm/rocm-cmake",
+        "rev": "10155d7272ea1bf79f6b5a9dbc339657af1aa372",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-im6UO0crO0Jc27zkTsdvJYPHit8IGlw/vDPGrmP1XqY="
+    },
+    {
+      "path": "compiler/amd-llvm",
+      "git": {
+        "url": "https://github.com/ROCm/llvm-project",
+        "rev": "bdc35841c97ff51400273b91d7bc05c96e19c2d9",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-/cmx+DlICcMieMMESkdXXoYLuFa8Upf/Q6w4+Ew7Eo4="
+    },
+    {
+      "path": "compiler/hipify",
+      "git": {
+        "url": "https://github.com/ROCm/HIPIFY",
+        "rev": "118b213d89bea7bb7bedddae3e5ec7b14d4a26c5",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-AESniqq68FVmxHNASbkwJtwtwB3bwaB7NMHx3B6pXjs="
+    },
+    {
+      "path": "compiler/spirv-llvm-translator",
+      "git": {
+        "url": "https://github.com/ROCm/SPIRV-LLVM-Translator",
+        "rev": "24a9abfe0af17e3d2a0b37abfc3d21bf56a3ac2d",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-xKRw3S5YzdlHtP6b6f4lKDe4fK4NEef/P3p1sgzaohc="
+    },
+    {
+      "path": "debug-tools/rocgdb/source",
+      "git": {
+        "url": "https://github.com/ROCm/rocgdb",
+        "rev": "1326d1cb924108c6d8768915bf02c51496e595b4",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-+PvJHyBbVx6LDRRi9wDworhhDeItxRuvqrSdVNdVDXc="
+    },
+    {
+      "path": "math-libs/libhipcxx",
+      "git": {
+        "url": "https://github.com/ROCm/libhipcxx",
+        "rev": "88f23f01fd7000c1ad25492311693e8e7ccabe31",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-nd3oPmimW7VS68dh4xR2kCZTPa7hid9ihTBr0NtHCeA="
+    },
+    {
+      "path": "rocm-docs",
+      "git": {
+        "url": "https://github.com/ROCm/rocm-docs",
+        "rev": "9bcf25db1e77f58b435fe162baaa99566bac0189",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-H6U85NC4fmQNZSN+zGzAlHUMmJHNT34Tx+E7fAQgTyQ="
+    },
+    {
+      "path": "rocm-libraries",
+      "git": {
+        "url": "https://github.com/ROCm/rocm-libraries",
+        "rev": "8faffed0f978198ccf6fcfbd57e8db6afc83f35f",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-yVB9AWwzqep9m6yvUNzWdaRdKwVX9IEXHc1v2w/aqEI="
+    },
+    {
+      "path": "rocm-libraries/projects/hipccl/hipccl3/libhipcxx",
+      "git": {
+        "url": "https://github.com/ROCm/libhipcxx",
+        "rev": "385f456d7e7c44a42631bcd242de6015d894aa9c",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-+qqrQi006Xc1mwZMELG1XoW3SOzvKJiWCV3wiI93QV4="
+    },
+    {
+      "path": "rocm-libraries/projects/miopen/fin",
+      "git": {
+        "url": "https://github.com/ROCm/MIFin",
+        "rev": "06650bddfe40c47294b0414e4262691333b788dd",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-nsZWdztj/ade2jLL1/NMRDDzR1NZBGn48hj9oJte+R0="
+    },
+    {
+      "path": "rocm-libraries/projects/rpp/third_party/ffts",
+      "git": {
+        "url": "https://github.com/anthonix/ffts",
+        "rev": "b22d839b61c5bd8a993e24ae3e01f39d9b5084fb",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-AArOuNC+8xwoz7c4Ro7WdFgALx0uagGeeO+/bpAdyJM="
+    },
+    {
+      "path": "rocm-libraries/shared/tensile/HostLibraryTests/googletest",
+      "git": {
+        "url": "https://github.com/google/googletest",
+        "rev": "e2239ee6043f73722e7aa812a459f54a28552929",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-SjlJxushfry13RGA7BCjYC9oZqV4z6x8dOiHfl/wpF0="
+    },
+    {
+      "path": "rocm-systems",
+      "git": {
+        "url": "https://github.com/ROCm/rocm-systems",
+        "rev": "43fa692e568e65a1fb84f2d1c74415b042839f10",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-cDHp2YeUmEfi3lZh9gaNdIDnP3HBLQQp9fDTDLq0bC4="
+    },
+    {
+      "path": "rocm-systems/experimental/python/perfxpert/opencode",
+      "git": {
+        "url": "https://github.com/sst/opencode",
+        "rev": "a35b8a95c27d28e979a3826e1289d7ee87f40251",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-jlxR2BODV8wk0sP4Kkyza7Zr5I+Q003gldCfp2eYOt8="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-compute/src/lib/external/fmt",
+      "git": {
+        "url": "https://github.com/fmtlib/fmt",
+        "rev": "407c905e45ad75fc29bf0f9bb7c5c2fd3475976f",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-ZmI1Dv0ZabPlxa02OpERI47jp7zFfjpeWCy1WyuPYZ0="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-compute/src/lib/external/googletest",
+      "git": {
+        "url": "https://github.com/google/googletest",
+        "rev": "52eb8108c5bdec04579160ae17225d66034bd723",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-HIHMxAUR4bjmFLoltJeIAVSulVQ6kVuIT2Ku+lwAx/4="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-compute/src/lib/external/json",
+      "git": {
+        "url": "https://github.com/nlohmann/json",
+        "rev": "98386eb08b609c172f9f4bf3e74c8d18c5ad583c",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-lQr/3uut38g00JEuBIXP4mLGPXiskbsz7r1XU448AQ8="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-compute/src/vendored/pyyaml",
+      "git": {
+        "url": "https://github.com/yaml/pyyaml",
+        "rev": "49790e73684bebad1df05ef8d828fa12f685bffb",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-jUooIBp80cLxvdU/zLF0X8Yjrf0Yp9peYeiFjuV8AHA="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-register/external/fmt",
+      "git": {
+        "url": "https://github.com/fmtlib/fmt",
+        "rev": "123913715afeb8a437e6388b4473fcc4753e1c9a",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-sUbxlYi/Aupaox3JjWFqXIjcaQa0LFjclQAOleT+FRA="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-register/external/glog",
+      "git": {
+        "url": "https://github.com/google/glog",
+        "rev": "7b134a5c82c0c0b5698bb6bf7a835b230c5638e4",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-+nwWP6VBmhgU7GCPSEGUzvUSCc48wXME181WpJ5ABP4="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/abseil-cpp",
+      "git": {
+        "url": "https://github.com/abseil/abseil-cpp",
+        "rev": "255c84dadd029fd8ad25c5efb5933e47beaa00c7",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-TJT2Kzc64zI42FAbbGWP3Sshh1dU/D/AtEpgZrrhebg="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/cereal",
+      "git": {
+        "url": "https://github.com/jrmadsen/cereal",
+        "rev": "40a30defcb8874270a04836d316502b08904b2bc",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-iNg1U0g4Opj3VcZ2cv1q6hxXHio601KubCchNyfbih4="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/doxygen-awesome-css",
+      "git": {
+        "url": "https://github.com/jothepro/doxygen-awesome-css",
+        "rev": "df83fbf22cfff76b875c13d324baf584c74e96d0",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-WlLf0cHskFNC0M5CqFNfmEIzOzTocesqOqgawz4fpNY="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/elfio",
+      "git": {
+        "url": "https://github.com/serge1/ELFIO",
+        "rev": "575bfdb12cd90fa8913660295103549f151d116a",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-XvSK/OfH/krsiH3Tm/LdeuW9DePWGN8qHk8DDfzcP/Y="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/filesystem",
+      "git": {
+        "url": "https://github.com/gulrak/filesystem",
+        "rev": "8a2edd6d92ed820521d42c94d179462bf06b5ed3",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-XZ0IxyNIAs2tegktOGQevkLPbWHam/AOFT+M6wAWPFg="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/fmt",
+      "git": {
+        "url": "https://github.com/fmtlib/fmt",
+        "rev": "407c905e45ad75fc29bf0f9bb7c5c2fd3475976f",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-ZmI1Dv0ZabPlxa02OpERI47jp7zFfjpeWCy1WyuPYZ0="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/googletest",
+      "git": {
+        "url": "https://github.com/google/googletest",
+        "rev": "46db91ef6ffcc128b2d5f31118ae1108109e3400",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-IINzCiAegOdxR0MZ3R2feHcUXk8+eRUcqVfjQ3a1qNE="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/gotcha",
+      "git": {
+        "url": "https://github.com/ROCm/GOTCHA",
+        "rev": "b944da10ff9b3364ef2e4b12e02cb2464e05dd48",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-FxCCtJnWFod5VXqfb+r0XlfcCAtcjNwfIsVhjUPlRQU="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/json",
+      "git": {
+        "url": "https://github.com/nlohmann/json",
+        "rev": "e41905fcb0938a7502d25ea5242c6b41396e21b0",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-jqk9TS8qvucsZaK6HS5NNyFYnkyxQLNloF6pFtSrzMQ="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/perfetto",
+      "git": {
+        "url": "https://github.com/google/perfetto",
+        "rev": "eb5ef24c58d13cec289d733d03f0f3f0ed321b12",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-9v4kUKpOLosGayu+GhhPOW/+NXSjX5Lngbt8YJ3KxFM="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/ptl",
+      "git": {
+        "url": "https://github.com/jrmadsen/PTL",
+        "rev": "48df41625430d27ce43cf197fd467a8dda87cb45",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-DZQUjg8l1n6iPx9OCn3W3tt2vcwnQfgijCoIKjywF8I="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/pybind11",
+      "git": {
+        "url": "https://github.com/pybind/pybind11",
+        "rev": "914c06fb252b6cc3727d0eedab6736e88a3fcb01",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-O3bkexUBa+gfiJEM6KSR8y/iVqHqlCFmz/9EghxdIpw="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/sqlite",
+      "git": {
+        "url": "https://github.com/sqlite/sqlite",
+        "rev": "f5fb820c0f4781337faf02ed871be68d13a83d94",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-35xrRPgoj92rji9EAyCHvhMP/NEz9hffOMJyhSKCCZ8="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-sdk/external/yaml-cpp",
+      "git": {
+        "url": "https://github.com/jbeder/yaml-cpp",
+        "rev": "7b469b4220f96fb3d036cf68cd7bd30bd39e61d2",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-3uYp9n6dKr07YdYZVjRSZCWm6ZV+sx9pVWoEg9gFuE4="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/examples/lulesh/external/kokkos",
+      "git": {
+        "url": "https://github.com/kokkos/kokkos",
+        "rev": "1a0c2ff6daf1068c65529ec04c2c046177847869",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-AlvXepz6utnZzutXmBBa6sgSYQuctgaruZ7wlTuhh5w="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/dyninst",
+      "git": {
+        "url": "https://github.com/ROCm/dyninst",
+        "rev": "f6adfaf155ab0de83f912efb5b8b3a44b14d20c7",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-S0rX6mkUU8nVuT7NVp02mkkXp+zd4mSgqD1ABR5QCbk="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/fmt",
+      "git": {
+        "url": "https://github.com/fmtlib/fmt",
+        "rev": "1be298e1bd68957e4cd352e1f676f00e07dcfb57",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-Tc7PmNxUv7ajw6GaHPGEEtrD/fl6is7RB8TPestJa1o="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/googletest",
+      "git": {
+        "url": "https://github.com/google/googletest",
+        "rev": "6ec14dfd8c409d05fba94e18e3a02df35b874353",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-T8tE6bM+sNKVcLoQSZzRH1b8nGrdNdnPDpaDRFF+wwE="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/json",
+      "git": {
+        "url": "https://github.com/nlohmann/json",
+        "rev": "55f93686c01528224f448c19128836e7df245f72",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-cECvDOLxgX7Q9R3IE86Hj9JJUxraDQvhoyPDF03B2CY="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/papi",
+      "git": {
+        "url": "https://github.com/icl-utk-edu/papi",
+        "rev": "c27003e1642f1c151c9b18ef9e7610072b3c852d",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-iII6W6HZXsHRgqniO5IH2GDjhl1JcwhYdhWuIE8Lymk="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/perfetto",
+      "git": {
+        "url": "https://github.com/google/perfetto",
+        "rev": "35b3d9845c2f4017865c4dc93fafcf6d202f1651",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-L7RnOQmD74JFpa10mNwXcLV8YyyjaQ7qYx9eXJpizpw="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/pybind11",
+      "git": {
+        "url": "https://github.com/jrmadsen/pybind11",
+        "rev": "1a917f1852eb7819b671fc3fa862840f4c491a07",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-r0b1Wr/PtTk4kHOVhgSy3gi/GLED774Ys49J1E7B7WQ="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/spdlog",
+      "git": {
+        "url": "https://github.com/gabime/spdlog",
+        "rev": "79524ddd08a4ec981b7fea76afd08ee05f83755d",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-bL3hQmERXNwGmDoi7+wLv/TkppGhG6cO47k1iZvJGzY="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory",
+      "git": {
+        "url": "https://github.com/ROCm/timemory",
+        "rev": "8fefbcaeaac6aa7ed95d550fb73fd0e892d6a496",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-0OFOCRlkvhZC6wialYBDRx84M3Y52c+o92lK9g1UbA8="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/caliper",
+      "git": {
+        "url": "https://github.com/jrmadsen/Caliper",
+        "rev": "7e66987f0d9af19dcaa13fb78197cdc8437d8a3f",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-pKNSQsDAG7sSU8/CGB6uktdvewFGSS6x8ihdIDjHryc="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/dyninst",
+      "git": {
+        "url": "https://github.com/jrmadsen/dyninst",
+        "rev": "076d8bdef4f22639d16ca65cda9b909b6c726047",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-7LXJgGiFalkwQZRN6W8qIyVzdE0J0XFp15y41+9tHFA="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/google-test",
+      "git": {
+        "url": "https://github.com/jrmadsen/googletest",
+        "rev": "4174e1703ba8412e84b2959c1cf57433d144b32d",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-PBAfFlX3dJAlYvgbWw/oMLfbdWg/fXLKuWE3VJvEc8E="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/gotcha",
+      "git": {
+        "url": "https://github.com/ROCm/GOTCHA",
+        "rev": "6ef1232a0acc99f3340c2ca4c5d23890e9b8a459",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-KHTPiNCzYtIsGcSwjVwFSIgO+GZgdBkruMfv1HNxzYk="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/hatchet",
+      "git": {
+        "url": "https://github.com/jrmadsen/hatchet",
+        "rev": "a1f13410b0bf2334459bf07fee767cda81794cad",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-F4jhC6YRjrL7b8HSUViS83JGR/OVAJBtzleA8sl5lTg="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/libunwind",
+      "git": {
+        "url": "https://github.com/libunwind/libunwind",
+        "rev": "24947191d61dda869e039e0414fe97e9f594acd5",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-z5YCue0zadQnMEbGFniFvDjXNy6dSHQDQnXRXS6Uh/Y="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/line-profiler",
+      "git": {
+        "url": "https://github.com/jrmadsen/line_profiler",
+        "rev": "794adeb01ea1353f713a030f6cbd5e0e5780cb21",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-chP4vQiMSFAkl9h3Y44BwubQxra9tmdVtMlDbsbr9no="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/llvm-ompt",
+      "git": {
+        "url": "https://github.com/NERSC/LLVM-openmp",
+        "rev": "998ea02399846927f3e329b6cc9fe387a8d39947",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-sJTdBVn9lEbdBH9mRFxlUQaX213jF1qWyb9wV8SmQgU="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/perfetto",
+      "git": {
+        "url": "https://android.googlesource.com/platform/external/perfetto",
+        "rev": "dd1f2f378fe2f292f78af922828f93a9f101d373",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-d7/75K3Zf+UOmYyhL6k38RqNEc7ZaztnTrkEbiMPZ/k="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/ptl",
+      "git": {
+        "url": "https://github.com/jrmadsen/PTL",
+        "rev": "2275ff374d2e469c0e632e86d8319127349ec301",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-J8UcEWkYtzFKp20ABRbJcGR5UGOCAxBLMpiWwozQhoQ="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/pybind11",
+      "git": {
+        "url": "https://github.com/jrmadsen/pybind11",
+        "rev": "1a917f1852eb7819b671fc3fa862840f4c491a07",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-r0b1Wr/PtTk4kHOVhgSy3gi/GLED774Ys49J1E7B7WQ="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/external/yaml-cpp",
+      "git": {
+        "url": "https://github.com/jrmadsen/yaml-cpp",
+        "rev": "1b50109f7bea60bd382d8ea7befce3d2bd67da5f",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-MWdkZY255bVYLzUhV1BxMPb+LbM3dtDkg1M4AhrB2rQ="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler-systems/external/timemory/source/tests/external/nccl-tests",
+      "git": {
+        "url": "https://github.com/jrmadsen/nccl-tests",
+        "rev": "29d6b88822c4d588d3d4dc15be7c53b192b3537e",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-rCfo3MwV/RroeEewMtLqjmxLuyLsWHRYiIpYjgPN5cc="
+    },
+    {
+      "path": "rocm-systems/projects/rocprofiler/plugin/perfetto/perfetto",
+      "git": {
+        "url": "https://github.com/google/perfetto",
+        "rev": "eb5ef24c58d13cec289d733d03f0f3f0ed321b12",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-9v4kUKpOLosGayu+GhhPOW/+NXSjX5Lngbt8YJ3KxFM="
+    },
+    {
+      "path": "third-party/sysdeps/common/mesa-fork",
+      "git": {
+        "url": "https://github.com/ROCm/mesa-fork",
+        "rev": "0786a951148790937305c9e7dbf0688cd26c89e6",
+        "submodules": false,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-Opr+jZA/ntsR3Wtmy81xNKfOuG5YoGrPDV219IyojwI="
+    }
+  ]
+}

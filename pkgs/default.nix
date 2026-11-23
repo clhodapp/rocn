@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: MIT
+#
+# The ROCn package set, read at evaluation time from the two files that
+# rocn-update writes: sources/therock.json (the TheRock release and its
+# sources) and sources/BUILD_TOPOLOGY.toml (its artifact graph).
+#
+# Each TheRock artifact is one derivation (build-artifact.nix). An
+# artifact is built once per GPU family when the topology marks it
+# target-specific, or when an artifact it depends on is built per
+# family; every other artifact is built once, for all the families.
+# The attributes, each a derivation:
+#
+#   rocn.<artifact>             an artifact built once
+#   rocn.<artifact>-<family>    an artifact built for one family
+#   rocn.therock-source-<stage> the source tree of a build stage
+#   rocn.therock-python         the Python environment of the build tools
+{
+  lib,
+  callPackage,
+  purifier,
+}:
+let
+  lock = lib.importJSON ../sources/therock.json;
+  topology = builtins.fromTOML (builtins.readFile ../sources/BUILD_TOPOLOGY.toml);
+
+  # The GPU families to build, as TheRock names them in
+  # cmake/therock_amdgpu_targets.cmake; the attribute drops the `-all`.
+  families = [
+    "gfx110X-all"
+    "gfx115X-all"
+    "gfx120X-all"
+  ];
+  familyAttr = lib.removeSuffix "-all";
+
+  onLinux =
+    a:
+    (a.platform or "linux") == "linux"
+    && !(builtins.elem "linux" (a.disable_platforms or [ ]))
+    && !(builtins.elem "x86_64" (a.disable_processors or [ ]));
+  artifacts = lib.filterAttrs (_: onLinux) topology.artifacts;
+  names = builtins.attrNames artifacts;
+
+  depsOf = name: builtins.filter (d: artifacts ? ${d}) (artifacts.${name}.artifact_deps or [ ]);
+  closureOf = lib.genAttrs names (
+    name: lib.unique (lib.concatMap (d: [ d ] ++ closureOf.${d}) (depsOf name))
+  );
+  perFamily = lib.genAttrs names (
+    name:
+    artifacts.${name}.type == "target-specific" || builtins.any (d: perFamily.${d}) (depsOf name)
+  );
+  feature =
+    name: artifacts.${name}.feature_name or (lib.toUpper (builtins.replaceStrings [ "-" ] [ "_" ] name));
+
+  # One source tree per build stage, with the source sets of every
+  # artifact group in the stage, as TheRock's CI fetches them
+  # (`fetch_sources.py --stage`): a group can read the sources of another
+  # group in its stage, as `base` reads LLVM's version file.
+  sources = lib.mapAttrs (
+    stage: s:
+    callPackage ./therock-source {
+      inherit lock purifier stage;
+      submodules = lib.unique (
+        lib.concatMap (
+          group:
+          lib.concatMap (set: topology.source_sets.${set}.submodules or [ ]) (
+            topology.artifact_groups.${group}.source_sets or [ ]
+          )
+        ) s.artifact_groups
+      );
+    }
+  ) topology.build_stages;
+  stageOf =
+    group:
+    lib.findFirst (stage: builtins.elem group topology.build_stages.${stage}.artifact_groups) (throw "rocn: artifact group '${group}' is in no build stage") (builtins.attrNames topology.build_stages);
+
+  # TheRock's build tools run in the Python environment of its
+  # requirements.txt, locked by pip-purifier in python/.
+  therock-python = callPackage ./therock-python { };
+
+  buildArtifact = callPackage ./build-artifact.nix {
+    inherit lock;
+    python = therock-python;
+  };
+
+  build =
+    family: name:
+    buildArtifact {
+      inherit name;
+      attr = if perFamily.${name} then "${name}-${familyAttr family}" else name;
+      src = sources.${stageOf artifacts.${name}.artifact_group};
+      features = map feature ([ name ] ++ closureOf.${name});
+      families = if family == null then families else [ family ];
+      deps = map (d: if perFamily.${d} then byFamily.${family}.${d} else once.${d}) closureOf.${name};
+    };
+
+  once = lib.genAttrs (builtins.filter (n: !perFamily.${n}) names) (build null);
+  byFamily = lib.genAttrs families (
+    family: lib.genAttrs names (n: if perFamily.${n} then build family n else once.${n})
+  );
+in
+once
+// lib.concatMapAttrs (
+  family: set:
+  lib.mapAttrs' (n: drv: lib.nameValuePair "${n}-${familyAttr family}" drv) (
+    lib.filterAttrs (n: _: perFamily.${n}) set
+  )
+) byFamily
+// lib.mapAttrs' (stage: drv: lib.nameValuePair "therock-source-${stage}" drv) sources
+// {
+  inherit therock-python;
+}

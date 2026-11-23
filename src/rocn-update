@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Locks the sources of a TheRock release for ROCn.
+
+rocn-update [--tag TAG] [--check] [DIR]
+
+Finds the newest TheRock release tag (therock-<major>.<minor>[.<patch>]),
+or takes --tag, and writes into DIR/sources (DIR defaults to the current
+directory):
+
+  therock.json         the tag, its commit, the ROCm version, the path of
+                       each submodule by its .gitmodules name, and one git
+                       entry of the nix-purifiers library per source: TheRock
+                       itself at path "therock" and each submodule at its path, each
+                       with the hash of its checkout
+  BUILD_TOPOLOGY.toml  TheRock's artifact graph at that commit, which the
+                       package set reads at evaluation time
+
+and DIR/python/requirements.txt, TheRock's Python requirements at that
+commit, which `pip-purifier lock` locks into
+DIR/python/pip-purifier.lock.json beside it.
+
+With --check, writes nothing and exits 1 when a newer tag exists.
+Exits 0 when the sources are already at the tag.
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+THEROCK_URL = "https://github.com/ROCm/TheRock"
+TAG_RE = re.compile(r"^therock-(\d+)\.(\d+)(?:\.(\d+))?$")
+
+
+def run(*args, cwd=None):
+    return subprocess.run(args, cwd=cwd, check=True, text=True, capture_output=True).stdout
+
+
+def newest_tag():
+    tags = []
+    for line in run("git", "ls-remote", "--tags", "--refs", THEROCK_URL, "therock-*").splitlines():
+        name = line.split("\t", 1)[1].removeprefix("refs/tags/")
+        m = TAG_RE.match(name)
+        if m:
+            tags.append((tuple(int(x or 0) for x in m.groups()), name))
+    if not tags:
+        sys.exit(f"rocn-update: no release tag at {THEROCK_URL}")
+    return max(tags)[1]
+
+
+def checkout_hash(url, rev):
+    """The hash of the checkout of rev without .git, as nix-prefetch-git
+    computes it: the script nixpkgs' fetchgit runs, which the purifier
+    library fetches a git entry with."""
+    out = run("nix-prefetch-git", "--quiet", "--url", url, "--rev", rev)
+    return json.loads(out)["hash"]
+
+
+def git_entry(path, url, rev):
+    return {
+        "path": path,
+        "git": {
+            "url": url,
+            "rev": rev,
+            "submodules": False,
+            "leaveDotGit": False,
+            "commitObject": None,
+        },
+        "hash": checkout_hash(url, rev),
+    }
+
+
+def fetch_trees(tmp, label, url, ref):
+    """A bare repository in tmp holding the commit and trees of ref of url,
+    with blobs fetched on demand."""
+    repo = Path(tmp) / re.sub(r"[^A-Za-z0-9._-]", "_", label)
+    run("git", "init", "-q", "--bare", str(repo))
+    run("git", "remote", "add", "origin", url, cwd=repo)
+    run("git", "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", ref, cwd=repo)
+    return repo
+
+
+def resolve_url(base, url):
+    """A submodule URL, relative ones resolved against the URL of the
+    repository whose .gitmodules names them, as git resolves them."""
+    if not url.startswith(("./", "../")):
+        return url.removesuffix(".git")
+    base = base.rstrip("/")
+    while url.startswith(("./", "../")):
+        if url.startswith("../"):
+            base = base.rsplit("/", 1)[0]
+            url = url[3:]
+        else:
+            url = url[2:]
+    return f"{base}/{url}".removesuffix(".git")
+
+
+def submodules_of(repo, rev, url):
+    """The submodules of rev: (name, path, url, commit) for each gitlink."""
+    try:
+        listing = run("git", "config", "--blob", f"{rev}:.gitmodules", "--list", "-z", cwd=repo)
+    except subprocess.CalledProcessError:
+        return []
+    modules = {}
+    for item in filter(None, listing.split("\0")):
+        key, value = item.split("\n", 1)
+        m = re.match(r"^submodule\.(.+)\.(path|url)$", key)
+        if m:
+            modules.setdefault(m.group(1), {})[m.group(2)] = value
+    by_path = {m["path"]: (name, m["url"]) for name, m in modules.items() if "path" in m and "url" in m}
+    found = []
+    for line in run("git", "ls-tree", "-r", "-z", rev, cwd=repo).split("\0"):
+        if not line:
+            continue
+        meta, path = line.split("\t", 1)
+        mode, _kind, sub_rev = meta.split()
+        if mode != "160000":
+            continue
+        if path not in by_path:
+            sys.exit(f"rocn-update: submodule {path} of {url} has no URL in .gitmodules")
+        name, sub_url = by_path[path]
+        found.append((name, path, resolve_url(url, sub_url), sub_rev))
+    return found
+
+
+def add_tree(entries, tmp, path, url, rev):
+    """Append the entry of a submodule, then the entries of the submodules
+    it contains, at every depth: TheRock's checkout leaves nested
+    submodules out, and some sub-projects check them out with git at
+    configure time unless they are already there."""
+    print(f"rocn-update: hashing {path} at {rev}", file=sys.stderr)
+    entries.append(git_entry(path, url, rev))
+    repo = fetch_trees(tmp, path, url, rev)
+    for _name, sub_path, sub_url, sub_rev in submodules_of(repo, rev, url):
+        add_tree(entries, tmp, f"{path}/{sub_path}", sub_url, sub_rev)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--tag")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("dir", nargs="?", default=".")
+    args = parser.parse_args()
+
+    sources = Path(args.dir) / "sources"
+    lock_path = sources / "therock.json"
+    current = json.loads(lock_path.read_text()).get("tag") if lock_path.exists() else None
+    tag = args.tag or newest_tag()
+    if tag == current:
+        print(f"rocn-update: sources are at {tag}")
+        return 0
+    if args.check:
+        print(f"rocn-update: {tag} is newer than {current}")
+        return 1
+
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = fetch_trees(tmp, "therock", THEROCK_URL, f"refs/tags/{tag}")
+        rev = run("git", "rev-parse", "FETCH_HEAD^{commit}", cwd=repo).strip()
+        topology = run("git", "show", f"{rev}:BUILD_TOPOLOGY.toml", cwd=repo)
+        requirements = run("git", "show", f"{rev}:requirements.txt", cwd=repo)
+        version = json.loads(run("git", "show", f"{rev}:version.json", cwd=repo))["rocm-version"]
+
+        entries = [git_entry("therock", THEROCK_URL, rev)]
+        submodules = {}
+        for name, path, url, sub_rev in submodules_of(repo, rev, THEROCK_URL):
+            submodules[name] = path
+            add_tree(entries, tmp, path, url, sub_rev)
+
+    sources.mkdir(parents=True, exist_ok=True)
+    # The source sets of BUILD_TOPOLOGY.toml name TheRock's submodules by
+    # their .gitmodules names; `submodules` maps each name to its path.
+    lock = {"tag": tag, "rev": rev, "version": version, "submodules": submodules, "entries": entries}
+    lock_path.write_text(json.dumps(lock, indent=2) + "\n")
+    (sources / "BUILD_TOPOLOGY.toml").write_text(topology)
+    python = Path(args.dir) / "python"
+    python.mkdir(exist_ok=True)
+    (python / "requirements.txt").write_text(requirements)
+    print(f"rocn-update: sources moved from {current} to {tag} ({rev})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
