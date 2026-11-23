@@ -40,4 +40,7 @@ for attr in "$@"; do
       --pre-configure "bash $ROCN_PREBUILT \"\$CMAKE_PURIFIER_BUILD_DIR\" $ROCN_DEPS" \
       "${flags[@]}"
   '
+  # The flake reads only the files git tracks, so the next artifact, which
+  # may build this one, sees the new lockfile only once it is staged.
+  git add "locks/$attr.json"
 done

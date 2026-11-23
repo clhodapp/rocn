@@ -16,6 +16,8 @@
   lock,
   stage,
   submodules,
+  # The Python environment of TheRock's requirements.txt (therock-python).
+  python,
 }:
 let
   fetch = purifier.fetchEntry { inherit pkgs; };
@@ -24,13 +26,17 @@ let
     name: lock.submodules.${name} or (throw "rocn: source set names submodule '${name}', which TheRock does not have");
   roots = map pathOf submodules;
   under = path: builtins.any (root: path == root || lib.hasPrefix "${root}/" path) roots;
-  # A parent before the submodules inside it.
   patches = lib.filesystem.listFilesRecursive ../../patches;
+  # A parent before the submodules inside it.
   checkouts = lib.sort (a: b: lib.stringLength a.path < lib.stringLength b.path) (
     builtins.filter (e: under e.path) lock.entries
   );
 in
-runCommand "therock-source-${stage}-${lock.version}" { } ''
+# patchShebangs rewrites interpreter lines such as #!/bin/bash, which the
+# build sandbox has no file for, to interpreters in the store; with the
+# TheRock Python environment on PATH, a python3 line names the Python
+# that has TheRock's packages.
+runCommand "therock-source-${stage}-${lock.version}" { nativeBuildInputs = [ python ]; } ''
   cp -r ${fetch (entryAt "therock")} $out
   chmod -R u+w $out
   ${lib.concatMapStrings (e: ''
@@ -42,4 +48,5 @@ runCommand "therock-source-${stage}-${lock.version}" { } ''
   for p in ${lib.concatMapStringsSep " " (p: "${p}") patches}; do
     patch -d $out -p1 --no-backup-if-mismatch -i "$p"
   done
+  patchShebangs --build $out
 ''

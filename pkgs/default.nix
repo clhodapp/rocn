@@ -73,6 +73,7 @@ let
     stage: s:
     callPackage ./therock-source {
       inherit lock purifier stage;
+      python = therock-python;
       submodules = lib.unique (
         lib.concatMap (
           group:

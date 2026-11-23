@@ -55,6 +55,18 @@
   xz,
   zlib,
   zstd,
+  # The build tools and the EGL headers that TheRock's README has a
+  # Debian or Ubuntu build install, beyond the compiler, CMake and Ninja.
+  autoconf,
+  automake,
+  bison,
+  flex,
+  gfortran,
+  libGL,
+  libtool,
+  perl,
+  texinfo,
+  xxd,
   lock,
 }:
 {
@@ -99,11 +111,34 @@ let
     ROCN_DYNAMIC_LINKER = stdenv.cc.bintools.dynamicLinker;
   };
 
+  # The search paths of the libraries in buildInputs, for the compilers
+  # that read them from the environment rather than from Nix's
+  # cc-wrapper, as the clang that TheRock builds does: headers in CPATH,
+  # libraries in LIBRARY_PATH, and a run path to each library directory
+  # in LDFLAGS, which CMake reads when each sub-project configures. They
+  # stay in the build, so the installed clang names none of them.
+  searchPaths = {
+    CPATH = lib.makeSearchPathOutput "dev" "include" buildInputs;
+    LIBRARY_PATH = lib.makeLibraryPath buildInputs;
+    LDFLAGS = lib.concatMapStringsSep " " (dir: "-Wl,-rpath,${dir}") (
+      lib.splitString ":" (lib.makeLibraryPath buildInputs)
+    );
+  };
+
   nativeBuildInputs = [
     ninja
     git
     pkg-config
     python
+    autoconf
+    automake
+    bison
+    flex
+    gfortran
+    libtool
+    perl
+    texinfo
+    xxd
   ];
   buildInputs = [
     bzip2
@@ -126,6 +161,7 @@ let
     xz
     zlib
     zstd
+    libGL
   ];
 
   lockShell = mkShell {
@@ -147,6 +183,7 @@ let
     CMAKE_GENERATOR = "Ninja";
     CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
     inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
+    inherit (searchPaths) CPATH LIBRARY_PATH LDFLAGS;
   };
 
   passthru = {
@@ -173,6 +210,7 @@ else
     CMAKE_GENERATOR = "Ninja";
     CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
     inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
+    inherit (searchPaths) CPATH LIBRARY_PATH LDFLAGS;
     # An artifact is a slice of one TheRock tree: its symbolic links and
     # $ORIGIN-relative RPATH entries name files in the slices of other
     # artifacts, which resolve once the slices are put together. Shrinking
