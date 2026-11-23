@@ -10,7 +10,9 @@
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all;gfx115X-all;gfx120X-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
-    "-DTHEROCK_ENABLE_BASE=ON"
+    "-DTHEROCK_ENABLE_BASE=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
   ],
   "artifacts": [],
   "dependencies": [],
@@ -19,5 +21,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:52c0f35ccff8f6683200f3471eb416cd1d81d46ee75cc21478903cf4b5459980"
+  "contentHash": "sha256:0ca7c94e0d85ce3559981c6fd27c94f43817c588d36b2dec3d98decb0299fc2e"
 }

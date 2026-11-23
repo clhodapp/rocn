@@ -11,6 +11,8 @@
 # runs it in preConfigure, and `rocn-lock` passes it to
 # `cmake-purifier lock --pre-configure`, so both configure the same tree.
 set -euo pipefail
+# An artifact may hold no directories.
+shopt -s nullglob
 build=$1
 shift
 mkdir -p "$build"

@@ -76,7 +76,18 @@ let
     "-DTHEROCK_AMDGPU_FAMILIES=${lib.concatStringsSep ";" families}"
   ]
   ++ lib.optional (builtins.length families > 1) "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn"
-  ++ map (f: "-DTHEROCK_ENABLE_${f}=ON") features;
+  ++ map (f: "-DTHEROCK_ENABLE_${f}=ON") features
+  # LLVM's links take several GB each; two at a time, with Flang's
+  # compiles held to eight, keep the compiler build within memory.
+  ++ [
+    "-DLLVM_PARALLEL_LINK_JOBS=2"
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ];
+
+  # TheRock builds each sub-project with `cmake --build`, which reads
+  # this from the environment; it caps the compile jobs of every
+  # sub-build, in the lock run and in the sandbox.
+  parallelLevel = "16";
 
   nativeBuildInputs = [
     ninja
@@ -124,6 +135,7 @@ let
     # The generator of the sandbox build, set in the environment, which
     # the lockfile does not record.
     CMAKE_GENERATOR = "Ninja";
+    CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
   };
 
   passthru = {
@@ -148,6 +160,7 @@ else
     # dependency of a target in another, which Makefiles do not follow.
     # The lock run sets the same generator in lockShell.
     CMAKE_GENERATOR = "Ninja";
+    CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
     # An artifact is a slice of one TheRock tree: its symbolic links and
     # $ORIGIN-relative RPATH entries name files in the slices of other
     # artifacts, which resolve once the slices are put together. Shrinking
@@ -166,7 +179,11 @@ else
     installPhase = ''
       runHook preInstall
       mkdir -p $out/artifacts
-      cp -r artifacts/${name}_* $out/artifacts/
+      # An artifact may hold nothing, as `sysdeps` does when TheRock
+      # bundles no libraries.
+      for dir in artifacts/${name}_*; do
+        [ -e "$dir" ] && cp -r "$dir" $out/artifacts/
+      done
       runHook postInstall
     '';
     inherit passthru;
