@@ -40,7 +40,21 @@ let
   artifacts = lib.filterAttrs (_: onLinux) topology.artifacts;
   names = builtins.attrNames artifacts;
 
-  depsOf = name: builtins.filter (d: artifacts ? ${d}) (artifacts.${name}.artifact_deps or [ ]);
+  # Dependencies the topology leaves out: TheRock's CI builds the artifact
+  # groups of a build stage together, so a dependency on an artifact of
+  # the same stage needs no entry there, while a build of one artifact
+  # needs it.
+  missingDeps = {
+    # compiler/CMakeLists.txt declares rocm-cmake (base) a build
+    # dependency of amd-llvm.
+    amd-llvm = [ "base" ];
+  };
+
+  depsOf =
+    name:
+    builtins.filter (d: artifacts ? ${d}) (
+      (artifacts.${name}.artifact_deps or [ ]) ++ (missingDeps.${name} or [ ])
+    );
   closureOf = lib.genAttrs names (
     name: lib.unique (lib.concatMap (d: [ d ] ++ closureOf.${d}) (depsOf name))
   );
