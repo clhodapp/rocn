@@ -3,7 +3,7 @@
 #
 # rocn-lock <attribute>...
 #
-# Writes locks/<attribute>.json, the cmake-purifier lockfile of each named
+# Writes locks/cmake/<attribute>.json, the cmake-purifier lockfile of each named
 # artifact (`base`, `amd-llvm`, `blas-gfx120X`), from the root of the rocn
 # repository. For each one it enters the artifact's lockShell, which
 # builds the artifacts it depends on and holds the build's toolchain,
@@ -22,7 +22,7 @@ set -euo pipefail
   echo "rocn-lock: run from the root of the rocn repository" >&2
   exit 2
 }
-mkdir -p locks
+mkdir -p locks/cmake
 
 for attr in "$@"; do
   echo "rocn-lock: locking $attr" >&2
@@ -35,12 +35,12 @@ for attr in "$@"; do
     trap "chmod -R u+w \"$src\"; rm -rf \"$src\"" EXIT
     cp -r "$ROCN_SRC"/. "$src"/
     chmod -R u+w "$src"
-    cmake-purifier lock -S "$src" --lockfile "locks/$ROCN_ATTR.json" \
+    cmake-purifier lock -S "$src" --lockfile "locks/cmake/$ROCN_ATTR.json" \
       --target "$ROCN_TARGET" --no-install \
       --pre-configure "bash $ROCN_PREBUILT \"\$CMAKE_PURIFIER_BUILD_DIR\" $ROCN_DEPS" \
       "${flags[@]}"
   '
   # The flake reads only the files git tracks, so the next artifact, which
   # may build this one, sees the new lockfile only once it is staged.
-  git add "locks/$attr.json"
+  git add "locks/cmake/$attr.json"
 done

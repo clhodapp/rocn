@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 #
 # Builds one TheRock artifact with cmake-purifier's buildCMakeProject,
-# from its lockfile locks/<attribute>.json, which records the downloads
+# from its lockfile locks/cmake/<attribute>.json, which records the downloads
 # that building the artifact makes; the build replays them.
 #
 # The artifacts it depends on (`deps`, the whole closure) go into the
@@ -68,6 +68,8 @@
   texinfo,
   xxd,
   lock,
+  # The directory of the cmake-purifier locks, locks/cmake.
+  lockDir,
 }:
 {
   name,
@@ -86,7 +88,7 @@
   extraEnv ? { },
 }:
 let
-  lockFile = ../locks + "/${attr}.json";
+  lockFile = lockDir + "/${attr}.json";
   locked = builtins.pathExists lockFile;
   target = "artifact-${name}";
 
@@ -176,28 +178,30 @@ let
   ]
   ++ extraBuildInputs;
 
-  lockShell = mkShell ({
-    name = "rocn-lock-${name}";
-    packages = nativeBuildInputs ++ [
-      cmake
-      cmake-purifier.cmake-purifier
-      jq
-    ];
-    inherit buildInputs;
-    ROCN_ATTR = attr;
-    ROCN_SRC = src;
-    ROCN_TARGET = target;
-    ROCN_PREBUILT = ./prebuilt.sh;
-    ROCN_DEPS = lib.concatStringsSep " " deps;
-    ROCN_FLAGS = builtins.toJSON flags;
-    # The generator of the sandbox build, set in the environment, which
-    # the lockfile does not record.
-    CMAKE_GENERATOR = "Ninja";
-    CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
-    inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
-    inherit (searchPaths) CPATH LIBRARY_PATH LDFLAGS;
-  }
-  // extraEnv);
+  lockShell = mkShell (
+    {
+      name = "rocn-lock-${name}";
+      packages = nativeBuildInputs ++ [
+        cmake
+        cmake-purifier.cmake-purifier
+        jq
+      ];
+      inherit buildInputs;
+      ROCN_ATTR = attr;
+      ROCN_SRC = src;
+      ROCN_TARGET = target;
+      ROCN_PREBUILT = ./prebuilt.sh;
+      ROCN_DEPS = lib.concatStringsSep " " deps;
+      ROCN_FLAGS = builtins.toJSON flags;
+      # The generator of the sandbox build, set in the environment, which
+      # the lockfile does not record.
+      CMAKE_GENERATOR = "Ninja";
+      CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
+      inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
+      inherit (searchPaths) CPATH LIBRARY_PATH LDFLAGS;
+    }
+    // extraEnv
+  );
 
   passthru = {
     inherit name families lockShell;
@@ -215,45 +219,45 @@ if !locked then
 else
   (cmake-purifier.buildCMakeProject (
     {
-    pname = "therock-${name}";
-    inherit (lock) version;
-    inherit src lockFile;
-    inherit nativeBuildInputs buildInputs;
-    cmakeBuildDir = "build";
-    # TheRock needs Ninja: a custom command of one directory is the
-    # dependency of a target in another, which Makefiles do not follow.
-    # The lock run sets the same generator in lockShell.
-    CMAKE_GENERATOR = "Ninja";
-    CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
-    inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
-    inherit (searchPaths) CPATH LIBRARY_PATH LDFLAGS;
-    # An artifact is a slice of one TheRock tree: its symbolic links and
-    # $ORIGIN-relative RPATH entries name files in the slices of other
-    # artifacts, which resolve once the slices are put together. Shrinking
-    # the RPATHs would drop those entries, and TheRock's packaging notes
-    # that stock patchelf corrupts libraries split per GPU target.
-    dontCheckForBrokenSymlinks = true;
-    dontPatchELF = true;
-    preConfigure = ''
-      bash ${./prebuilt.sh} build ${lib.escapeShellArgs deps}
-    '';
-    buildPhase = ''
-      runHook preBuild
-      cmake --build . --target ${target} --parallel "$NIX_BUILD_CORES"
-      runHook postBuild
-    '';
-    installPhase = ''
-      runHook preInstall
-      mkdir -p $out/artifacts
-      # An artifact may hold nothing, as `sysdeps` does when TheRock
-      # bundles no libraries.
-      for dir in artifacts/${name}_*; do
-        # TheRock writes a fingerprint file beside each artifact directory.
-        if [ -d "$dir" ]; then cp -r "$dir" $out/artifacts/; fi
-      done
-      runHook postInstall
-    '';
-    inherit passthru;
+      pname = "therock-${name}";
+      inherit (lock) version;
+      inherit src lockFile;
+      inherit nativeBuildInputs buildInputs;
+      cmakeBuildDir = "build";
+      # TheRock needs Ninja: a custom command of one directory is the
+      # dependency of a target in another, which Makefiles do not follow.
+      # The lock run sets the same generator in lockShell.
+      CMAKE_GENERATOR = "Ninja";
+      CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
+      inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
+      inherit (searchPaths) CPATH LIBRARY_PATH LDFLAGS;
+      # An artifact is a slice of one TheRock tree: its symbolic links and
+      # $ORIGIN-relative RPATH entries name files in the slices of other
+      # artifacts, which resolve once the slices are put together. Shrinking
+      # the RPATHs would drop those entries, and TheRock's packaging notes
+      # that stock patchelf corrupts libraries split per GPU target.
+      dontCheckForBrokenSymlinks = true;
+      dontPatchELF = true;
+      preConfigure = ''
+        bash ${./prebuilt.sh} build ${lib.escapeShellArgs deps}
+      '';
+      buildPhase = ''
+        runHook preBuild
+        cmake --build . --target ${target} --parallel "$NIX_BUILD_CORES"
+        runHook postBuild
+      '';
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out/artifacts
+        # An artifact may hold nothing, as `sysdeps` does when TheRock
+        # bundles no libraries.
+        for dir in artifacts/${name}_*; do
+          # TheRock writes a fingerprint file beside each artifact directory.
+          if [ -d "$dir" ]; then cp -r "$dir" $out/artifacts/; fi
+        done
+        runHook postInstall
+      '';
+      inherit passthru;
     }
     // extraEnv
   )).packages."therock-${name}"

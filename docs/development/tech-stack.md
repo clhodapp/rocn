@@ -7,11 +7,10 @@
 - **The nix-purifiers library** (`purifier`) fetches the git entries of
   `sources/therock.json` (`fetchEntry`).
 - **cmake-purifier** builds each artifact with `buildCMakeProject` from
-  `locks/<attribute>.json`, which `cmake-purifier lock` writes with
+  `locks/cmake/<attribute>.json`, which `cmake-purifier lock` writes with
   `--pre-configure`, `--target` and `--no-install`.
 - **pip-purifier** builds the Python environment of the TheRock
-  `requirements.txt` with `buildPipProject` from
-  `python/pip-purifier.lock.json`.
+  `requirements.txt` with `buildPipProject` from `locks/pip.json`.
 - **nixpkgs** (nixos-unstable) supplies the toolchain, Python and the
   system libraries.
 - **Python** runs `src/rocn-update`, with `git` and `nix-prefetch-git`;
@@ -23,9 +22,11 @@
 |---|---|
 | `sources/therock.json` | The TheRock tag and commit, and a git entry per source |
 | `sources/BUILD_TOPOLOGY.toml` | The TheRock artifact graph at that commit |
-| `python/requirements.txt` | The TheRock Python requirements at that commit |
-| `python/pip-purifier.lock.json` | The pip-purifier lock of those requirements |
-| `locks/<attribute>.json` | The cmake-purifier lock of each artifact |
+| `sources/requirements.txt` | The TheRock Python requirements at that commit |
+| `locks/pip.json` | The pip-purifier lock of those requirements |
+| `locks/cmake/<attribute>.json` | The cmake-purifier lock of each artifact |
+| `patches/`, `patches/<stage>/` | Changes to the TheRock source, for every stage or for one |
+| `configs/flake-parts/rocn/dependencies/` | The pins that only the checks and the formatter use |
 | `pkgs/build-artifact.nix` | The build of one artifact, and its lock shell |
 | `pkgs/therock-source/` | The source tree of one build stage |
 | `pkgs/prebuilt.sh` | Fills a build tree with the artifacts it depends on |

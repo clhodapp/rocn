@@ -20,7 +20,8 @@ builds ROCm from source.
 
 ROCn follows TheRock's release tags (`therock-<major>.<minor>`). A move to
 a new tag relocks the sources (`src/rocn-update`), the Python requirements
-(`pip-purifier lock` in `python/`) and each artifact (`src/rocn-lock`).
+(`pip-purifier lock` into `locks/pip.json`) and each artifact
+(`src/rocn-lock`).
 
 ## How it relates to TheRock
 

@@ -25,21 +25,21 @@
     };
   };
 
-  # The checks of rocn, with the pins of tests/dependencies that only the
+  # The checks of rocn, with the pins of ./dependencies that only the
   # checks need. The caisson top gathers the checks of every
   # configuration declared inside it into its `checks` output. This
   # selector passes the configuration up to nothing, so a flake that
   # reads the exports of rocn evaluates neither the configuration nor
   # its pins.
   caisson.flake-parts.configurations.checks = lib.caisson.flake-parts.mkConfiguration {
-    inherit (lib.caisson.pins.flake-compat ../../../tests/dependencies) dependencies;
+    inherit (lib.caisson.pins.flake-compat ./dependencies) dependencies;
   };
   caisson.flake-parts.exported = _: { };
 
   partitionedAttrs.formatter = "formatter";
 
   partitions.formatter = {
-    extraInputs = (lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies;
+    extraInputs = (lib.caisson.pins.flake-compat ./dependencies).dependencies;
     module =
       { inputs, ... }:
       {

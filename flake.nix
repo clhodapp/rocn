@@ -27,8 +27,8 @@
     # fetchEntry, which fetches the git entries of sources/therock.json.
     purifier.url = "github:nix-purifiers/purifier";
     # buildCMakeProject, which builds each artifact from its lockfile in
-    # locks/, and buildPipProject, which builds TheRock's Python
-    # environment from python/pip-purifier.lock.json.
+    # locks/cmake/, and buildPipProject, which builds TheRock's Python
+    # environment from locks/pip.json.
     cmake-purifier.url = "github:nix-purifiers/cmake-purifier";
     pip-purifier.url = "github:nix-purifiers/pip-purifier";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

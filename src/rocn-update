@@ -16,9 +16,9 @@ directory):
   BUILD_TOPOLOGY.toml  TheRock's artifact graph at that commit, which the
                        package set reads at evaluation time
 
-and DIR/python/requirements.txt, TheRock's Python requirements at that
-commit, which `pip-purifier lock` locks into
-DIR/python/pip-purifier.lock.json beside it.
+and requirements.txt, TheRock's Python requirements at that commit,
+which `pip-purifier lock --lockfile locks/pip.json` locks into
+DIR/locks/pip.json.
 
 With --check, writes nothing and exits 1 when a newer tag exists.
 Exits 0 when the sources are already at the tag.
@@ -176,9 +176,7 @@ def main():
     lock = {"tag": tag, "rev": rev, "version": version, "submodules": submodules, "entries": entries}
     lock_path.write_text(json.dumps(lock, indent=2) + "\n")
     (sources / "BUILD_TOPOLOGY.toml").write_text(topology)
-    python = Path(args.dir) / "python"
-    python.mkdir(exist_ok=True)
-    (python / "requirements.txt").write_text(requirements)
+    (sources / "requirements.txt").write_text(requirements)
     print(f"rocn-update: sources moved from {current} to {tag} ({rev})")
     return 0
 

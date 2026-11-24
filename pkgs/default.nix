@@ -101,11 +101,11 @@ let
     name: lib.unique (lib.concatMap (d: [ d ] ++ closureOf.${d}) (depsOf name))
   );
   perFamily = lib.genAttrs names (
-    name:
-    artifacts.${name}.type == "target-specific" || builtins.any (d: perFamily.${d}) (depsOf name)
+    name: artifacts.${name}.type == "target-specific" || builtins.any (d: perFamily.${d}) (depsOf name)
   );
   feature =
-    name: artifacts.${name}.feature_name or (lib.toUpper (builtins.replaceStrings [ "-" ] [ "_" ] name));
+    name:
+    artifacts.${name}.feature_name or (lib.toUpper (builtins.replaceStrings [ "-" ] [ "_" ] name));
 
   # One source tree per build stage, with the source sets of every
   # artifact group in the stage, as TheRock's CI fetches them
@@ -115,6 +115,7 @@ let
     stage: s:
     callPackage ./therock-source {
       inherit lock purifier stage;
+      patchDir = ../patches;
       python = therock-python;
       submodules = lib.unique (
         lib.concatMap (
@@ -128,11 +129,16 @@ let
   ) topology.build_stages;
   stageOf =
     group:
-    lib.findFirst (stage: builtins.elem group topology.build_stages.${stage}.artifact_groups) (throw "rocn: artifact group '${group}' is in no build stage") (builtins.attrNames topology.build_stages);
+    lib.findFirst (stage: builtins.elem group topology.build_stages.${stage}.artifact_groups)
+      (throw "rocn: artifact group '${group}' is in no build stage")
+      (builtins.attrNames topology.build_stages);
 
   # TheRock's build tools run in the Python environment of its
-  # requirements.txt, locked by pip-purifier in python/.
-  therock-python = callPackage ./therock-python { };
+  # requirements.txt, locked by pip-purifier in locks/pip.json.
+  therock-python = callPackage ./therock-python {
+    requirements = ../sources/requirements.txt;
+    lockFile = ../locks/pip.json;
+  };
 
   gcc-prefix = callPackage ./gcc-prefix { };
 
@@ -140,6 +146,7 @@ let
 
   buildArtifact = callPackage ./build-artifact.nix {
     inherit lock gcc-prefix;
+    lockDir = ../locks/cmake;
     python = therock-python;
   };
 

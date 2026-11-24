@@ -1,19 +1,22 @@
 # SPDX-License-Identifier: MIT
 #
 # The Python environment of TheRock's build tools: TheRock's
-# requirements.txt, copied into python/ by rocn-update, built by
-# pip-purifier from python/pip-purifier.lock.json. The source holds only
-# the requirements file, at the path the lock run read it from.
+# requirements.txt, copied into sources/ by rocn-update, built by
+# pip-purifier from locks/pip.json. The source holds only the
+# requirements file, at the path the lock run read it from.
 {
   lib,
   pip-purifier,
   python3,
+  # sources/requirements.txt and locks/pip.json.
+  requirements,
+  lockFile,
 }:
 (pip-purifier.buildPipProject {
   src = lib.fileset.toSource {
-    root = ../../python;
-    fileset = ../../python/requirements.txt;
+    root = dirOf requirements;
+    fileset = requirements;
   };
-  lockFile = ../../python/pip-purifier.lock.json;
+  inherit lockFile;
   python = python3;
 }).environment

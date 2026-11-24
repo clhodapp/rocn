@@ -28,10 +28,10 @@ The output of a package is the directories of its artifact, as the
 - `sources/therock.json` pins TheRock and every submodule it builds
   from, nested ones included, as git entries of the
   [nix-purifiers library](https://github.com/nix-purifiers/purifier).
-- `python/pip-purifier.lock.json` locks the `requirements.txt` of
+- `locks/pip.json` locks the `requirements.txt` of
   TheRock with [pip-purifier](https://github.com/nix-purifiers/pip-purifier),
   which builds the Python environment the TheRock build tools run in.
-- `locks/<artifact>.json` records what building the artifact downloads,
+- `locks/cmake/<artifact>.json` records what building the artifact downloads,
   with [cmake-purifier](https://github.com/nix-purifiers/cmake-purifier),
   which builds the artifact in the sandbox and replays those downloads.
 - The libraries TheRock bundles (libdrm, numactl, elfutils and others)

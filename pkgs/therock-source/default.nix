@@ -19,14 +19,19 @@
   lock,
   stage,
   submodules,
+  # The patches/ directory of the repository.
+  patchDir,
   # The Python environment of TheRock's requirements.txt (therock-python).
   python,
 }:
 let
   fetch = purifier.fetchEntry { inherit pkgs; };
-  entryAt = path: lib.findFirst (e: e.path == path) (throw "rocn: no source entry at '${path}'") lock.entries;
+  entryAt =
+    path: lib.findFirst (e: e.path == path) (throw "rocn: no source entry at '${path}'") lock.entries;
   pathOf =
-    name: lock.submodules.${name} or (throw "rocn: source set names submodule '${name}', which TheRock does not have");
+    name:
+    lock.submodules.${name}
+      or (throw "rocn: source set names submodule '${name}', which TheRock does not have");
   roots = map pathOf submodules;
   under = path: builtins.any (root: path == root || lib.hasPrefix "${root}/" path) roots;
   patchesIn =
@@ -36,7 +41,7 @@ let
         builtins.attrNames (lib.filterAttrs (_: type: type == "regular") (builtins.readDir dir))
       )
     );
-  patches = patchesIn ../../patches ++ patchesIn (../../patches + "/${stage}");
+  patches = patchesIn patchDir ++ patchesIn (patchDir + "/${stage}");
   # A parent before the submodules inside it.
   checkouts = lib.sort (a: b: lib.stringLength a.path < lib.stringLength b.path) (
     builtins.filter (e: under e.path) lock.entries

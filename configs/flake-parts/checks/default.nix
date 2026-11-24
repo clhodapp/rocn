@@ -2,8 +2,8 @@
 #
 # The checks of ROCn: a flake-parts configuration declared inside the
 # flake-parts caisson top (configs/flake-parts/rocn), whose dependencies
-# are those of the caisson top with the pins of tests/dependencies beside
-# them.
+# are those of the caisson top with the pins of
+# configs/flake-parts/rocn/dependencies beside them.
 { ... }:
 { inputs, ... }:
 {
