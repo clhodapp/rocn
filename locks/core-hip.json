@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "ef6d542c8feff17875903ae3566bcebffe4ea4fe3df92bae61aac3629c8d37d2",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all;gfx115X-all;gfx120X-all",
+    "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
+    "-DTHEROCK_ENABLE_HIP_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_BASE=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS=ON",
+    "-DTHEROCK_ENABLE_COMPILER=ON",
+    "-DTHEROCK_ENABLE_KPACK=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/simde-0.8.2.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/simde-0.8.2.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-7SoyaGWPLyqbU2diioXM1M+VFkYO2GBO7TaWU9SbJfs="
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:4da8929c45e3aeb6550727fad3985613621749fa2694bd6af05fa16cbe592183"
+}

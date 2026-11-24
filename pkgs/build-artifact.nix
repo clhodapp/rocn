@@ -77,6 +77,8 @@
   features,
   families,
   deps,
+  # Libraries this artifact alone needs beyond the shared ones below.
+  extraBuildInputs ? [ ],
 }:
 let
   lockFile = ../locks + "/${attr}.json";
@@ -162,7 +164,8 @@ let
     zlib
     zstd
     libGL
-  ];
+  ]
+  ++ extraBuildInputs;
 
   lockShell = mkShell {
     name = "rocn-lock-${name}";

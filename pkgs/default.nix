@@ -44,6 +44,20 @@ let
   # groups of a build stage together, so a dependency on an artifact of
   # the same stage needs no entry there, while a build of one artifact
   # needs it.
+  # Libraries an artifact needs beyond the ones every artifact gets
+  # (build-artifact.nix). They go to that artifact alone, so adding one
+  # rebuilds nothing else.
+  extraInputs = callPackage (
+    { libX11, xorgproto }:
+    {
+      # rocclr includes GL/glx.h, which includes X11/Xlib.h.
+      core-hip = [
+        libX11
+        xorgproto
+      ];
+    }
+  ) { };
+
   missingDeps = {
     # compiler/CMakeLists.txt declares rocm-cmake (base) a build
     # dependency of amd-llvm.
@@ -108,6 +122,7 @@ let
       features = map feature ([ name ] ++ closureOf.${name});
       families = if family == null then families else [ family ];
       deps = map (d: if perFamily.${d} then byFamily.${family}.${d} else once.${d}) closureOf.${name};
+      extraBuildInputs = extraInputs.${name} or [ ];
     };
 
   once = lib.genAttrs (builtins.filter (n: !perFamily.${n}) names) (build null);
