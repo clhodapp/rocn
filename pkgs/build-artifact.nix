@@ -81,6 +81,9 @@
   extraBuildInputs ? [ ],
   # Configure flags this artifact alone gets, after the shared ones.
   extraFlags ? [ ],
+  # Environment variables this artifact alone gets, in the lock run
+  # and in the sandbox build.
+  extraEnv ? { },
 }:
 let
   lockFile = ../locks + "/${attr}.json";
@@ -173,7 +176,7 @@ let
   ]
   ++ extraBuildInputs;
 
-  lockShell = mkShell {
+  lockShell = mkShell ({
     name = "rocn-lock-${name}";
     packages = nativeBuildInputs ++ [
       cmake
@@ -193,7 +196,8 @@ let
     CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
     inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
     inherit (searchPaths) CPATH LIBRARY_PATH LDFLAGS;
-  };
+  }
+  // extraEnv);
 
   passthru = {
     inherit name families lockShell;
@@ -209,7 +213,8 @@ in
 if !locked then
   unlocked
 else
-  (cmake-purifier.buildCMakeProject {
+  (cmake-purifier.buildCMakeProject (
+    {
     pname = "therock-${name}";
     inherit (lock) version;
     inherit src lockFile;
@@ -249,4 +254,6 @@ else
       runHook postInstall
     '';
     inherit passthru;
-  }).packages."therock-${name}"
+    }
+    // extraEnv
+  )).packages."therock-${name}"

@@ -68,6 +68,15 @@ let
     core-amdsmi = [ "-Damdsmi_CMAKE_ARGS=-DAMDSMI_SYSTEM_PYTHON_SITELIB=lib/python3/site-packages" ];
   };
 
+  # Environment variables an artifact needs, in the lock run and in the
+  # sandbox build.
+  extraEnv = {
+    # Tensile, which rocBLAS and hipBLASLt generate their kernels with,
+    # keeps compiled helper kernels in ~/.tensile for later builds on
+    # the machine; a build has no home directory to keep them in.
+    blas.TENSILE_DISABLE_HELPER_CACHE = "1";
+  };
+
   missingDeps = {
     # compiler/CMakeLists.txt declares rocm-cmake (base) a build
     # dependency of amd-llvm.
@@ -145,6 +154,7 @@ let
       deps = map (d: if perFamily.${d} then byFamily.${family}.${d} else once.${d}) closureOf.${name};
       extraBuildInputs = extraInputs.${name} or [ ];
       extraFlags = extraFlags.${name} or [ ];
+      extraEnv = extraEnv.${name} or { };
     };
 
   once = lib.genAttrs (builtins.filter (n: !perFamily.${n}) names) (build null);
