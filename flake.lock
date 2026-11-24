@@ -219,11 +219,11 @@
         "purifier": "purifier"
       },
       "locked": {
-        "lastModified": 1795477724,
-        "narHash": "sha256-yKNecE8Clj5KBrWeMlMsNr7fP71sDje1jlYW/etFeyE=",
+        "lastModified": 1795496052,
+        "narHash": "sha256-5Yog6uAM6AtJtTB6aAv10Zw6oAHymRRQYmxShX77jaw=",
         "owner": "nix-purifiers",
         "repo": "cmake-purifier",
-        "rev": "4b15ce7ee03b64fcd5cfc552989f226777fa54b8",
+        "rev": "ea67f12fa4aa607441f97904d3e7e4273b6d1aef",
         "type": "github"
       },
       "original": {
