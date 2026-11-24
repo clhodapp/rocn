@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "bc4dfc58cfd3cffad8c79c0d6d63cce24396e670d2bddfe890324a9bcc33fa74",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUILD_TESTING=OFF",
+    "-DTHEROCK_AMDGPU_FAMILIES=gfx120X-all",
+    "-DTHEROCK_ENABLE_RAND=ON",
+    "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_BASE=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS=ON",
+    "-DTHEROCK_ENABLE_COMPILER=ON",
+    "-DTHEROCK_ENABLE_HIP_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_KPACK=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw="
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:cce90a0c84335e7c53a8c84a35036deae16f7a8bf2b8aab8cf366df00917843f"
+}

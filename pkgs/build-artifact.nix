@@ -255,6 +255,7 @@ else
           # TheRock writes a fingerprint file beside each artifact directory.
           if [ -d "$dir" ]; then cp -r "$dir" $out/artifacts/; fi
         done
+        bash ${./drop-build-rpaths.sh} $out "$NIX_BUILD_TOP"
         runHook postInstall
       '';
       inherit passthru;
