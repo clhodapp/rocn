@@ -18,6 +18,7 @@ shift
 mkdir -p "$build"
 for dep in "$@"; do
   for artifact in "$dep"/artifacts/*; do
+    [ -d "$artifact" ] || continue
     cp -r "$artifact"/. "$build"/
     chmod -R u+w "$build"
     while IFS= read -r stage; do

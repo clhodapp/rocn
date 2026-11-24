@@ -58,10 +58,29 @@ let
     }
   ) { };
 
+  # Configure flags an artifact needs beyond the shared ones. TheRock
+  # appends `<sub-project>_CMAKE_ARGS` to the configure of that
+  # sub-project (cmake/therock_subproject.cmake).
+  extraFlags = {
+    # amdsmi installs its Python module where the system python3 keeps
+    # site-packages, which it looks for in /usr; this places it in the
+    # stage directory.
+    core-amdsmi = [ "-Damdsmi_CMAKE_ARGS=-DAMDSMI_SYSTEM_PYTHON_SITELIB=lib/python3/site-packages" ];
+  };
+
   missingDeps = {
     # compiler/CMakeLists.txt declares rocm-cmake (base) a build
     # dependency of amd-llvm.
     amd-llvm = [ "base" ];
+    # third-party/elfio/CMakeLists.txt builds elfio with the amd-llvm
+    # toolchain.
+    elfio = [ "amd-llvm" ];
+    # profiler/CMakeLists.txt declares hip-clr (core-hip) and amd-llvm
+    # runtime dependencies of aqlprofile.
+    aqlprofile = [
+      "core-hip"
+      "amd-llvm"
+    ];
   };
 
   depsOf =
@@ -125,6 +144,7 @@ let
       families = if family == null then families else [ family ];
       deps = map (d: if perFamily.${d} then byFamily.${family}.${d} else once.${d}) closureOf.${name};
       extraBuildInputs = extraInputs.${name} or [ ];
+      extraFlags = extraFlags.${name} or [ ];
     };
 
   once = lib.genAttrs (builtins.filter (n: !perFamily.${n}) names) (build null);

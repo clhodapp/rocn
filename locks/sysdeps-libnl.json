@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "ef6d542c8feff17875903ae3566bcebffe4ea4fe3df92bae61aac3629c8d37d2",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUILD_TESTING=OFF",
+    "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all;gfx115X-all;gfx120X-all",
+    "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBNL=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:05286cb00bcaf93cbbab584f86f2db7e2f2be0c9f355b316f9b2b498c5b32aed"
+}

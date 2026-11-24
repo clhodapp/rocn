@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "baf5356378f4a6e583b6b95b67806c8241e8153731cca8ca24a4764f668f1ad8",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUILD_TESTING=OFF",
+    "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all;gfx115X-all;gfx120X-all",
+    "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
+    "-DTHEROCK_ENABLE_CORE_AMDSMI=ON",
+    "-DTHEROCK_ENABLE_BASE=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBNL=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBMNL=ON",
+    "-DTHEROCK_ENABLE_COMPILER=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8",
+    "-Damdsmi_CMAKE_ARGS=-DAMDSMI_SYSTEM_PYTHON_SITELIB=lib/python3/site-packages"
+  ],
+  "artifacts": [
+    {
+      "path": "git/https/github.com/amd/esmi_ib_library.git/d494a3194ceb4cc4dbb2debf9fcbe8773c6d3bef",
+      "git": {
+        "url": "https://github.com/amd/esmi_ib_library.git",
+        "rev": "d494a3194ceb4cc4dbb2debf9fcbe8773c6d3bef",
+        "submodules": true,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-StSYzyIujaH8UJIRpfJC0lf+oVT9fWflJgQONvRqu70="
+    },
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw="
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [
+    {
+      "url": "https://github.com/amd/esmi_ib_library.git",
+      "ref": "d494a3194ceb4cc4dbb2debf9fcbe8773c6d3bef",
+      "artifact": "git/https/github.com/amd/esmi_ib_library.git/d494a3194ceb4cc4dbb2debf9fcbe8773c6d3bef"
+    }
+  ],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:983e6a2bf9b633db0ee3932dfe1099ac44bff502c8f43a2f4a5fce3918b96575"
+}

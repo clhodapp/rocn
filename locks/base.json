@@ -8,6 +8,7 @@
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUILD_TESTING=OFF",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all;gfx115X-all;gfx120X-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_BASE=ON",
@@ -21,5 +22,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:0bd2e6b4b845186ddc2b1da536c08788e212494a8c89cb38c510b1ff275fe706"
+  "contentHash": "sha256:e93fd0d89071a3cbd03f11320f1b9cf9ad6a38514263eb89b3c6a83a8aec68d8"
 }

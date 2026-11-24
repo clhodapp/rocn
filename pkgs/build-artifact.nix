@@ -79,6 +79,8 @@
   deps,
   # Libraries this artifact alone needs beyond the shared ones below.
   extraBuildInputs ? [ ],
+  # Configure flags this artifact alone gets, after the shared ones.
+  extraFlags ? [ ],
 }:
 let
   lockFile = ../locks + "/${attr}.json";
@@ -90,6 +92,9 @@ let
   flags = [
     "-DTHEROCK_ENABLE_ALL=OFF"
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF"
+    # The tests of the sub-projects: ROCn packages none of them, and some
+    # look for HIP in ROCM_PATH or /opt/rocm.
+    "-DTHEROCK_BUILD_TESTING=OFF"
     "-DTHEROCK_AMDGPU_FAMILIES=${lib.concatStringsSep ";" families}"
   ]
   ++ lib.optional (builtins.length families > 1) "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn"
@@ -99,7 +104,8 @@ let
   ++ [
     "-DLLVM_PARALLEL_LINK_JOBS=2"
     "-DFLANG_PARALLEL_COMPILE_JOBS=8"
-  ];
+  ]
+  ++ extraFlags;
 
   # TheRock builds each sub-project with `cmake --build`, which reads
   # this from the environment; it caps the compile jobs of every
@@ -237,7 +243,8 @@ else
       # An artifact may hold nothing, as `sysdeps` does when TheRock
       # bundles no libraries.
       for dir in artifacts/${name}_*; do
-        [ -e "$dir" ] && cp -r "$dir" $out/artifacts/
+        # TheRock writes a fingerprint file beside each artifact directory.
+        if [ -d "$dir" ]; then cp -r "$dir" $out/artifacts/; fi
       done
       runHook postInstall
     '';

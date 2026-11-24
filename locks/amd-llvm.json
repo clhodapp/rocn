@@ -8,6 +8,7 @@
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUILD_TESTING=OFF",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all;gfx115X-all;gfx120X-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_COMPILER=ON",
@@ -27,12 +28,6 @@
         "commitObject": null
       },
       "hash": "sha256-3rwS244bzx8f9r3fPvTACPTM8Yre/Dqg3eN2OzILSdw="
-    },
-    {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "mirrors": [],
-      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw="
     }
   ],
   "dependencies": [],
@@ -47,5 +42,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:3e0d2184eaca32be9895dddaf8a4671d48b94295a490f88ceae17b4b6ec602ab"
+  "contentHash": "sha256:b677ac854d1cdf83dac8ece4f34e519bc835bc4b6770721271b7c667c7d8d8ae"
 }

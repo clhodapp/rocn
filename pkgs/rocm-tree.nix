@@ -28,6 +28,7 @@ stdenv.mkDerivation {
     shopt -s nullglob
     for artifact in ${lib.escapeShellArgs artifacts}; do
       for dir in "$artifact"/artifacts/*; do
+        [ -d "$dir" ] || continue
         while IFS= read -r stage; do
           if [ -n "$stage" ] && [ -d "$dir/$stage" ]; then
             cp -r --no-preserve=mode,ownership "$dir/$stage"/. $out/
@@ -39,6 +40,7 @@ stdenv.mkDerivation {
     # directory is made executable again.
     for artifact in ${lib.escapeShellArgs artifacts}; do
       for dir in "$artifact"/artifacts/*; do
+        [ -d "$dir" ] || continue
         while IFS= read -r stage; do
           [ -n "$stage" ] && [ -d "$dir/$stage" ] || continue
           (cd "$dir/$stage" && find . -type f -perm -u+x -print0) |
