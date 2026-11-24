@@ -7,7 +7,10 @@
 # check out with git at configure time. The checkouts are the git
 # entries of sources/therock.json, fetched by the nix-purifiers library.
 # The changes in patches/ apply to the tree last, with `patch -p1` from
-# the TheRock root; each one says why ROCn carries it.
+# the TheRock root; each one says why ROCn carries it. A patch directly
+# in patches/ applies to every stage, and a patch in patches/<stage>/ to
+# that stage alone, so that the other stages keep their sources and
+# their lockfiles.
 {
   lib,
   pkgs,
@@ -26,7 +29,14 @@ let
     name: lock.submodules.${name} or (throw "rocn: source set names submodule '${name}', which TheRock does not have");
   roots = map pathOf submodules;
   under = path: builtins.any (root: path == root || lib.hasPrefix "${root}/" path) roots;
-  patches = lib.filesystem.listFilesRecursive ../../patches;
+  patchesIn =
+    dir:
+    lib.optionals (builtins.pathExists dir) (
+      map (name: dir + "/${name}") (
+        builtins.attrNames (lib.filterAttrs (_: type: type == "regular") (builtins.readDir dir))
+      )
+    );
+  patches = patchesIn ../../patches ++ patchesIn (../../patches + "/${stage}");
   # A parent before the submodules inside it.
   checkouts = lib.sort (a: b: lib.stringLength a.path < lib.stringLength b.path) (
     builtins.filter (e: under e.path) lock.entries
