@@ -6,10 +6,19 @@
 # clang that TheRock builds has no Nix wrapper, so without it clang finds
 # neither the C library nor libstdc++. prebuilt.sh writes a config file
 # naming it beside that clang.
+#
+# The C++ headers, the startup files and libgcc come from GCC 13, which
+# TheRock's CI builds with (gcc-toolset-13 in dockerfiles/). HIP's
+# host_defines.h defines `__noinline__` as nothing for a C++ compile, and
+# the <format> of later GCCs writes `[[__gnu__::__noinline__]]`, which
+# then does not parse. The shared libstdc++ is the one of nixpkgs' GCC,
+# which runs code compiled against older headers, so the libraries of
+# nixpkgs that a ROCn program loads use the same libstdc++ as ROCn.
 {
   stdenv,
   symlinkJoin,
   glibc,
+  gcc13,
   gcc-unwrapped,
 }:
 let
@@ -18,7 +27,7 @@ let
     name = "rocn-gcc-prefix-headers";
     paths = [
       glibc.dev
-      gcc-unwrapped.out
+      gcc13.cc.out
     ];
     postBuild = ''
       rm -rf $out/{bin,libexec,nix-support,lib64,share,etc}
