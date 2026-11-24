@@ -191,6 +191,8 @@ let
 
   passthru = {
     inherit name families lockShell;
+    # The libraries the artifact links against, for rocm-tree.nix.
+    libraries = buildInputs;
   };
 
   unlocked = runCommand "therock-${name}-${lock.version}-unlocked" { inherit passthru; } ''

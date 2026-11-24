@@ -108,6 +108,8 @@ let
 
   gcc-prefix = callPackage ./gcc-prefix { };
 
+  rocmTree = callPackage ./rocm-tree.nix { };
+
   buildArtifact = callPackage ./build-artifact.nix {
     inherit lock gcc-prefix;
     python = therock-python;
@@ -140,4 +142,17 @@ once
 // lib.mapAttrs' (stage: drv: lib.nameValuePair "therock-source-${stage}" drv) sources
 // {
   inherit therock-python gcc-prefix;
+  # The HIP runtime and its compiler as one ROCm tree, for building and
+  # running HIP programs.
+  rocm-hip = rocmTree {
+    name = "rocm-hip-${lock.version}";
+    artifacts = map (n: once.${n}) [
+      "base"
+      "sysdeps"
+      "amd-llvm"
+      "core-runtime"
+      "core-kpack"
+      "core-hip"
+    ];
+  };
 }
