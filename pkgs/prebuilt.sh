@@ -49,6 +49,14 @@ if [ -n "${ROCN_GCC_PREFIX:-}" ]; then
       # the prefix, in place of /lib64/ld-linux-x86-64.so.2.
       printf -- '--gcc-toolchain=%s\n-Wl,--dynamic-linker=%s\n-Wl,-rpath,%s/lib\n' \
         "$ROCN_GCC_PREFIX" "$ROCN_DYNAMIC_LINKER" "$ROCN_GCC_PREFIX" >"$dir/$triple.cfg"
+      # A run path to each library directory of the build inputs, as the
+      # linker wrapper of nixpkgs gives its compilers: TheRock's
+      # sub-builds pass no LDFLAGS to the link, and some run the programs
+      # they link, such as rocRoller's GPUArchitectureGenerator.
+      IFS=: read -ra libdirs <<<"${LIBRARY_PATH:-}"
+      for libdir in "${libdirs[@]}"; do
+        if [ -n "$libdir" ]; then printf -- '-Wl,-rpath,%s\n' "$libdir" >>"$dir/$triple.cfg"; fi
+      done
     done
   done
 fi
