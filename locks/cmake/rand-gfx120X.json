@@ -4,7 +4,7 @@
     "name": "THEROCK",
     "version": ""
   },
-  "definitionHash": "bc4dfc58cfd3cffad8c79c0d6d63cce24396e670d2bddfe890324a9bcc33fa74",
+  "definitionHash": "ac8f3c6e5b2dfa43b42124331ffbf789bc42c13e68ead222152161f451616a9f",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
@@ -34,5 +34,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:cce90a0c84335e7c53a8c84a35036deae16f7a8bf2b8aab8cf366df00917843f"
+  "contentHash": "sha256:b67ccb8f89c01eb1c85a2ece6e3cbdad47fbd733b1d223fc80a60d83e95eb920"
 }
