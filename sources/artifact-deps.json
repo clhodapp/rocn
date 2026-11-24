@@ -1,0 +1,378 @@
+{
+  "amd-dbgapi": [
+    "amd-llvm",
+    "sysdeps"
+  ],
+  "amd-llvm": [
+    "base",
+    "sysdeps"
+  ],
+  "aqlprofile": [
+    "amd-llvm",
+    "core-hip",
+    "core-runtime"
+  ],
+  "base": [],
+  "blas": [
+    "base",
+    "core-amdsmi",
+    "core-hip",
+    "core-runtime",
+    "host-blas",
+    "rocprofiler-sdk",
+    "spdlog",
+    "support"
+  ],
+  "composable-kernel": [
+    "base",
+    "core-hip",
+    "core-runtime",
+    "rand",
+    "rocprofiler-sdk"
+  ],
+  "core-amdsmi": [
+    "amd-llvm",
+    "base",
+    "sysdeps",
+    "sysdeps-libmnl",
+    "sysdeps-libnl"
+  ],
+  "core-hip": [
+    "amd-llvm",
+    "base",
+    "core-kpack",
+    "core-runtime"
+  ],
+  "core-hipinfo": [
+    "core-hip"
+  ],
+  "core-hiptests": [
+    "core-hip"
+  ],
+  "core-kpack": [
+    "sysdeps"
+  ],
+  "core-ocl": [
+    "amd-llvm",
+    "base",
+    "core-ocl-icd",
+    "core-runtime"
+  ],
+  "core-ocl-icd": [
+    "amd-llvm",
+    "core-runtime"
+  ],
+  "core-runtime": [
+    "amd-llvm",
+    "base",
+    "sysdeps"
+  ],
+  "elfio": [
+    "amd-llvm"
+  ],
+  "fft": [
+    "base",
+    "core-hip",
+    "core-runtime",
+    "fftw3",
+    "rand",
+    "rocprofiler-sdk"
+  ],
+  "fftw3": [],
+  "flatbuffers": [],
+  "fmt": [],
+  "grpc": [
+    "amd-llvm"
+  ],
+  "hipblasltprovider": [
+    "blas",
+    "core-hip",
+    "core-runtime",
+    "flatbuffers",
+    "hipdnn",
+    "hipdnn-integration-tests",
+    "nlohmann-json"
+  ],
+  "hipdnn": [
+    "core-hip",
+    "core-runtime",
+    "flatbuffers",
+    "nlohmann-json",
+    "spdlog"
+  ],
+  "hipdnn-integration-tests": [
+    "core-hip",
+    "core-runtime",
+    "flatbuffers",
+    "hipdnn",
+    "nlohmann-json",
+    "rand"
+  ],
+  "hipdnn-samples": [
+    "core-hip",
+    "core-runtime",
+    "flatbuffers",
+    "hipdnn",
+    "miopen",
+    "miopenprovider",
+    "nlohmann-json"
+  ],
+  "hipfile": [
+    "base",
+    "core-hip",
+    "core-runtime",
+    "sysdeps",
+    "sysdeps-util-linux"
+  ],
+  "hipify": [
+    "amd-llvm",
+    "base"
+  ],
+  "hipkernelprovider": [
+    "amd-llvm",
+    "core-hip",
+    "core-kpack",
+    "core-runtime",
+    "flatbuffers",
+    "hipdnn",
+    "hipdnn-integration-tests",
+    "nlohmann-json"
+  ],
+  "hiptensor": [
+    "base",
+    "composable-kernel",
+    "core-hip",
+    "core-runtime"
+  ],
+  "hipthreads": [
+    "amd-llvm",
+    "base",
+    "core-hip",
+    "core-runtime",
+    "libhipcxx"
+  ],
+  "host-blas": [],
+  "host-suite-sparse": [
+    "host-blas"
+  ],
+  "kfdtest": [
+    "amd-llvm",
+    "core-runtime",
+    "sysdeps"
+  ],
+  "libhipcxx": [
+    "amd-llvm",
+    "base",
+    "core-amdsmi",
+    "core-hip",
+    "core-runtime"
+  ],
+  "miopen": [
+    "base",
+    "blas",
+    "composable-kernel",
+    "core-hip",
+    "core-runtime",
+    "nlohmann-json",
+    "rand",
+    "rocprofiler-sdk"
+  ],
+  "miopenprovider": [
+    "core-hip",
+    "core-runtime",
+    "flatbuffers",
+    "hipdnn",
+    "hipdnn-integration-tests",
+    "miopen",
+    "nlohmann-json"
+  ],
+  "mirage": [],
+  "nlohmann-json": [],
+  "openmpi": [],
+  "prim": [
+    "base",
+    "core-amdsmi",
+    "core-hip",
+    "core-runtime",
+    "rand"
+  ],
+  "profiler-hub": [
+    "amd-llvm",
+    "base",
+    "core-runtime",
+    "nlohmann-json",
+    "spdlog"
+  ],
+  "rand": [
+    "base",
+    "core-amdsmi",
+    "core-hip",
+    "core-runtime"
+  ],
+  "rccl": [
+    "base",
+    "core-amdsmi",
+    "core-hip",
+    "core-kpack",
+    "core-runtime",
+    "hipify",
+    "openmpi",
+    "rocjitsu-hotswap",
+    "rocprofiler-sdk"
+  ],
+  "rdc": [
+    "amd-llvm",
+    "core-amdsmi",
+    "core-hip",
+    "core-runtime",
+    "grpc",
+    "rocprofiler-sdk",
+    "sysdeps"
+  ],
+  "rocalution": [
+    "base",
+    "blas",
+    "core-hip",
+    "core-runtime",
+    "prim",
+    "rand",
+    "sparse"
+  ],
+  "rocdecode": [
+    "base",
+    "core-hip",
+    "core-runtime",
+    "sysdeps",
+    "sysdeps-amd-mesa"
+  ],
+  "rocgdb": [
+    "amd-dbgapi",
+    "amd-llvm",
+    "sysdeps-expat",
+    "sysdeps-gmp",
+    "sysdeps-mpfr",
+    "sysdeps-ncurses"
+  ],
+  "rocjitsu": [],
+  "rocjitsu-hotswap": [
+    "rocjitsu"
+  ],
+  "rocjpeg": [
+    "base",
+    "core-hip",
+    "core-runtime",
+    "sysdeps",
+    "sysdeps-amd-mesa"
+  ],
+  "rocprofiler-compute": [
+    "aqlprofile",
+    "base",
+    "core-hip",
+    "openmpi",
+    "rocprofiler-sdk"
+  ],
+  "rocprofiler-sdk": [
+    "aqlprofile",
+    "base",
+    "core-hip",
+    "core-runtime",
+    "elfio"
+  ],
+  "rocprofiler-systems": [
+    "amd-llvm",
+    "aqlprofile",
+    "base",
+    "core-amdsmi",
+    "core-hip",
+    "hipfile",
+    "nlohmann-json",
+    "openmpi",
+    "profiler-hub",
+    "rocprofiler-sdk",
+    "spdlog"
+  ],
+  "rocprofiler-systems-examples": [
+    "rocprofiler-systems"
+  ],
+  "rocr-debug-agent": [
+    "amd-dbgapi",
+    "amd-llvm",
+    "core-runtime",
+    "sysdeps"
+  ],
+  "rocr-debug-agent-tests": [
+    "core-hip",
+    "rocr-debug-agent"
+  ],
+  "rocrtst": [
+    "core-amdsmi",
+    "core-ocl",
+    "core-runtime",
+    "sysdeps-hwloc"
+  ],
+  "rocshmem": [
+    "base",
+    "core-amdsmi",
+    "core-hip",
+    "core-runtime",
+    "sysdeps"
+  ],
+  "rocwmma": [
+    "base",
+    "blas",
+    "core-amdsmi",
+    "core-hip",
+    "core-runtime"
+  ],
+  "rpp": [
+    "base",
+    "core-hip",
+    "core-runtime",
+    "sysdeps"
+  ],
+  "solver": [
+    "base",
+    "blas",
+    "core-hip",
+    "host-suite-sparse",
+    "prim",
+    "sparse"
+  ],
+  "sparse": [
+    "base",
+    "blas",
+    "core-amdsmi",
+    "core-hip",
+    "host-blas",
+    "prim",
+    "rocprofiler-sdk"
+  ],
+  "spdlog": [
+    "amd-llvm"
+  ],
+  "support": [
+    "amd-llvm",
+    "core-hip"
+  ],
+  "sysdeps": [],
+  "sysdeps-amd-mesa": [
+    "sysdeps"
+  ],
+  "sysdeps-expat": [],
+  "sysdeps-gmp": [],
+  "sysdeps-hwloc": [
+    "sysdeps",
+    "sysdeps-libpciaccess"
+  ],
+  "sysdeps-libmnl": [],
+  "sysdeps-libnl": [],
+  "sysdeps-libpciaccess": [],
+  "sysdeps-mpfr": [
+    "sysdeps-gmp"
+  ],
+  "sysdeps-ncurses": [],
+  "sysdeps-util-linux": [],
+  "wsl-rocdxg": [
+    "core-hip"
+  ]
+}

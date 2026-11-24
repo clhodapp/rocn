@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""rocn-deps: writes sources/artifact-deps.json, the artifacts each TheRock
+artifact builds against, from the sub-project graph that TheRock's
+configure computes (the therock-graph package):
+
+  artifact_subprojects.json     the sub-projects of each artifact
+  therock_consumer_graph.json   the sub-projects that build against each
+                                sub-project, its compiler included
+
+An artifact can list a sub-project that another artifact builds, as
+amd-dbgapi lists amd-comgr of amd-llvm. The artifact that builds a
+sub-project is the one, of those that list it, that lists none of the
+others in the artifact_deps of BUILD_TOPOLOGY.toml. An artifact depends
+on the artifacts that build what the sub-projects it builds build
+against, and on those that build the sub-projects it lists without
+building them.
+
+The configure enables every artifact, and some sub-projects then build
+against optional parts of an artifact that itself builds against them:
+hipBLAS, in blas, against rocSOLVER, in solver. ROCn builds each artifact
+on its own, so the dependencies start from the artifact_deps of
+BUILD_TOPOLOGY.toml, and a dependency of the graph that would close a
+cycle is left out and printed. So is one on an artifact outside the
+artifact's build stage, the first stage (compiler-runtime), and the
+groups its group depends on (artifact_group_deps): those are optional
+integrations, such as the tracing of rocDecode by
+rocprofiler-sdk, which TheRock enables only when both are built.
+
+Run from the root of the rocn repository, after rocn-update.
+"""
+import json
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+
+def main():
+    graph = Path(
+        subprocess.run(
+            ["nix", "build", "--no-link", "--print-out-paths", ".#therock-graph"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+    )
+    listed = json.loads((graph / "artifact_subprojects.json").read_text())
+    consumers = {
+        name.lower(): {c.lower() for c in entry.get("consumers", [])}
+        for name, entry in json.loads((graph / "therock_consumer_graph.json").read_text()).items()
+    }
+    with open("sources/BUILD_TOPOLOGY.toml", "rb") as f:
+        full = tomllib.load(f)
+    topology = full["artifacts"]
+    groups = full["artifact_groups"]
+    group_closure_of = {}
+
+    def group_closure(g):
+        if g not in group_closure_of:
+            group_closure_of[g] = {g}
+            for d in groups.get(g, {}).get("artifact_group_deps", []):
+                group_closure_of[g] |= group_closure(d)
+        return group_closure_of[g]
+
+    stage_of = {g: s for s, v in full["build_stages"].items() for g in v["artifact_groups"]}
+    first_stage = next(iter(full["build_stages"]))
+
+    def within_groups(a, d):
+        ga = topology.get(a, {}).get("artifact_group")
+        gd = topology.get(d, {}).get("artifact_group")
+        if ga is None or gd is None:
+            return False
+        # The groups of a stage build together, so the topology names no
+        # dependencies between them, and every stage builds on the first.
+        return stage_of.get(gd) in (stage_of.get(ga), first_stage) or gd in group_closure(ga)
+
+    listers = {}
+    for artifact, subs in listed.items():
+        for sub in subs:
+            listers.setdefault(sub.lower(), []).append(artifact)
+
+    closure_of = {}
+
+    def closure(a):
+        if a not in closure_of:
+            closure_of[a] = set()
+            for d in topology.get(a, {}).get("artifact_deps", []):
+                closure_of[a] |= {d} | closure(d)
+        return closure_of[a]
+
+    def owner(sub):
+        candidates = listers.get(sub, [])
+        roots = [a for a in candidates if not closure(a) & (set(candidates) - {a})]
+        if len(roots) != 1:
+            sys.exit(f"rocn-deps: cannot tell which of {candidates} builds {sub}")
+        return roots[0]
+
+    owners = {sub: owner(sub) for sub in listers}
+    found_deps = {}
+    for artifact, subs in listed.items():
+        found = set()
+        for sub in (s.lower() for s in subs):
+            if owners[sub] != artifact:
+                found.add(owners[sub])
+                continue
+            for dep, users in consumers.items():
+                if sub in users and owners.get(dep):
+                    found.add(owners[dep])
+        found.discard(artifact)
+        found.discard(None)
+        found_deps[artifact] = sorted(found)
+
+    names = sorted(set(listed) | set(topology))
+    deps = {a: set(topology.get(a, {}).get("artifact_deps", [])) & set(names) for a in names}
+
+    def reaches(start, goal):
+        seen, todo = set(), [start]
+        while todo:
+            a = todo.pop()
+            if a == goal:
+                return True
+            if a not in seen:
+                seen.add(a)
+                todo.extend(deps.get(a, ()))
+        return False
+
+    for a in names:
+        for d in found_deps.get(a, []):
+            if d in deps[a]:
+                continue
+            if not within_groups(a, d):
+                print(f"rocn-deps: left out {a} -> {d}, outside the groups of {a}", file=sys.stderr)
+            elif reaches(d, a):
+                print(f"rocn-deps: left out {a} -> {d}, which would close a cycle", file=sys.stderr)
+            else:
+                deps[a].add(d)
+    deps = {a: sorted(ds) for a, ds in deps.items()}
+    Path("sources/artifact-deps.json").write_text(json.dumps(deps, indent=2, sort_keys=True) + "\n")
+    print(f"rocn-deps: wrote the dependencies of {len(deps)} artifacts")
+
+
+if __name__ == "__main__":
+    main()

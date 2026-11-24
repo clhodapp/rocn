@@ -22,6 +22,7 @@
 |---|---|
 | `sources/therock.json` | The TheRock tag and commit, and a git entry per source |
 | `sources/BUILD_TOPOLOGY.toml` | The TheRock artifact graph at that commit |
+| `sources/artifact-deps.json` | The artifacts each artifact builds against, from the sub-project graph of TheRock's configure (`src/rocn-deps`) |
 | `sources/requirements.txt` | The TheRock Python requirements at that commit |
 | `locks/pip.json` | The pip-purifier lock of those requirements |
 | `locks/cmake/<attribute>.json` | The cmake-purifier lock of each artifact |

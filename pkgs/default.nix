@@ -40,10 +40,6 @@ let
   artifacts = lib.filterAttrs (_: onLinux) topology.artifacts;
   names = builtins.attrNames artifacts;
 
-  # Dependencies the topology leaves out: TheRock's CI builds the artifact
-  # groups of a build stage together, so a dependency on an artifact of
-  # the same stage needs no entry there, while a build of one artifact
-  # needs it.
   # Libraries an artifact needs beyond the ones every artifact gets
   # (build-artifact.nix). They go to that artifact alone, so adding one
   # rebuilds nothing else.
@@ -77,25 +73,16 @@ let
     blas.TENSILE_DISABLE_HELPER_CACHE = "1";
   };
 
-  missingDeps = {
-    # compiler/CMakeLists.txt declares rocm-cmake (base) a build
-    # dependency of amd-llvm.
-    amd-llvm = [ "base" ];
-    # third-party/elfio/CMakeLists.txt builds elfio with the amd-llvm
-    # toolchain.
-    elfio = [ "amd-llvm" ];
-    # profiler/CMakeLists.txt declares hip-clr (core-hip) and amd-llvm
-    # runtime dependencies of aqlprofile.
-    aqlprofile = [
-      "core-hip"
-      "amd-llvm"
-    ];
-  };
-
+  # The artifacts each artifact builds against: those of the topology and
+  # those the sub-project graph of TheRock adds, which src/rocn-deps
+  # writes to sources/artifact-deps.json. TheRock's CI builds the groups
+  # of a build stage together, so the topology leaves out dependencies
+  # inside a stage, which a build of one artifact needs.
+  artifactDeps = lib.importJSON ../sources/artifact-deps.json;
   depsOf =
     name:
     builtins.filter (d: artifacts ? ${d}) (
-      (artifacts.${name}.artifact_deps or [ ]) ++ (missingDeps.${name} or [ ])
+      lib.unique ((artifacts.${name}.artifact_deps or [ ]) ++ (artifactDeps.${name} or [ ]))
     );
   closureOf = lib.genAttrs names (
     name: lib.unique (lib.concatMap (d: [ d ] ++ closureOf.${d}) (depsOf name))
@@ -127,6 +114,21 @@ let
       );
     }
   ) topology.build_stages;
+  # The sub-project graph of TheRock, from a configure of the whole tree.
+  therock-graph = callPackage ./therock-graph {
+    python = therock-python;
+    family = lib.last families;
+    src = callPackage ./therock-source {
+      inherit lock purifier;
+      stage = "all";
+      patchDir = ../patches;
+      python = therock-python;
+      submodules = lib.unique (
+        lib.concatMap (set: set.submodules or [ ]) (builtins.attrValues topology.source_sets)
+      );
+    };
+  };
+
   stageOf =
     group:
     lib.findFirst (stage: builtins.elem group topology.build_stages.${stage}.artifact_groups)
@@ -178,7 +180,7 @@ once
 ) byFamily
 // lib.mapAttrs' (stage: drv: lib.nameValuePair "therock-source-${stage}" drv) sources
 // {
-  inherit therock-python gcc-prefix;
+  inherit therock-python gcc-prefix therock-graph;
   # The HIP runtime and its compiler as one ROCm tree, for building and
   # running HIP programs.
   rocm-hip = rocmTree {

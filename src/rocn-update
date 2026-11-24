@@ -18,7 +18,8 @@ directory):
 
 and requirements.txt, TheRock's Python requirements at that commit,
 which `pip-purifier lock --lockfile locks/pip.json` locks into
-DIR/locks/pip.json.
+DIR/locks/pip.json. Once the new files are staged, src/rocn-deps
+writes sources/artifact-deps.json from them.
 
 With --check, writes nothing and exits 1 when a newer tag exists.
 Exits 0 when the sources are already at the tag.
@@ -178,6 +179,7 @@ def main():
     (sources / "BUILD_TOPOLOGY.toml").write_text(topology)
     (sources / "requirements.txt").write_text(requirements)
     print(f"rocn-update: sources moved from {current} to {tag} ({rev})")
+    print("rocn-update: stage sources/ and run src/rocn-deps")
     return 0
 
 

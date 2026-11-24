@@ -2,3 +2,4 @@ result
 result-*
 .pip-purifier/
 .cmake-purifier/
+__pycache__/
