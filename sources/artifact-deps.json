@@ -191,7 +191,6 @@
   "openmpi": [],
   "prim": [
     "base",
-    "core-amdsmi",
     "core-hip",
     "core-runtime",
     "rand"
@@ -205,7 +204,6 @@
   ],
   "rand": [
     "base",
-    "core-amdsmi",
     "core-hip",
     "core-runtime"
   ],

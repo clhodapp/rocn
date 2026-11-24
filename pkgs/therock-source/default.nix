@@ -41,7 +41,13 @@ let
         builtins.attrNames (lib.filterAttrs (_: type: type == "regular") (builtins.readDir dir))
       )
     );
-  patches = patchesIn patchDir ++ patchesIn (patchDir + "/${stage}");
+  # The tree of every stage, which therock-graph configures, takes the
+  # patches of every stage.
+  patches =
+    if stage == "all" then
+      lib.filesystem.listFilesRecursive patchDir
+    else
+      patchesIn patchDir ++ patchesIn (patchDir + "/${stage}");
   # A parent before the submodules inside it.
   checkouts = lib.sort (a: b: lib.stringLength a.path < lib.stringLength b.path) (
     builtins.filter (e: under e.path) lock.entries
