@@ -848,11 +848,11 @@
         "purifier": "purifier_2"
       },
       "locked": {
-        "lastModified": 1794627515,
-        "narHash": "sha256-9jRc8o7SHCNO6/WmOwzlTwoKNM549sXTbmhd8hzKSwo=",
+        "lastModified": 1795546047,
+        "narHash": "sha256-0EL/j0q5tJt4CPfB0X4lRPKz5P2bXp9SLCp+owQuyeM=",
         "owner": "nix-purifiers",
         "repo": "pip-purifier",
-        "rev": "13fac9f5774c1109c70ed771123ed73ab7351bdb",
+        "rev": "80bf13bef05c8105db814f4416e01bae843adb1a",
         "type": "github"
       },
       "original": {
