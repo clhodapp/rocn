@@ -44,13 +44,20 @@ let
   # (build-artifact.nix). They go to that artifact alone, so adding one
   # rebuilds nothing else.
   extraInputs = callPackage (
-    { libX11, xorgproto }:
+    {
+      libX11,
+      xorgproto,
+      perl,
+    }:
     {
       # rocclr includes GL/glx.h, which includes X11/Xlib.h.
       core-hip = [
         libX11
         xorgproto
       ];
+      # hipify-perl starts with `#!/usr/bin/env perl`; the fixup rewrites
+      # it to an interpreter of the host inputs, which RCCL runs it with.
+      hipify = [ perl ];
     }
   ) { };
 

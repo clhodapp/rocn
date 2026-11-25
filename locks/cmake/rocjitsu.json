@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "ffe8825054a79d4c761651c2d52d4b76fb5fc6c46fd2310bc7f3a5e3b8d62e8a",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUILD_TESTING=OFF",
+    "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all;gfx115X-all;gfx120X-all",
+    "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
+    "-DTHEROCK_ENABLE_ROCJITSU=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [
+    {
+      "path": "git/https/github.com/google/flatbuffers.git/595bf0007ab1929570c7671f091313c8fc20644e",
+      "git": {
+        "url": "https://github.com/google/flatbuffers.git",
+        "rev": "595bf0007ab1929570c7671f091313c8fc20644e",
+        "submodules": true,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-uE9CQnhzVgOweYLhWPn2hvzXHyBbFiFVESJ1AEM3BmA="
+    },
+    {
+      "path": "git/https/github.com/google/googletest.git/b514bdc898e2951020cbdca1304b75f5950d1f59",
+      "git": {
+        "url": "https://github.com/google/googletest.git",
+        "rev": "b514bdc898e2951020cbdca1304b75f5950d1f59",
+        "submodules": true,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-1OJ2SeSscRBNr7zZ/a8bJGIqAnhkg45re0j3DtPfcXM="
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [
+    {
+      "url": "https://github.com/google/flatbuffers.git",
+      "ref": "v24.3.25",
+      "artifact": "git/https/github.com/google/flatbuffers.git/595bf0007ab1929570c7671f091313c8fc20644e"
+    },
+    {
+      "url": "https://github.com/google/googletest.git",
+      "ref": "v1.15.2",
+      "artifact": "git/https/github.com/google/googletest.git/b514bdc898e2951020cbdca1304b75f5950d1f59"
+    }
+  ],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:490571a91ddb855ea1f3d9424901bd6e19477a0f81068f3763b2cf79f445f877"
+}
