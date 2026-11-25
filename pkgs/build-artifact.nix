@@ -100,8 +100,10 @@ let
     # The tests of the sub-projects: ROCn packages none of them, and some
     # look for HIP in ROCM_PATH or /opt/rocm.
     "-DTHEROCK_BUILD_TESTING=OFF"
-    "-DTHEROCK_AMDGPU_FAMILIES=${lib.concatStringsSep ";" families}"
   ]
+  # A target-neutral artifact gets no family, as the generic stages of
+  # TheRock's CI do.
+  ++ lib.optional (families != [ ]) "-DTHEROCK_AMDGPU_FAMILIES=${lib.concatStringsSep ";" families}"
   ++ lib.optional (builtins.length families > 1) "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn"
   ++ map (f: "-DTHEROCK_ENABLE_${f}=ON") features
   # LLVM's links take several GB each; two at a time, with Flang's
@@ -213,9 +215,20 @@ let
     echo "rocn: ${attr} has no lockfile; run rocn-lock ${attr}" >&2
     exit 1
   '';
+
+  # The sandbox build configures with the flags the lockfile records, so a
+  # lockfile written with other flags than these would build the artifact
+  # as it was configured then.
+  staleFlags = locked && (lib.importJSON lockFile).cmakeFlags != flags;
+  stale = runCommand "therock-${name}-${lock.version}-stale" { inherit passthru; } ''
+    echo "rocn: ${attr} was locked with other configure flags; run rocn-lock ${attr}" >&2
+    exit 1
+  '';
 in
 if !locked then
   unlocked
+else if staleFlags then
+  stale
 else
   (cmake-purifier.buildCMakeProject (
     {

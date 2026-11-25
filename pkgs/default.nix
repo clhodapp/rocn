@@ -7,7 +7,10 @@
 # Each TheRock artifact is one derivation (build-artifact.nix). An
 # artifact is built once per GPU family when the topology marks it
 # target-specific, or when an artifact it depends on is built per
-# family; every other artifact is built once, for all the families.
+# family; every other artifact is built once, with no GPU family, as
+# TheRock's CI builds its generic stages (build_tools/configure_stage.py
+# passes no THEROCK_AMDGPU_FAMILIES for them), so that adding a family
+# builds only the artifacts of that family.
 # The attributes, each a derivation:
 #
 #   rocn.<artifact>             an artifact built once
@@ -24,13 +27,18 @@ let
   topology = builtins.fromTOML (builtins.readFile ../sources/BUILD_TOPOLOGY.toml);
 
   # The GPU families to build, as TheRock names them in
-  # cmake/therock_amdgpu_targets.cmake; the attribute drops the `-all`.
+  # cmake/therock_amdgpu_targets.cmake; the attribute drops the `-all`
+  # or `-dgpu`.
   families = [
     "gfx110X-all"
     "gfx115X-all"
     "gfx120X-all"
+    # Radeon VII.
+    "gfx906-dgpu"
+    # Vega 56 and Vega 64.
+    "gfx900-dgpu"
   ];
-  familyAttr = lib.removeSuffix "-all";
+  familyAttr = family: lib.removeSuffix "-dgpu" (lib.removeSuffix "-all" family);
 
   onLinux =
     a:
@@ -124,7 +132,7 @@ let
   # The sub-project graph of TheRock, from a configure of the whole tree.
   therock-graph = callPackage ./therock-graph {
     python = therock-python;
-    family = lib.last families;
+    family = "gfx120X-all";
     src = callPackage ./therock-source {
       inherit lock purifier;
       stage = "all";
@@ -166,7 +174,7 @@ let
       attr = if perFamily.${name} then "${name}-${familyAttr family}" else name;
       src = sources.${stageOf artifacts.${name}.artifact_group};
       features = map feature ([ name ] ++ closureOf.${name});
-      families = if family == null then families else [ family ];
+      families = lib.optional (family != null) family;
       deps = map (d: if perFamily.${d} then byFamily.${family}.${d} else once.${d}) closureOf.${name};
       extraBuildInputs = extraInputs.${name} or [ ];
       extraFlags = extraFlags.${name} or [ ];
