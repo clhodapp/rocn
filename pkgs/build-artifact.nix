@@ -101,10 +101,20 @@ let
     # look for HIP in ROCM_PATH or /opt/rocm.
     "-DTHEROCK_BUILD_TESTING=OFF"
   ]
-  # A target-neutral artifact gets no family, as the generic stages of
-  # TheRock's CI do.
-  ++ lib.optional (families != [ ]) "-DTHEROCK_AMDGPU_FAMILIES=${lib.concatStringsSep ";" families}"
-  ++ lib.optional (builtins.length families > 1) "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn"
+  # A target-neutral artifact gets no THEROCK_AMDGPU_FAMILIES, as the
+  # generic stages of TheRock's CI do, and every family of TheRock for the
+  # dist targets, where the CI passes every family it builds
+  # (build_tools/configure_stage.py). The three groups cover all the
+  # targets of cmake/therock_amdgpu_targets.cmake.
+  ++ (
+    if families == [ ] then
+      [
+        "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all"
+        "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn"
+      ]
+    else
+      [ "-DTHEROCK_AMDGPU_FAMILIES=${lib.concatStringsSep ";" families}" ]
+  )
   ++ map (f: "-DTHEROCK_ENABLE_${f}=ON") features
   # LLVM's links take several GB each; two at a time, with Flang's
   # compiles held to eight, keep the compiler build within memory.

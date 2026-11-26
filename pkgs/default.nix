@@ -77,6 +77,10 @@ let
     # site-packages, which it looks for in /usr; this places it in the
     # stage directory.
     core-amdsmi = [ "-Damdsmi_CMAKE_ARGS=-DAMDSMI_SYSTEM_PYTHON_SITELIB=lib/python3/site-packages" ];
+    # rccl-translate pretranslates the gfx1250 code of RCCL for the rocjitsu
+    # emulator, which takes over 40 GB of memory; no family of ROCn holds
+    # gfx1250.
+    rccl = [ "-Drccl-translate_CMAKE_ARGS=-DRCCL_TRANSLATE_RUN_PRETRANSLATE=OFF" ];
   };
 
   # Environment variables an artifact needs, in the lock run and in the
@@ -102,8 +106,15 @@ let
   closureOf = lib.genAttrs names (
     name: lib.unique (lib.concatMap (d: [ d ] ++ closureOf.${d}) (depsOf name))
   );
+  # A target-specific artifact is built per family, except in a stage the
+  # topology marks generic: TheRock's CI builds those once for every
+  # family, and RCCL, in comm-libs, compiles for all its test targets
+  # whatever family it is given.
+  stageTypeOf = name: topology.build_stages.${stageOf artifacts.${name}.artifact_group}.type or null;
   perFamily = lib.genAttrs names (
-    name: artifacts.${name}.type == "target-specific" || builtins.any (d: perFamily.${d}) (depsOf name)
+    name:
+    (artifacts.${name}.type == "target-specific" && stageTypeOf name != "generic")
+    || builtins.any (d: perFamily.${d}) (depsOf name)
   );
   feature =
     name:

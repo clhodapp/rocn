@@ -9,7 +9,7 @@
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
     "-DTHEROCK_BUILD_TESTING=OFF",
-    "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all;gfx115X-all;gfx120X-all",
+    "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_HIP_RUNTIME=ON",
     "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
@@ -34,5 +34,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:a7ab27d16866124bc1856c8b4f95a42c9a7dde6d9d1f67ca6b8cfe10ffe456d3"
+  "contentHash": "sha256:6a448bd5d7ef42663fc60030130f2eb4650ae9f88357d868d8431adcf82bb40e"
 }
