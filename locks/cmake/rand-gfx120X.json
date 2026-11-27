@@ -4,11 +4,10 @@
     "name": "THEROCK",
     "version": ""
   },
-  "definitionHash": "ac8f3c6e5b2dfa43b42124331ffbf789bc42c13e68ead222152161f451616a9f",
+  "definitionHash": "d61b1946bdc060a160c8568ff329174d28a361f3c0d785d10de886cd1ecf518e",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
-    "-DTHEROCK_BUILD_TESTING=OFF",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx120X-all",
     "-DTHEROCK_ENABLE_RAND=ON",
     "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
@@ -17,15 +16,18 @@
     "-DTHEROCK_ENABLE_COMPILER=ON",
     "-DTHEROCK_ENABLE_HIP_RUNTIME=ON",
     "-DTHEROCK_ENABLE_KPACK=ON",
+    "-DTHEROCK_ENABLE_CORE_AMDSMI=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBNL=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBMNL=ON",
     "-DLLVM_PARALLEL_LINK_JOBS=2",
     "-DFLANG_PARALLEL_COMPILE_JOBS=8"
   ],
   "artifacts": [
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw=",
       "mirrors": [],
-      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz"
     }
   ],
   "dependencies": [],
@@ -34,5 +36,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:b67ccb8f89c01eb1c85a2ece6e3cbdad47fbd733b1d223fc80a60d83e95eb920"
+  "contentHash": "sha256:71b5e67f9dd167357d927329947cbbb1a5127d7040de22efc4670714cd35eacd"
 }

@@ -1,41 +1,98 @@
 # ROCn
 
-ROCn builds AMD's ROCm stack with Nix, the way
-[TheRock](https://github.com/ROCm/TheRock) builds it: the TheRock CMake
-build, run one artifact at a time in the Nix sandbox, at the commits a
-TheRock release pins.
+ROCn builds AMD's ROCm stack with Nix from
+[TheRock](https://github.com/ROCm/TheRock): its sources, at the commits a
+TheRock release pins, and its CMake build, configured as TheRock's CI
+configures it. The build runs in the Nix sandbox, one TheRock artifact at a
+time, with the artifacts it depends on already built; TheRock builds a
+whole stage in one build tree.
 
 ## Packages
 
-Each TheRock artifact (`BUILD_TOPOLOGY.toml` in TheRock) is a package.
-An artifact that holds device code is built per GPU family, and so is
-every artifact that depends on one:
+Each TheRock artifact (`BUILD_TOPOLOGY.toml` in TheRock) is a package. An
+artifact that holds device code is built per GPU family, and so is every
+artifact that depends on one:
 
 ```zsh
 nix build 'github:clhodapp/rocn#amd-llvm'       # built once, for every family
 nix build 'github:clhodapp/rocn#blas-gfx120X'   # built for gfx1200 and gfx1201
 ```
 
-The families are `gfx110X` (gfx1100 to gfx1103), `gfx115X` (gfx1150 to
-gfx1153) and `gfx120X` (gfx1200 and gfx1201). An artifact built per family
-is `<artifact>-<family>`.
+An artifact built per family is `<artifact>-<family>`. The families are the
+fourteen of TheRock that cover each of its 31 GPU targets once:
+
+| Family | GPUs |
+|---|---|
+| `gfx900` | Vega 10: Vega 56, Vega 64, MI25 |
+| `gfx90c` | Renoir, Lucienne and Cezanne integrated GPUs |
+| `gfx906` | Radeon VII, MI50 |
+| `gfx908` | MI100 |
+| `gfx90a` | MI210, MI250 |
+| `gfx94X` | MI300A, MI300X |
+| `gfx950` | MI350X, MI355X |
+| `gfx101X` | RDNA 1: RX 5000 series |
+| `gfx103X` | RDNA 2: RX 6000 series and integrated GPUs |
+| `gfx110X` | RDNA 3: RX 7000 series, 780M |
+| `gfx115X` | RDNA 3.5 integrated GPUs: Strix Point, Strix Halo, Krackan |
+| `gfx117X` | gfx1170 and gfx1171 integrated GPUs |
+| `gfx120X` | RDNA 4: RX 9060, RX 9070, Radeon AI PRO R9700 |
+| `gfx125X` | MI450 |
 
 The output of a package is the directories of its artifact, as the
 `build/artifacts` directory of a TheRock build holds them.
 
 ## How it builds
 
-- `sources/therock.json` pins TheRock and every submodule it builds
-  from, nested ones included, as git entries of the
+- `sources/therock.json` pins TheRock and every submodule it builds from,
+  nested ones included, as git entries of the
   [nix-purifiers library](https://github.com/nix-purifiers/purifier).
-- `locks/pip.json` locks the `requirements.txt` of
-  TheRock with [pip-purifier](https://github.com/nix-purifiers/pip-purifier),
-  which builds the Python environment the TheRock build tools run in.
-- `locks/cmake/<artifact>.json` records what building the artifact downloads,
-  with [cmake-purifier](https://github.com/nix-purifiers/cmake-purifier),
+- `locks/pip.json` locks the `requirements.txt` of TheRock with
+  [pip-purifier](https://github.com/nix-purifiers/pip-purifier), which
+  builds the Python environment the TheRock build tools run in.
+- `locks/cmake/<artifact>.json` records what building the artifact
+  downloads, with [cmake-purifier](https://github.com/nix-purifiers/cmake-purifier),
   which builds the artifact in the sandbox and replays those downloads.
-- The libraries TheRock bundles (libdrm, numactl, elfutils and others)
-  come from nixpkgs.
+- `sources/artifact-deps.json` holds the artifacts each artifact builds
+  against, from the sub-project graph of a configure of all of TheRock
+  (`src/rocn-deps`).
+- A sub-project that runs pip in its configure, as rocBLAS installs
+  Tensile into a virtual environment, fetches from PyPI; pip-purifier's
+  PyPI handler locks the files pip fetched, and the sandbox build serves
+  them and the index pages pip reads.
+
+The sources are those of the TheRock release, as its pins name them. The
+build tools are those of TheRock's CI image
+(`dockerfiles/build_manylinux_x86_64.Dockerfile` in TheRock), in
+`pkgs/therock-toolchain` and `pkgs/therock-python`:
+
+| Tool | Version | From |
+|---|---|---|
+| GCC and gfortran | 13.3 | nixpkgs at nixos-24.11 (the `nixpkgs-gcc13` input) |
+| CMake | 3.31.12 | `pkgs/therock-cmake`, the CMake package of nixos-25.05 at that version |
+| Python | 3.12 | nixpkgs |
+
+## Differences from TheRock's build
+
+- An artifact builds on the artifacts it depends on, which TheRock takes
+  as prebuilt, as its CI does for the artifacts of earlier stages. Each
+  artifact is flattened into `build/dist/rocm`, as its artifact target
+  does in a TheRock build. A dependency of the same build stage also
+  brings the rest of its stage directories (the `stage` output,
+  `pkgs/stage-rest.py`), which TheRock builds in one tree.
+- The system libraries TheRock can bundle (libdrm, numactl, elfutils and
+  others) come from nixpkgs (`THEROCK_BUNDLE_SYSDEPS=OFF`).
+- TheRock's clang has no Nix wrapper, so a configuration file beside it
+  names the glibc and the GCC 13 headers of `pkgs/gcc-prefix`, for each
+  target name clang looks it up by, and the run paths of the libraries
+  of nixpkgs. The shared libstdc++ is that of nixpkgs. After the install,
+  the run paths into the build directory are removed.
+- The compiler wrapper of nixpkgs adds no hardening flags, and stdenv does
+  not replace the `config.guess` files of the sources, as TheRock's CI
+  compiler and sources do neither.
+- CMake carries the nixpkgs patches that keep its searches inside the
+  store.
+- The installed scripts get `#!` lines naming interpreters in the store,
+  as every nixpkgs package does.
 
 ## Moving to a new TheRock release
 
@@ -43,13 +100,16 @@ From the repository root:
 
 ```zsh
 nix shell --inputs-from . 'nixpkgs#nix-prefetch-git' -c src/rocn-update
-(cd python && nix run 'github:nix-purifiers/pip-purifier' -- lock)
+git add sources
+src/rocn-deps
+(cd sources && nix run 'github:nix-purifiers/pip-purifier' -- lock --lockfile ../locks/pip.json)
 src/rocn-lock base amd-llvm …
 ```
 
-`rocn-update` locks the sources of the newest release, `pip-purifier
-lock` relocks the Python requirements, and `rocn-lock` relocks each
-artifact after the artifacts it depends on.
+`rocn-update` locks the sources of the newest release, `rocn-deps` writes
+the artifact dependencies of its sources, `pip-purifier lock` relocks the
+Python requirements, and `rocn-lock` relocks each artifact after the
+artifacts it depends on.
 
 ## License
 

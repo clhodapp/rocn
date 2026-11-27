@@ -47,6 +47,7 @@
     "core-hip"
   ],
   "core-hiptests": [
+    "base",
     "core-hip"
   ],
   "core-kpack": [
@@ -191,6 +192,7 @@
   "openmpi": [],
   "prim": [
     "base",
+    "core-amdsmi",
     "core-hip",
     "core-runtime",
     "rand"
@@ -204,6 +206,7 @@
   ],
   "rand": [
     "base",
+    "core-amdsmi",
     "core-hip",
     "core-runtime"
   ],
@@ -290,6 +293,8 @@
     "spdlog"
   ],
   "rocprofiler-systems-examples": [
+    "core-hip",
+    "hipfile",
     "rocprofiler-systems"
   ],
   "rocr-debug-agent": [
@@ -299,10 +304,14 @@
     "sysdeps"
   ],
   "rocr-debug-agent-tests": [
+    "amd-dbgapi",
     "core-hip",
+    "core-runtime",
     "rocr-debug-agent"
   ],
   "rocrtst": [
+    "amd-llvm",
+    "base",
     "core-amdsmi",
     "core-ocl",
     "core-runtime",
@@ -332,6 +341,7 @@
     "base",
     "blas",
     "core-hip",
+    "host-blas",
     "host-suite-sparse",
     "prim",
     "sparse"

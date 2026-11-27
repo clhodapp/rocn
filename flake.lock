@@ -213,22 +213,40 @@
     "cmake-purifier": {
       "inputs": {
         "caisson": "caisson_2",
+        "composer-purifier": "composer-purifier",
         "flake-parts": "flake-parts_3",
         "nixpkgs": "nixpkgs",
         "nixpkgs-lib": "nixpkgs-lib_4",
         "purifier": "purifier"
       },
       "locked": {
-        "lastModified": 1795545754,
-        "narHash": "sha256-M79ELvdb2MBV5btH64UD+cmFSnfR828L4kheGm6GQAI=",
+        "lastModified": 1795717309,
+        "narHash": "sha256-uL7/6gkbXPfKTt2pb0dKX2fd4xsK2L0PT9V/Lj665sY=",
         "owner": "nix-purifiers",
         "repo": "cmake-purifier",
-        "rev": "cf33cb48e39e8e15b662469cbfe2b22d91577903",
+        "rev": "f901ffdf6f38a434644c25a3f04ce953eb79115e",
         "type": "github"
       },
       "original": {
         "owner": "nix-purifiers",
         "repo": "cmake-purifier",
+        "type": "github"
+      }
+    },
+    "composer-purifier": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794581107,
+        "narHash": "sha256-8pBlR4tDz8ki9ZRNVLsQoZiMGik6dI8scG1PiNnntjo=",
+        "owner": "nix-purifiers",
+        "repo": "composer-purifier",
+        "rev": "2e9109dddff147f6aa9480ed39a306d13a65180d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-purifiers",
+        "repo": "composer-purifier",
+        "rev": "2e9109dddff147f6aa9480ed39a306d13a65180d",
         "type": "github"
       }
     },
@@ -485,6 +503,22 @@
       "original": {
         "owner": "NixOS",
         "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-gcc13": {
+      "locked": {
+        "lastModified": 1751274312,
+        "narHash": "sha256-/bVBlRpECLVzjV19t5KMdMFWSwKLtb5RyXdjz3LJT+g=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "50ab793786d9de88ee30ec4e4c24fb4236fc2674",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-24.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -848,11 +882,11 @@
         "purifier": "purifier_2"
       },
       "locked": {
-        "lastModified": 1795546047,
-        "narHash": "sha256-0EL/j0q5tJt4CPfB0X4lRPKz5P2bXp9SLCp+owQuyeM=",
+        "lastModified": 1795716537,
+        "narHash": "sha256-LhDHj0VOS4JBv05zkxpk+b9/uHi1rC3LjzwMEV9XHU4=",
         "owner": "nix-purifiers",
         "repo": "pip-purifier",
-        "rev": "80bf13bef05c8105db814f4416e01bae843adb1a",
+        "rev": "1668f14e5b6c74eac2518757f01c994a5156e6a3",
         "type": "github"
       },
       "original": {
@@ -869,16 +903,16 @@
         "nixpkgs-lib": "nixpkgs-lib_7"
       },
       "locked": {
-        "lastModified": 1794564940,
-        "narHash": "sha256-1rtLgh5RwU/1mpzZakF0+VLSFHWiiZKF2NFfOzyMf6A=",
+        "lastModified": 1795716253,
+        "narHash": "sha256-jhQIaTKHqlW8s7fG+fkyoZtj5so0Iqi0TIfZH5bvI1M=",
         "owner": "nix-purifiers",
         "repo": "purifier",
-        "rev": "6e6333b646d06edc2cd406c96087b2e9c9e186dd",
+        "rev": "42be90776b644b69833f7ef65422144e61136a06",
         "type": "github"
       },
       "original": {
         "owner": "nix-purifiers",
-        "ref": "v0.1.67",
+        "ref": "v0.1.71",
         "repo": "purifier",
         "type": "github"
       }
@@ -891,11 +925,11 @@
         "nixpkgs-lib": "nixpkgs-lib_15"
       },
       "locked": {
-        "lastModified": 1794029370,
-        "narHash": "sha256-yJ6D8vsWyAyyk25xArnOFwJ5JViQqOkjaJIy/7g9ufk=",
+        "lastModified": 1795716253,
+        "narHash": "sha256-jhQIaTKHqlW8s7fG+fkyoZtj5so0Iqi0TIfZH5bvI1M=",
         "owner": "nix-purifiers",
         "repo": "purifier",
-        "rev": "03eae76bc6a2649aca1ef2039a8aba2808c48d34",
+        "rev": "42be90776b644b69833f7ef65422144e61136a06",
         "type": "github"
       },
       "original": {
@@ -912,11 +946,11 @@
         "nixpkgs-lib": "nixpkgs-lib_18"
       },
       "locked": {
-        "lastModified": 1794591931,
-        "narHash": "sha256-S3JXeEdZsUGRMPiBkBRWF3jDOIFoF+MXk7lA46uRNPg=",
+        "lastModified": 1795716253,
+        "narHash": "sha256-jhQIaTKHqlW8s7fG+fkyoZtj5so0Iqi0TIfZH5bvI1M=",
         "owner": "nix-purifiers",
         "repo": "purifier",
-        "rev": "1637edc47798771844da40aa6ce02243f3d9fcaf",
+        "rev": "42be90776b644b69833f7ef65422144e61136a06",
         "type": "github"
       },
       "original": {
@@ -931,6 +965,7 @@
         "cmake-purifier": "cmake-purifier",
         "flake-parts": "flake-parts_6",
         "nixpkgs": "nixpkgs_3",
+        "nixpkgs-gcc13": "nixpkgs-gcc13",
         "nixpkgs-lib": "nixpkgs-lib_9",
         "pip-purifier": "pip-purifier",
         "purifier": "purifier_3"

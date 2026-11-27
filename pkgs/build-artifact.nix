@@ -10,7 +10,9 @@
 # the target `artifact-<name>`. The output holds the artifact's
 # directories, `artifacts/<name>_<component>_<generic|family>`, laid out
 # as paths of the build tree, so a later build copies them in the same
-# way.
+# way. The `stage` output holds the rest of the artifact's stage
+# directories (stage-rest.py), which a dependent of the same TheRock
+# build stage also gets, as it would in one build of the stage.
 #
 # An artifact without a lockfile evaluates to a derivation that fails
 # and names the command that writes the lockfile, `rocn-lock
@@ -97,9 +99,6 @@ let
   flags = [
     "-DTHEROCK_ENABLE_ALL=OFF"
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF"
-    # The tests of the sub-projects: ROCn packages none of them, and some
-    # look for HIP in ROCM_PATH or /opt/rocm.
-    "-DTHEROCK_BUILD_TESTING=OFF"
   ]
   # A target-neutral artifact gets no THEROCK_AMDGPU_FAMILIES, as the
   # generic stages of TheRock's CI do, and every family of TheRock for the
@@ -129,10 +128,24 @@ let
   # sub-build, in the lock run and in the sandbox.
   parallelLevel = "16";
 
+  # nixpkgs' compiler wrapper adds hardening flags to each compile, such as
+  # -D_FORTIFY_SOURCE=3 and -fstrict-flex-arrays=1, which change the code
+  # and the warnings of the sub-projects that build with -Werror, as
+  # rocjitsu's tests do. TheRock's CI compiler adds none, so neither does
+  # the wrapper here, in the lock run or in the sandbox.
+  hardeningDisable = [ "all" ];
+
   # Read by prebuilt.sh, in the lock run and in the sandbox.
-  clangConfig = {
+  prebuiltEnv = {
+    ROCN_FILESET_TOOL = "${src}/build_tools/fileset_tool.py";
     ROCN_GCC_PREFIX = "${gcc-prefix}";
-    ROCN_TRIPLES = "${stdenv.hostPlatform.parsed.cpu.name}-unknown-linux-gnu ${stdenv.hostPlatform.parsed.cpu.name}-pc-linux-gnu";
+    ROCN_TRIPLES = lib.concatMapStringsSep " " (cpu: "${cpu}-unknown-linux-gnu") (
+      [ stdenv.hostPlatform.parsed.cpu.name ]
+      ++ lib.optionals stdenv.hostPlatform.isx86_64 [
+        "i386"
+        "i686"
+      ]
+    );
     ROCN_DYNAMIC_LINKER = stdenv.cc.bintools.dynamicLinker;
   };
 
@@ -199,6 +212,7 @@ let
         jq
       ];
       inherit buildInputs;
+      inherit hardeningDisable;
       ROCN_ATTR = attr;
       ROCN_SRC = src;
       ROCN_TARGET = target;
@@ -209,7 +223,12 @@ let
       # the lockfile does not record.
       CMAKE_GENERATOR = "Ninja";
       CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
-      inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
+      inherit (prebuiltEnv)
+        ROCN_FILESET_TOOL
+        ROCN_GCC_PREFIX
+        ROCN_TRIPLES
+        ROCN_DYNAMIC_LINKER
+        ;
       inherit (searchPaths) CPATH LIBRARY_PATH LDFLAGS;
     }
     // extraEnv
@@ -221,7 +240,16 @@ let
     libraries = buildInputs;
   };
 
-  unlocked = runCommand "therock-${name}-${lock.version}-unlocked" { inherit passthru; } ''
+  # Both placeholders have the outputs of the build, so that a dependent
+  # evaluates against them.
+  placeholderAttrs = {
+    inherit passthru;
+    outputs = [
+      "out"
+      "stage"
+    ];
+  };
+  unlocked = runCommand "therock-${name}-${lock.version}-unlocked" placeholderAttrs ''
     echo "rocn: ${attr} has no lockfile; run rocn-lock ${attr}" >&2
     exit 1
   '';
@@ -230,7 +258,7 @@ let
   # lockfile written with other flags than these would build the artifact
   # as it was configured then.
   staleFlags = locked && (lib.importJSON lockFile).cmakeFlags != flags;
-  stale = runCommand "therock-${name}-${lock.version}-stale" { inherit passthru; } ''
+  stale = runCommand "therock-${name}-${lock.version}-stale" placeholderAttrs ''
     echo "rocn: ${attr} was locked with other configure flags; run rocn-lock ${attr}" >&2
     exit 1
   '';
@@ -252,7 +280,12 @@ else
       # The lock run sets the same generator in lockShell.
       CMAKE_GENERATOR = "Ninja";
       CMAKE_BUILD_PARALLEL_LEVEL = parallelLevel;
-      inherit (clangConfig) ROCN_GCC_PREFIX ROCN_TRIPLES ROCN_DYNAMIC_LINKER;
+      inherit (prebuiltEnv)
+        ROCN_FILESET_TOOL
+        ROCN_GCC_PREFIX
+        ROCN_TRIPLES
+        ROCN_DYNAMIC_LINKER
+        ;
       inherit (searchPaths) CPATH LIBRARY_PATH LDFLAGS;
       # An artifact is a slice of one TheRock tree: its symbolic links and
       # $ORIGIN-relative RPATH entries name files in the slices of other
@@ -261,6 +294,16 @@ else
       # that stock patchelf corrupts libraries split per GPU target.
       dontCheckForBrokenSymlinks = true;
       dontPatchELF = true;
+      # stdenv replaces each config.guess and config.sub of the source with
+      # a newer copy, which names x86_64 Linux x86_64-pc-linux-gnu; LLVM's
+      # copy, from which it takes its host and default target, names it
+      # x86_64-unknown-linux-gnu, as in TheRock's builds.
+      dontUpdateAutotoolsGnuConfigScripts = true;
+      inherit hardeningDisable;
+      outputs = [
+        "out"
+        "stage"
+      ];
       preConfigure = ''
         bash ${./prebuilt.sh} build ${lib.escapeShellArgs deps}
       '';
@@ -278,7 +321,9 @@ else
           # TheRock writes a fingerprint file beside each artifact directory.
           if [ -d "$dir" ]; then cp -r "$dir" $out/artifacts/; fi
         done
+        python3 ${./stage-rest.py} . $out $stage
         bash ${./drop-build-rpaths.sh} $out "$NIX_BUILD_TOP"
+        bash ${./drop-build-rpaths.sh} $stage "$NIX_BUILD_TOP"
         runHook postInstall
       '';
       inherit passthru;

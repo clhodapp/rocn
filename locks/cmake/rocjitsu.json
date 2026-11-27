@@ -4,11 +4,10 @@
     "name": "THEROCK",
     "version": ""
   },
-  "definitionHash": "ffe8825054a79d4c761651c2d52d4b76fb5fc6c46fd2310bc7f3a5e3b8d62e8a",
+  "definitionHash": "60de78e79db748129c77158db9e410ed4827f33f30c792578d4898b7c56b797e",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
-    "-DTHEROCK_BUILD_TESTING=OFF",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_ROCJITSU=ON",
@@ -56,5 +55,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:217ef040432817772dd95c43df5bb34ddd3dd18e74ed9967c4c8ac509a77e868"
+  "contentHash": "sha256:23fdb67faa90bf7a2314f4d866d90189ad3bb713aa7599e1ae2769da18823014"
 }

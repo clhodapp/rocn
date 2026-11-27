@@ -4,11 +4,10 @@
     "name": "THEROCK",
     "version": ""
   },
-  "definitionHash": "ac8f3c6e5b2dfa43b42124331ffbf789bc42c13e68ead222152161f451616a9f",
+  "definitionHash": "d61b1946bdc060a160c8568ff329174d28a361f3c0d785d10de886cd1ecf518e",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
-    "-DTHEROCK_BUILD_TESTING=OFF",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx120X-all",
     "-DTHEROCK_ENABLE_FFT=ON",
     "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
@@ -19,6 +18,9 @@
     "-DTHEROCK_ENABLE_KPACK=ON",
     "-DTHEROCK_ENABLE_FFTW3=ON",
     "-DTHEROCK_ENABLE_RAND=ON",
+    "-DTHEROCK_ENABLE_CORE_AMDSMI=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBNL=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBMNL=ON",
     "-DTHEROCK_ENABLE_ROCPROFV3=ON",
     "-DTHEROCK_ENABLE_AQLPROFILE=ON",
     "-DTHEROCK_ENABLE_ELFIO=ON",
@@ -27,16 +29,16 @@
   ],
   "artifacts": [
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw=",
       "mirrors": [],
-      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz"
     },
     {
-      "path": "https/www.sqlite.org/2026/sqlite-amalgamation-3510300.zip",
-      "url": "https://www.sqlite.org/2026/sqlite-amalgamation-3510300.zip",
+      "hash": "sha256-rLHm9dgySEv20ytoHoWMOK3Ysqzf1CrF3yS4r7RlUrQ=",
       "mirrors": [],
-      "hash": "sha256-rLHm9dgySEv20ytoHoWMOK3Ysqzf1CrF3yS4r7RlUrQ="
+      "path": "https/www.sqlite.org/2026/sqlite-amalgamation-3510300.zip",
+      "url": "https://www.sqlite.org/2026/sqlite-amalgamation-3510300.zip"
     }
   ],
   "dependencies": [],
@@ -45,5 +47,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:37dcac164562471341ff0aa4d723b89ebc475a7c877626480bfa44122a947c99"
+  "contentHash": "sha256:c878b45e08cb9dc069aa07c5dd68cc3ece8f6e7a7ccbf5eb9ea963dcd6f2aeb5"
 }

@@ -28,7 +28,6 @@ stdenv.mkDerivation {
     cmake -S . -B build -G Ninja \
       -DTHEROCK_ENABLE_ALL=ON \
       -DTHEROCK_BUNDLE_SYSDEPS=OFF \
-      -DTHEROCK_BUILD_TESTING=OFF \
       -DTHEROCK_AMDGPU_FAMILIES=${family}
     runHook postBuild
   '';

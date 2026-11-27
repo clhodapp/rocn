@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #
-# prebuilt.sh <build dir> <artifact output>...
+# prebuilt.sh <build dir> <artifact output or stage output>...
 #
 # Fills a TheRock build directory with built artifacts before the
 # configure: copies each artifact directory of each output, which holds
@@ -17,8 +17,28 @@ build=$1
 shift
 mkdir -p "$build"
 for dep in "$@"; do
+  # The `stage` output of an artifact of the same build stage
+  # (stage-rest.py): the files of its stage directories that the artifact
+  # leaves out, at their paths in the build tree.
+  if [ -d "$dep/tree" ]; then
+    cp -r "$dep/tree"/. "$build"/
+    chmod -R u+w "$build"
+    continue
+  fi
+  # The artifact target of a prebuilt sub-project, which TheRock's CI
+  # builds with the rest of the tree, flattens the artifact into
+  # dist/rocm, where a later sub-project finds it through ROCM_PATH, as
+  # rocprofiler-sdk finds amdclang++ and HIP for its test kernels. ROCn
+  # builds the target of one artifact, so the flatten is done here, with
+  # TheRock's fileset_tool.py.
+  dirs=()
   for artifact in "$dep"/artifacts/*; do
-    [ -d "$artifact" ] || continue
+    if [ -d "$artifact" ]; then dirs+=("$artifact"); fi
+  done
+  if [ ${#dirs[@]} -gt 0 ]; then
+    python3 "$ROCN_FILESET_TOOL" artifact-flatten -o "$build/dist/rocm" "${dirs[@]}"
+  fi
+  for artifact in "${dirs[@]}"; do
     cp -r "$artifact"/. "$build"/
     chmod -R u+w "$build"
     while IFS= read -r stage; do
@@ -36,10 +56,16 @@ rm -f "$build/artifact_manifest.txt"
 # it, named for the target, gives it the GCC prefix of glibc and GCC
 # (pkgs/gcc-prefix): in the LLVM build tree, for the runtimes that clang
 # builds, and in the amd-llvm stage, for the builds that use that stage.
-# LLVM takes its default target from the host it detects, whose vendor
-# field is `unknown` in one environment and `pc` in another, and clang
-# looks the file up by the exact target name, so the file goes under
-# each name in ROCN_TRIPLES.
+# Clang looks the file up by the exact target name, which -m32 makes
+# i386 or i686, so the file goes under each name in ROCN_TRIPLES.
+#
+# clang and clang++ also search the glibc headers of the prefix last, for
+# every target, as /usr/include is on a distribution. compiler-rt builds
+# its i386 builtins only if `#include <limits.h>` compiles with -m32,
+# which on TheRock's CI image fails on the missing gnu/stubs-32.h; the
+# prefix has no 32-bit glibc either. That flag goes in the files clang
+# reads first for each driver, <triple>-<driver>.cfg, since flang reads
+# <triple>.cfg and does not take -idirafter.
 if [ -n "${ROCN_GCC_PREFIX:-}" ]; then
   for dir in "$build/compiler/amd-llvm/build/bin" "$build/compiler/amd-llvm/stage/lib/llvm/bin"; do
     mkdir -p "$dir"
@@ -56,6 +82,9 @@ if [ -n "${ROCN_GCC_PREFIX:-}" ]; then
       IFS=: read -ra libdirs <<<"${LIBRARY_PATH:-}"
       for libdir in "${libdirs[@]}"; do
         if [ -n "$libdir" ]; then printf -- '-Wl,-rpath,%s\n' "$libdir" >>"$dir/$triple.cfg"; fi
+      done
+      for driver in clang clang++ clang-cpp; do
+        { cat "$dir/$triple.cfg"; printf -- '-idirafter\n%s/include\n' "$ROCN_GCC_PREFIX"; } >"$dir/$triple-$driver.cfg"
       done
     done
   done

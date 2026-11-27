@@ -45,7 +45,7 @@ let
   # patches of every stage.
   patches =
     if stage == "all" then
-      lib.filesystem.listFilesRecursive patchDir
+      lib.optionals (builtins.pathExists patchDir) (lib.filesystem.listFilesRecursive patchDir)
     else
       patchesIn patchDir ++ patchesIn (patchDir + "/${stage}");
   # A parent before the submodules inside it.

@@ -32,6 +32,9 @@
     cmake-purifier.url = "github:nix-purifiers/cmake-purifier";
     pip-purifier.url = "github:nix-purifiers/pip-purifier";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # GCC 13.3, the release of gcc-toolset-13 in TheRock's CI image, which
+    # the package set wraps as the host compiler (pkgs/therock-toolchain).
+    nixpkgs-gcc13.url = "github:NixOS/nixpkgs/nixos-24.11";
     # The library comes from the nixpkgs.lib mirror. The package sets
     # take nixpkgs.
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";

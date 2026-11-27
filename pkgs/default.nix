@@ -21,6 +21,8 @@
   lib,
   callPackage,
   purifier,
+  # The nixpkgs of GCC 13.3 (pkg-overlays/default).
+  gcc13-pkgs,
 }:
 let
   lock = lib.importJSON ../sources/therock.json;
@@ -29,16 +31,45 @@ let
   # The GPU families to build, as TheRock names them in
   # cmake/therock_amdgpu_targets.cmake; the attribute drops the `-all`
   # or `-dgpu`.
+  # The fourteen families cover each of the 31 targets once.
   families = [
-    "gfx110X-all"
-    "gfx115X-all"
-    "gfx120X-all"
-    # Radeon VII.
-    "gfx906-dgpu"
-    # Vega 56 and Vega 64.
+    # Vega 10 (Vega 56, Vega 64, MI25).
     "gfx900-dgpu"
+    # Renoir, Lucienne and Cezanne integrated GPUs.
+    "gfx90c-igpu"
+    # Radeon VII and MI50.
+    "gfx906-dgpu"
+    # MI100.
+    "gfx908-dcgpu"
+    # MI210 and MI250.
+    "gfx90a-dcgpu"
+    # MI300A and MI300X.
+    "gfx94X-all"
+    # MI350X and MI355X.
+    "gfx950-all"
+    # RDNA 1.
+    "gfx101X-all"
+    # RDNA 2, integrated GPUs included.
+    "gfx103X-all"
+    # RDNA 3, the 780M included.
+    "gfx110X-all"
+    # RDNA 3.5 integrated GPUs: Strix Point, Strix Halo, Krackan.
+    "gfx115X-all"
+    # gfx1170 and gfx1171 integrated GPUs.
+    "gfx117X-all"
+    # RDNA 4: RX 9060, RX 9070, Radeon AI PRO R9700.
+    "gfx120X-all"
+    # MI450.
+    "gfx125X-all"
   ];
-  familyAttr = family: lib.removeSuffix "-dgpu" (lib.removeSuffix "-all" family);
+  familyAttr =
+    family:
+    lib.foldr lib.removeSuffix family [
+      "-all"
+      "-dgpu"
+      "-dcgpu"
+      "-igpu"
+    ];
 
   onLinux =
     a:
@@ -77,10 +108,6 @@ let
     # site-packages, which it looks for in /usr; this places it in the
     # stage directory.
     core-amdsmi = [ "-Damdsmi_CMAKE_ARGS=-DAMDSMI_SYSTEM_PYTHON_SITELIB=lib/python3/site-packages" ];
-    # rccl-translate pretranslates the gfx1250 code of RCCL for the rocjitsu
-    # emulator, which takes over 40 GB of memory; no family of ROCn holds
-    # gfx1250.
-    rccl = [ "-Drccl-translate_CMAKE_ARGS=-DRCCL_TRANSLATE_RUN_PRETRANSLATE=OFF" ];
   };
 
   # Environment variables an artifact needs, in the lock run and in the
@@ -168,15 +195,30 @@ let
     lockFile = ../locks/pip.json;
   };
 
-  gcc-prefix = callPackage ./gcc-prefix { };
+  gcc-prefix = callPackage ./gcc-prefix { inherit (gcc13-pkgs) gcc13; };
+
+  therock-cmake = callPackage ./therock-cmake { };
 
   rocmTree = callPackage ./rocm-tree.nix { };
 
-  buildArtifact = callPackage ./build-artifact.nix {
-    inherit lock gcc-prefix;
-    lockDir = ../locks/cmake;
-    python = therock-python;
-  };
+  buildArtifact = callPackage ./build-artifact.nix (
+    {
+      inherit lock gcc-prefix;
+      lockDir = ../locks/cmake;
+      python = therock-python;
+    }
+    //
+      removeAttrs
+        (callPackage ./therock-toolchain {
+          inherit therock-cmake;
+          gcc13-cc = gcc13-pkgs.gcc13.cc;
+          gfortran13-cc = gcc13-pkgs.gfortran13.cc;
+        })
+        [
+          "override"
+          "overrideDerivation"
+        ]
+  );
 
   build =
     family: name:
@@ -186,7 +228,20 @@ let
       src = sources.${stageOf artifacts.${name}.artifact_group};
       features = map feature ([ name ] ++ closureOf.${name});
       families = lib.optional (family != null) family;
-      deps = map (d: if perFamily.${d} then byFamily.${family}.${d} else once.${d}) closureOf.${name};
+      # A dependency of the same build stage comes with its `stage`
+      # output: TheRock builds a stage in one tree, where a sub-project
+      # finds the whole stage directories of the ones before it. TheRock's
+      # CI gives a later stage the artifacts alone.
+      deps = lib.concatMap (
+        d:
+        let
+          drv = if perFamily.${d} then byFamily.${family}.${d} else once.${d};
+        in
+        [ drv ]
+        ++ lib.optional (
+          stageOf artifacts.${d}.artifact_group == stageOf artifacts.${name}.artifact_group
+        ) drv.stage
+      ) closureOf.${name};
       extraBuildInputs = extraInputs.${name} or [ ];
       extraFlags = extraFlags.${name} or [ ];
       extraEnv = extraEnv.${name} or { };
@@ -206,7 +261,12 @@ once
 ) byFamily
 // lib.mapAttrs' (stage: drv: lib.nameValuePair "therock-source-${stage}" drv) sources
 // {
-  inherit therock-python gcc-prefix therock-graph;
+  inherit
+    therock-python
+    gcc-prefix
+    therock-graph
+    therock-cmake
+    ;
   # The HIP runtime and its compiler as one ROCm tree, for building and
   # running HIP programs.
   rocm-hip = rocmTree {
