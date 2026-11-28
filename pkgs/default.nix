@@ -87,6 +87,8 @@ let
       libX11,
       xorgproto,
       perl,
+      # The runtime libraries of the GCC 13.3 gfortran (pkgs/therock-toolchain).
+      gfortranLib,
     }:
     {
       # rocclr includes GL/glx.h, which includes X11/Xlib.h.
@@ -97,8 +99,14 @@ let
       # hipify-perl starts with `#!/usr/bin/env perl`; the fixup rewrites
       # it to an interpreter of the host inputs, which RCCL runs it with.
       hipify = [ perl ];
+      # The test, benchmark and Fortran example programs of rocBLAS and
+      # hipBLAS, and hipSOLVER's Fortran library and tests, link
+      # libgfortran, which TheRock's CI image has in /usr/lib64; here it
+      # is on their run paths as a library of the build.
+      blas = [ gfortranLib ];
+      solver = [ gfortranLib ];
     }
-  ) { };
+  ) { gfortranLib = lib.getLib gcc13-pkgs.gfortran13.cc; };
 
   # Configure flags an artifact needs beyond the shared ones. TheRock
   # appends `<sub-project>_CMAKE_ARGS` to the configure of that

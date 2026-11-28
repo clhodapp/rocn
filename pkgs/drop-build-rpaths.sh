@@ -19,7 +19,8 @@ while IFS= read -r -d '' file; do
   [ "$(head -c 4 "$file" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
   rpath=$(readelf -d "$file" 2>/dev/null | sed -n 's/.*Library \(rpath\|runpath\): \[\(.*\)\]/\2/p' | head -n 1)
   case ":$rpath:" in *":$top"*) ;; *) continue ;; esac
-  kept=$(tr ':' '\n' <<<"$rpath" | grep -v -e "^$top" | paste -sd: -)
+  # grep exits 1 when every entry is under the build directory.
+  kept=$(tr ':' '\n' <<<"$rpath" | { grep -v -e "^$top" || true; } | paste -sd: -)
   chmod u+w "$file"
   if [ -n "$kept" ]; then
     printf 'file(RPATH_SET FILE [==[%s]==] NEW_RPATH [==[%s]==])\n' "$file" "$kept" >>"$script"

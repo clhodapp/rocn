@@ -4,11 +4,10 @@
     "name": "THEROCK",
     "version": ""
   },
-  "definitionHash": "ac8f3c6e5b2dfa43b42124331ffbf789bc42c13e68ead222152161f451616a9f",
+  "definitionHash": "d61b1946bdc060a160c8568ff329174d28a361f3c0d785d10de886cd1ecf518e",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
-    "-DTHEROCK_BUILD_TESTING=OFF",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all",
     "-DTHEROCK_ENABLE_ROCALUTION=ON",
     "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
@@ -35,22 +34,22 @@
   ],
   "artifacts": [
     {
+      "hash": "sha256-ffL9NCaxjVUoQMBxyXfciR7+J0BR0ufEfiyDw5GLpt8=",
+      "mirrors": [],
       "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip",
-      "mirrors": [],
-      "hash": "sha256-ffL9NCaxjVUoQMBxyXfciR7+J0BR0ufEfiyDw5GLpt8="
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip"
     },
     {
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw=",
+      "mirrors": [],
       "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "mirrors": [],
-      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw="
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz"
     },
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
+      "hash": "sha256-++dLvc7iHWVnFWiHBto8i+z9lG2SzURwXMYJi7I7OhY=",
       "mirrors": [],
-      "hash": "sha256-++dLvc7iHWVnFWiHBto8i+z9lG2SzURwXMYJi7I7OhY="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz"
     }
   ],
   "dependencies": [],
@@ -59,5 +58,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:ade64691a89515e6569b5ab96f9c5096fe2e2f4afeeebc5fd9cb1606145969c8"
+  "contentHash": "sha256:6dce36ec9df43d777fe75f9e4edc2e3861d41378336c4915831e42f2fbd5da67"
 }

@@ -4,11 +4,10 @@
     "name": "THEROCK",
     "version": ""
   },
-  "definitionHash": "ac8f3c6e5b2dfa43b42124331ffbf789bc42c13e68ead222152161f451616a9f",
+  "definitionHash": "d61b1946bdc060a160c8568ff329174d28a361f3c0d785d10de886cd1ecf518e",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
-    "-DTHEROCK_BUILD_TESTING=OFF",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx120X-all",
     "-DTHEROCK_ENABLE_MIOPEN=ON",
     "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
@@ -35,10 +34,10 @@
   ],
   "artifacts": [
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/FunctionalPlus-0.2.25.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/FunctionalPlus-0.2.25.tar.gz",
+      "hash": "sha256-m14ku8kvQ7l33IPvvBc7zwfb4H+HGPwmcAk2VbVvzuM=",
       "mirrors": [],
-      "hash": "sha256-m14ku8kvQ7l33IPvvBc7zwfb4H+HGPwmcAk2VbVvzuM="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/FunctionalPlus-0.2.25.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/FunctionalPlus-0.2.25.tar.gz"
     },
     {
       "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/eigen-3.4.0.tar.bz2",
@@ -47,28 +46,28 @@
       "hash": "sha256-tMGYRg66byjTSJTjpXEJmIGFFRBNbnTlzDMc4x5G5iY="
     },
     {
+      "hash": "sha256-ffL9NCaxjVUoQMBxyXfciR7+J0BR0ufEfiyDw5GLpt8=",
+      "mirrors": [],
       "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip",
-      "mirrors": [],
-      "hash": "sha256-ffL9NCaxjVUoQMBxyXfciR7+J0BR0ufEfiyDw5GLpt8="
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip"
     },
     {
+      "hash": "sha256-Sb9eMK0tM+RkQzr7yLb+hTb8lZR0AEoc4qwD18VLyLo=",
+      "mirrors": [],
       "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/frugally-deep-0.15.31.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/frugally-deep-0.15.31.tar.gz",
-      "mirrors": [],
-      "hash": "sha256-Sb9eMK0tM+RkQzr7yLb+hTb8lZR0AEoc4qwD18VLyLo="
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/frugally-deep-0.15.31.tar.gz"
     },
     {
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw=",
+      "mirrors": [],
       "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "mirrors": [],
-      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw="
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz"
     },
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
+      "hash": "sha256-++dLvc7iHWVnFWiHBto8i+z9lG2SzURwXMYJi7I7OhY=",
       "mirrors": [],
-      "hash": "sha256-++dLvc7iHWVnFWiHBto8i+z9lG2SzURwXMYJi7I7OhY="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz"
     }
   ],
   "dependencies": [],
@@ -77,5 +76,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:ae0fa01fe9598d58dec81fe6b0d2fe14bd863537b0676c3ce8cb3225b0fcfeb6"
+  "contentHash": "sha256:01c9a3e7d198c082d93282b1af4ae85450d69aec8b64f2fdc9e6d11b634be7d4"
 }

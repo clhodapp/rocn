@@ -4,11 +4,10 @@
     "name": "THEROCK",
     "version": ""
   },
-  "definitionHash": "ac8f3c6e5b2dfa43b42124331ffbf789bc42c13e68ead222152161f451616a9f",
+  "definitionHash": "d61b1946bdc060a160c8568ff329174d28a361f3c0d785d10de886cd1ecf518e",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
-    "-DTHEROCK_BUILD_TESTING=OFF",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx120X-all",
     "-DTHEROCK_ENABLE_SPARSE=ON",
     "-DTHEROCK_ENABLE_BLAS=ON",
@@ -34,28 +33,172 @@
   ],
   "artifacts": [
     {
+      "hash": "sha256-ffL9NCaxjVUoQMBxyXfciR7+J0BR0ufEfiyDw5GLpt8=",
+      "mirrors": [],
       "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip",
-      "mirrors": [],
-      "hash": "sha256-ffL9NCaxjVUoQMBxyXfciR7+J0BR0ufEfiyDw5GLpt8="
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip"
     },
     {
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw=",
+      "mirrors": [],
       "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "mirrors": [],
-      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw="
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz"
     },
     {
+      "hash": "sha256-dQS3r357kALOUp1PlB4bf7H7Q1doeAzn2kq6rHm7FW8=",
+      "mirrors": [],
       "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/msgpack-cxx-7.0.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/msgpack-cxx-7.0.0.tar.gz",
-      "mirrors": [],
-      "hash": "sha256-dQS3r357kALOUp1PlB4bf7H7Q1doeAzn2kq6rHm7FW8="
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/msgpack-cxx-7.0.0.tar.gz"
     },
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
+      "hash": "sha256-++dLvc7iHWVnFWiHBto8i+z9lG2SzURwXMYJi7I7OhY=",
       "mirrors": [],
-      "hash": "sha256-++dLvc7iHWVnFWiHBto8i+z9lG2SzURwXMYJi7I7OhY="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz"
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Bai/qc2534.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Bai/qc2534.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-WRxUzu5wIikJNT0qQA3ZgZ40MhQ7LCW2xP+iYrjjl8g="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Bova/rma10.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Bova/rma10.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-UNuNJ403FTGz3QY4RE1Hp386PhiWY5k6hXhh28NMXj8="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Chevron/Chevron2.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Chevron/Chevron2.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-kzS2HCWVj1Ih/RFOlpjBGsDsV6BDIVBzHT/oADPaMCY="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Chevron/Chevron3.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Chevron/Chevron3.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-VnkpK6ht7+2wpq/CUnSUhSGs58qQ/HZSZb4Rym6qruQ="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Chevron/Chevron4.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Chevron/Chevron4.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-KsncDY04y/SmIInHTlOuqH7bs/C1U7d7J8cN9w4dF9U="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Cote/mplate.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Cote/mplate.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-ZHuEg0PkI6JOBdOj1GL6a3eVjjYqrfcOm7Ub1CBzDfI="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/DNVS/shipsec1.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/DNVS/shipsec1.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-0CGImv/tVCn4W2BpAPdocNCxsa79klKcxvQ7+dfvDrE="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/FEMLAB/sme3Dc.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/FEMLAB/sme3Dc.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-gvA5BISczuoK8bmXWUJxdSfsxeh6mM/d6nj/vn58B20="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/GHS_psdef/bmwcra_1.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/GHS_psdef/bmwcra_1.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-MUZ7MZ89ToqPw6MgNEZQvuFLKFdVsT7ikmS3pIiz0iI="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos1.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos1.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-fmTcJAiJDoWmDb0q0EiWPHRiXMMDfb3/lkfTCESlJnQ="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos2.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos2.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-dDkxi5aejK0OlvFUk3o1JWN0u48OFu1+zDpSGfjckDs="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos3.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos3.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-fdYhebvK62k8d0cSqNcLlzFjZJg/HL8Gzss5ANqJVKU="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos4.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos4.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-7CMjpRldsVP9auMv9TeyLrR/COc5SXVLcfjUEENY8Q8="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos5.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos5.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-3WfpBrA5LPu+WgGh8aVpxQh1y/iCSaMXIfuHUZZmo0I="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos6.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos6.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-oDAcOO2RuElXEwPbWBIFz64RNWWnk46qGnRmMg8NA8Q="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos7.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos7.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-xdjZm/S1TuReL0XXhTDjeH8ulnDAAKaK2YajuSPp5a4="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Hamm/scircuit.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Hamm/scircuit.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-In1MmOUcivScB/iZKcYvJSPhFegbZy5/MGGF6pLCmW8="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/JGD_BIBD/bibd_22_8.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/JGD_BIBD/bibd_22_8.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-U0tSEGYtG1sUo5OGcVARiWhdEqv58qIGd4UINFGBAUw="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Muite/Chebyshev4.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Muite/Chebyshev4.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-glU9cygVh+pw5fqkJ5EOl5UkQSyJ5Zraf6R6lxQq6KY="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/SNAP/amazon0312.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/SNAP/amazon0312.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-df/TazNnWFbzcPUI1T5hl8qpcqxSkpmR233EGYvWSRA="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Sandia/ASIC_320k.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Sandia/ASIC_320k.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-0NSsR39kHINy1zR7wmL/y94Bf1D7F7saFTnJjdNEAUU="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Williams/mac_econ_fwd500.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Williams/mac_econ_fwd500.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-DewpUrKQjj1Z5BeSiSRdt/LIT55eZUPoGEkd7tWXj4I="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Williams/mc2depi.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Williams/mc2depi.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-wC/vhu/dT0MiSH50cml6PTCwhO3hAh5taImzR9P2smg="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Williams/webbase-1M.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Williams/webbase-1M.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-F6A5HN2WY1CytB8yqvjmaE88VfJetoxL4Ij0T3KKPtQ="
     }
   ],
   "dependencies": [],
@@ -64,5 +207,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:cbe878daf7d54e72a39226aa05647ce9f2c6eb0ce75b4cef8c92557dbd7cae22"
+  "contentHash": "sha256:fadc00a677241630714312906aec23e264cf604c81b99ce351ac481aea6c7c33"
 }

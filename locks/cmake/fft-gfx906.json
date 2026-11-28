@@ -1,0 +1,51 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "d61b1946bdc060a160c8568ff329174d28a361f3c0d785d10de886cd1ecf518e",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_AMDGPU_FAMILIES=gfx906-dgpu",
+    "-DTHEROCK_ENABLE_FFT=ON",
+    "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_BASE=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS=ON",
+    "-DTHEROCK_ENABLE_COMPILER=ON",
+    "-DTHEROCK_ENABLE_HIP_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_KPACK=ON",
+    "-DTHEROCK_ENABLE_FFTW3=ON",
+    "-DTHEROCK_ENABLE_RAND=ON",
+    "-DTHEROCK_ENABLE_CORE_AMDSMI=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBNL=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBMNL=ON",
+    "-DTHEROCK_ENABLE_ROCPROFV3=ON",
+    "-DTHEROCK_ENABLE_AQLPROFILE=ON",
+    "-DTHEROCK_ENABLE_ELFIO=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [
+    {
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz"
+    },
+    {
+      "hash": "sha256-rLHm9dgySEv20ytoHoWMOK3Ysqzf1CrF3yS4r7RlUrQ=",
+      "mirrors": [],
+      "path": "https/www.sqlite.org/2026/sqlite-amalgamation-3510300.zip",
+      "url": "https://www.sqlite.org/2026/sqlite-amalgamation-3510300.zip"
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:ebd025f40bf6ce2bc6b3258f96c1c469c034ae7b8c7da58621ccbe7d89a02552"
+}

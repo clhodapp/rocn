@@ -4,11 +4,10 @@
     "name": "THEROCK",
     "version": ""
   },
-  "definitionHash": "ac8f3c6e5b2dfa43b42124331ffbf789bc42c13e68ead222152161f451616a9f",
+  "definitionHash": "d61b1946bdc060a160c8568ff329174d28a361f3c0d785d10de886cd1ecf518e",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
-    "-DTHEROCK_BUILD_TESTING=OFF",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx110X-all",
     "-DTHEROCK_ENABLE_PRIM=ON",
     "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
@@ -18,22 +17,42 @@
     "-DTHEROCK_ENABLE_HIP_RUNTIME=ON",
     "-DTHEROCK_ENABLE_KPACK=ON",
     "-DTHEROCK_ENABLE_RAND=ON",
+    "-DTHEROCK_ENABLE_CORE_AMDSMI=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBNL=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBMNL=ON",
     "-DLLVM_PARALLEL_LINK_JOBS=2",
     "-DFLANG_PARALLEL_COMPILE_JOBS=8"
   ],
   "artifacts": [
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "path": "git/https/github.com/google/benchmark.git/192ef10025eb2c4cdd392bc502f0c852196baa48",
+      "git": {
+        "url": "https://github.com/google/benchmark.git",
+        "rev": "192ef10025eb2c4cdd392bc502f0c852196baa48",
+        "submodules": true,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-Mm4pG7zMB00iof32CxreoNBFnduPZTMp3reHMCIAFPQ="
+    },
+    {
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw=",
       "mirrors": [],
-      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz"
     }
   ],
   "dependencies": [],
-  "gitCheckouts": [],
+  "gitCheckouts": [
+    {
+      "url": "https://github.com/google/benchmark.git",
+      "ref": "v1.9.5",
+      "artifact": "git/https/github.com/google/benchmark.git/192ef10025eb2c4cdd392bc502f0c852196baa48"
+    }
+  ],
   "hgCheckouts": [],
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:45a80b857500ae71b4a24103dfc80cc2bbf5856d2cbb0558b48addfddaafdf68"
+  "contentHash": "sha256:5bdc67a1dc3879889ae60bbd259b6eb42b8fe5c7ee688d852b658bad3cd200a2"
 }

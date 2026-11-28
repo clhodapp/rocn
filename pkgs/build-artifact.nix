@@ -299,6 +299,11 @@ else
       # copy, from which it takes its host and default target, names it
       # x86_64-unknown-linux-gnu, as in TheRock's builds.
       dontUpdateAutotoolsGnuConfigScripts = true;
+      # The CMake setup hook passes -DBUILD_TESTING=OFF to a build without
+      # doCheck, and TheRock takes THEROCK_BUILD_TESTING from BUILD_TESTING,
+      # which include(CTest) turns on in the lock run. The tests build, as
+      # in TheRock's CI; the sandbox, with no GPU, does not run them.
+      cmakeFlags = [ "-DBUILD_TESTING=ON" ];
       inherit hardeningDisable;
       outputs = [
         "out"
