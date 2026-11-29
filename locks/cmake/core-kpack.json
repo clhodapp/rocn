@@ -7,7 +7,7 @@
   "definitionHash": "e27969e942d0f8d6a2afd0cadf5790fdb140edd504eca2531d4a63e0c9f0a333",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_KPACK=ON",
@@ -17,10 +17,10 @@
   ],
   "artifacts": [
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/msgpack-cxx-7.0.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/msgpack-cxx-7.0.0.tar.gz",
+      "hash": "sha256-dQS3r357kALOUp1PlB4bf7H7Q1doeAzn2kq6rHm7FW8=",
       "mirrors": [],
-      "hash": "sha256-dQS3r357kALOUp1PlB4bf7H7Q1doeAzn2kq6rHm7FW8="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/msgpack-cxx-7.0.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/msgpack-cxx-7.0.0.tar.gz"
     }
   ],
   "dependencies": [],
@@ -29,5 +29,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:6667cdc622fcddfb335d73c545ff5a456fc42da740e7ef65f97d5aa8d31bf8c9"
+  "contentHash": "sha256:a4d424764df684d496bc31f356143ae1ceac0dae280f53b3c3b23bf260a36be8"
 }

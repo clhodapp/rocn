@@ -7,7 +7,7 @@
   "definitionHash": "e27969e942d0f8d6a2afd0cadf5790fdb140edd504eca2531d4a63e0c9f0a333",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
@@ -19,10 +19,10 @@
   ],
   "artifacts": [
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/simde-0.8.2.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/simde-0.8.2.tar.gz",
+      "hash": "sha256-7SoyaGWPLyqbU2diioXM1M+VFkYO2GBO7TaWU9SbJfs=",
       "mirrors": [],
-      "hash": "sha256-7SoyaGWPLyqbU2diioXM1M+VFkYO2GBO7TaWU9SbJfs="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/simde-0.8.2.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/simde-0.8.2.tar.gz"
     }
   ],
   "dependencies": [],
@@ -31,5 +31,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:fc138ac499f00cacddc3eade467105208be63f254bb173a7ce47a06323652008"
+  "contentHash": "sha256:850d91a3efa92afb55d07953507d5fa94b847d989c516d9c244fcd6242af4328"
 }

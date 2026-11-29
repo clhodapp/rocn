@@ -36,7 +36,7 @@ for attr in "$@"; do
     cp -r "$ROCN_SRC"/. "$src"/
     chmod -R u+w "$src"
     cmake-purifier lock -S "$src" --lockfile "locks/cmake/$ROCN_ATTR.json" \
-      --target "$ROCN_TARGET" --no-install \
+      $(for t in $ROCN_TARGETS; do printf -- "--target %s " "$t"; done) --no-install \
       --pre-configure "bash $ROCN_PREBUILT \"\$CMAKE_PURIFIER_BUILD_DIR\" $ROCN_DEPS" \
       "${flags[@]}"
   '

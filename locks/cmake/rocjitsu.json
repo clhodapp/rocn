@@ -7,7 +7,7 @@
   "definitionHash": "60de78e79db748129c77158db9e410ed4827f33f30c792578d4898b7c56b797e",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_ROCJITSU=ON",
@@ -55,5 +55,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:23fdb67faa90bf7a2314f4d866d90189ad3bb713aa7599e1ae2769da18823014"
+  "contentHash": "sha256:b1a5c03ceff2eb550e6dc6486ed1dda4a06504b232b95b79f24116dce9ccc6c8"
 }

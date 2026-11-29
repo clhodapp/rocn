@@ -22,10 +22,12 @@ hipBLAS, in blas, against rocSOLVER, in solver. ROCn builds each artifact
 on its own, so the dependencies start from the artifact_deps of
 BUILD_TOPOLOGY.toml, and a dependency of the graph that would close a
 cycle is left out and printed. So is one on an artifact outside the
-artifact's build stage, the first stage (compiler-runtime), and the
-groups its group depends on (artifact_group_deps): those are optional
-integrations, such as the tracing of rocDecode by
-rocprofiler-sdk, which TheRock enables only when both are built.
+artifact's build stage, the first stage (compiler-runtime), the groups
+its group depends on (artifact_group_deps) and the artifacts TheRock's
+CI hands the stage from earlier stages (`get_inbound_artifacts` of
+build_tools/_therock_utils/build_topology.py, followed here): those are
+optional integrations that TheRock's CI does not build either, such as
+the tracing of rocDecode by rocprofiler-sdk.
 
 Run from the root of the rocn repository, after rocn-update.
 """
@@ -52,6 +54,9 @@ def main():
         full = tomllib.load(f)
     topology = full["artifacts"]
     groups = full["artifact_groups"]
+
+    stage_of = {g: s for s, v in full["build_stages"].items() for g in v["artifact_groups"]}
+    first_stage = next(iter(full["build_stages"]))
     group_closure_of = {}
 
     def group_closure(g):
@@ -61,8 +66,31 @@ def main():
                 group_closure_of[g] |= group_closure(d)
         return group_closure_of[g]
 
-    stage_of = {g: s for s, v in full["build_stages"].items() for g in v["artifact_groups"]}
-    first_stage = next(iter(full["build_stages"]))
+    def transitive(name, collected):
+        for dep in topology.get(name, {}).get("artifact_deps", []):
+            if dep not in collected:
+                collected.add(dep)
+                transitive(dep, collected)
+
+    inbound_of = {}
+
+    def inbound(stage):
+        if stage not in inbound_of:
+            groups_of_stage = set(full["build_stages"][stage]["artifact_groups"])
+            found = set()
+            for g in groups_of_stage:
+                for dg in groups.get(g, {}).get("artifact_group_deps", []):
+                    for name, art in topology.items():
+                        if art.get("artifact_group") == dg:
+                            found.add(name)
+                            transitive(name, found)
+            for name, art in topology.items():
+                if art.get("artifact_group") in groups_of_stage:
+                    for dep in art.get("artifact_deps", []):
+                        found.add(dep)
+                        transitive(dep, found)
+            inbound_of[stage] = found
+        return inbound_of[stage]
 
     def within_groups(a, d):
         ga = topology.get(a, {}).get("artifact_group")
@@ -70,8 +98,15 @@ def main():
         if ga is None or gd is None:
             return False
         # The groups of a stage build together, so the topology names no
-        # dependencies between them, and every stage builds on the first.
-        return stage_of.get(gd) in (stage_of.get(ga), first_stage) or gd in group_closure(ga)
+        # dependencies between them. A stage that enables an artifact of
+        # the first stage that CI does not hand it, such as nlohmann-json
+        # for math-libs, builds that artifact again in its tree; here it
+        # builds on the one of the first stage.
+        return (
+            stage_of.get(gd) in (stage_of.get(ga), first_stage)
+            or d in inbound(stage_of[ga])
+            or gd in group_closure(ga)
+        )
 
     listers = {}
     for artifact, subs in listed.items():
@@ -123,15 +158,26 @@ def main():
                 todo.extend(deps.get(a, ()))
         return False
 
+    outside = []
     for a in names:
         for d in found_deps.get(a, []):
             if d in deps[a]:
                 continue
             if not within_groups(a, d):
                 print(f"rocn-deps: left out {a} -> {d}, outside the groups of {a}", file=sys.stderr)
+                outside.append((a, d))
             elif reaches(d, a):
                 print(f"rocn-deps: left out {a} -> {d}, which would close a cycle", file=sys.stderr)
             else:
+                deps[a].add(d)
+    # A sub-project of x declares d when d is built where x configures. An
+    # artifact of a later stage that builds on x, in a stage that has d,
+    # configures x prebuilt with d declared, as rocprofiler-compute does
+    # rocprofiler-sdk with hipFile; it depends on d too.
+    for x, d in outside:
+        for a in names:
+            if a != x and d not in deps[a] and reaches(a, x) and within_groups(a, d) and not reaches(d, a):
+                print(f"rocn-deps: {a} builds on {x}, which declares {d} in the stage of {a}", file=sys.stderr)
                 deps[a].add(d)
     deps = {a: sorted(ds) for a, ds in deps.items()}
     Path("sources/artifact-deps.json").write_text(json.dumps(deps, indent=2, sort_keys=True) + "\n")

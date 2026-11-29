@@ -15,6 +15,9 @@
 #
 #   rocn.<artifact>             an artifact built once
 #   rocn.<artifact>-<family>    an artifact built for one family
+#   rocn.<set>-<family>         the one build of artifacts that depend on
+#                               each other (coBuilt), as
+#                               blas-sparse-solver-gfx120X
 #   rocn.therock-source-<stage> the source tree of a build stage
 #   rocn.therock-python         the Python environment of the build tools
 {
@@ -25,6 +28,7 @@
   gcc13-pkgs,
 }:
 let
+  runCommand = callPackage ({ runCommand }: runCommand) { };
   lock = lib.importJSON ../sources/therock.json;
   topology = builtins.fromTOML (builtins.readFile ../sources/BUILD_TOPOLOGY.toml);
 
@@ -133,10 +137,30 @@ let
   # of a build stage together, so the topology leaves out dependencies
   # inside a stage, which a build of one artifact needs.
   artifactDeps = lib.importJSON ../sources/artifact-deps.json;
+  # Artifacts that depend on each other, which TheRock's CI builds in one
+  # tree: hipBLAS, in `blas`, links rocSOLVER, in `solver`, which builds
+  # on rocSPARSE, in `sparse`, and on rocBLAS, in `blas`; rocSPARSE builds
+  # on rocBLAS. Each set builds once, in one derivation, and each of its
+  # artifacts is a package that links the artifact's directories of that
+  # build. A dependency on one artifact of a set is a dependency on all of
+  # them, as in AMD's packages of the release, where `blas` and `solver`
+  # depend on each other.
+  coBuilt = [
+    [
+      "blas"
+      "sparse"
+      "solver"
+    ]
+  ];
+  setOf = name: lib.findFirst (set: builtins.elem name set) [ name ] coBuilt;
   depsOf =
     name:
-    builtins.filter (d: artifacts ? ${d}) (
-      lib.unique ((artifacts.${name}.artifact_deps or [ ]) ++ (artifactDeps.${name} or [ ]))
+    builtins.filter (d: artifacts ? ${d} && !(builtins.elem d (setOf name))) (
+      lib.unique (
+        lib.concatMap setOf (
+          lib.concatMap (n: (artifacts.${n}.artifact_deps or [ ]) ++ (artifactDeps.${n} or [ ])) (setOf name)
+        )
+      )
     );
   closureOf = lib.genAttrs names (
     name: lib.unique (lib.concatMap (d: [ d ] ++ closureOf.${d}) (depsOf name))
@@ -211,11 +235,28 @@ let
 
   rocmTree = callPackage ./rocm-tree.nix { };
 
+  # The Pythons of THEROCK_DIST_PYTHON_EXECUTABLES (build-artifact.nix).
+  distPythons = callPackage (
+    {
+      python311,
+      python312,
+      python313,
+      python314,
+    }:
+    [
+      python311
+      python312
+      python313
+      python314
+    ]
+  ) { };
+
   buildArtifact = callPackage ./build-artifact.nix (
     {
       inherit lock gcc-prefix;
       lockDir = ../locks/cmake;
       python = therock-python;
+      inherit distPythons;
     }
     //
       removeAttrs
@@ -230,13 +271,19 @@ let
         ]
   );
 
-  build =
-    family: name:
+  # The build of an artifact, or of the set it builds with.
+  buildSet =
+    family: set:
+    let
+      name = lib.concatStringsSep "-" set;
+      first = builtins.head set;
+    in
     buildArtifact {
       inherit name;
-      attr = if perFamily.${name} then "${name}-${familyAttr family}" else name;
-      src = sources.${stageOf artifacts.${name}.artifact_group};
-      features = map feature ([ name ] ++ closureOf.${name});
+      artifacts = set;
+      attr = if perFamily.${first} then "${name}-${familyAttr family}" else name;
+      src = sources.${stageOf artifacts.${first}.artifact_group};
+      features = map feature (set ++ closureOf.${first});
       families = lib.optional (family != null) family;
       # A dependency of the same build stage comes with its `stage`
       # output: TheRock builds a stage in one tree, where a sub-project
@@ -249,13 +296,53 @@ let
         in
         [ drv ]
         ++ lib.optional (
-          stageOf artifacts.${d}.artifact_group == stageOf artifacts.${name}.artifact_group
+          stageOf artifacts.${d}.artifact_group == stageOf artifacts.${first}.artifact_group
         ) drv.stage
-      ) closureOf.${name};
-      extraBuildInputs = extraInputs.${name} or [ ];
-      extraFlags = extraFlags.${name} or [ ];
-      extraEnv = extraEnv.${name} or { };
+      ) closureOf.${first};
+      extraBuildInputs = lib.unique (lib.concatMap (n: extraInputs.${n} or [ ]) set);
+      extraFlags = lib.concatMap (n: extraFlags.${n} or [ ]) set;
+      extraEnv = lib.foldl' (env: n: env // (extraEnv.${n} or { })) { } set;
     };
+
+  # An artifact of a set built together: its directories of the set's
+  # build, linked, and the set's `stage` output.
+  sliceOf =
+    setBuild: name:
+    runCommand "therock-${name}-${lock.version}"
+      {
+        outputs = [
+          "out"
+          "stage"
+        ];
+        passthru = setBuild.passthru // {
+          inherit name;
+          builtWith = setBuild;
+        };
+      }
+      ''
+        mkdir -p $out/artifacts
+        for dir in ${setBuild}/artifacts/${name}_*; do
+          if [ -d "$dir" ]; then ln -s "$dir" $out/artifacts/; fi
+        done
+        ln -s ${setBuild.stage} $stage
+      '';
+
+  build =
+    family: name:
+    let
+      set = setOf name;
+    in
+    if set == [ name ] then
+      buildSet family set
+    else
+      sliceOf (setBuilds.${toString family}.${lib.concatStringsSep "-" set}) name;
+  # Each set of coBuilt, built once for a family.
+  setBuilds = lib.genAttrs (map toString ([ null ] ++ families)) (
+    family:
+    lib.listToAttrs (
+      map (set: lib.nameValuePair (lib.concatStringsSep "-" set) (buildSet (if family == "" then null else family) set)) coBuilt
+    )
+  );
 
   once = lib.genAttrs (builtins.filter (n: !perFamily.${n}) names) (build null);
   byFamily = lib.genAttrs families (
@@ -269,6 +356,10 @@ once
     lib.filterAttrs (n: _: perFamily.${n}) set
   )
 ) byFamily
+// lib.concatMapAttrs (
+  family: sets:
+  lib.mapAttrs' (n: drv: lib.nameValuePair "${n}-${familyAttr family}" drv) sets
+) (removeAttrs setBuilds [ "" ])
 // lib.mapAttrs' (stage: drv: lib.nameValuePair "therock-source-${stage}" drv) sources
 // {
   inherit

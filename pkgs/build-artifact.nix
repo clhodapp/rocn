@@ -7,8 +7,10 @@
 # The artifacts it depends on (`deps`, the whole closure) go into the
 # build directory before the configure (prebuilt.sh). TheRock is then
 # configured with the artifact and its dependencies enabled, and builds
-# the target `artifact-<name>`. The output holds the artifact's
-# directories, `artifacts/<name>_<component>_<generic|family>`, laid out
+# the target `artifact-<name>`. A build of several artifacts that TheRock
+# builds in one tree (`artifacts`) builds the target of each. The output
+# holds the artifact directories,
+# `artifacts/<name>_<component>_<generic|family>`, laid out
 # as paths of the build tree, so a later build copies them in the same
 # way. The `stage` output holds the rest of the artifact's stage
 # directories (stage-rest.py), which a dependent of the same TheRock
@@ -35,6 +37,8 @@
   # The Python environment of TheRock's requirements.txt
   # (therock-python).
   python,
+  # The Pythons that the Python bindings build for (pkgs/default.nix).
+  distPythons,
   patchelf,
   # The build tools and the EGL headers that TheRock's README has a
   # Debian or Ubuntu build install, beyond the compiler, CMake and Ninja.
@@ -54,6 +58,9 @@
 }:
 {
   name,
+  # The artifacts the build builds: the artifact `name`, or several that
+  # build in one tree.
+  artifacts ? [ name ],
   # The attribute path in the package set, which names the lockfile.
   attr,
   src,
@@ -71,28 +78,34 @@
 let
   lockFile = lockDir + "/${attr}.json";
   locked = builtins.pathExists lockFile;
-  target = "artifact-${name}";
+  targets = map (a: "artifact-${a}") artifacts;
+  pythonList = lib.concatMapStringsSep ";" (p: p.interpreter) distPythons;
 
   # The configure arguments, which the lock run records and the build
   # passes first.
   flags = [
     "-DTHEROCK_ENABLE_ALL=OFF"
     "-DTHEROCK_BUNDLE_SYSDEPS=ON"
+    # The release version, which TheRock's CI passes; TheRock's default is
+    # the string `git`.
+    "-DTHEROCK_PACKAGE_VERSION=${lock.version}"
+    # The Python versions the Python bindings build for, and those that
+    # rocgdb embeds. TheRock's CI passes CPython 3.10 to 3.14
+    # (build_tools/github_actions/manylinux_config.py); nixpkgs has 3.11
+    # to 3.14.
+    "-DTHEROCK_DIST_PYTHON_EXECUTABLES=${pythonList}"
+    "-DTHEROCK_SHARED_PYTHON_EXECUTABLES=${pythonList}"
   ]
   # A target-neutral artifact gets no THEROCK_AMDGPU_FAMILIES, as the
-  # generic stages of TheRock's CI do, and every family of TheRock for the
-  # dist targets, where the CI passes every family it builds
-  # (build_tools/configure_stage.py). The three groups cover all the
-  # targets of cmake/therock_amdgpu_targets.cmake.
-  ++ (
-    if families == [ ] then
-      [
-        "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all"
-        "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn"
-      ]
-    else
-      [ "-DTHEROCK_AMDGPU_FAMILIES=${lib.concatStringsSep ";" families}" ]
-  )
+  # generic stages of TheRock's CI do; an artifact built per family gets
+  # its family. Both get every family of TheRock for the dist targets, as
+  # the CI passes every family it builds to every stage
+  # (build_tools/configure_stage.py), so the sub-projects that build for
+  # the dist targets, such as hipDNN's integration tests, build for all
+  # of them. The three groups cover all the targets of
+  # cmake/therock_amdgpu_targets.cmake.
+  ++ [ "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all" ]
+  ++ lib.optional (families != [ ]) "-DTHEROCK_AMDGPU_FAMILIES=${lib.concatStringsSep ";" families}"
   ++ map (f: "-DTHEROCK_ENABLE_${f}=ON") features
   # LLVM's links take several GB each; two at a time, with Flang's
   # compiles held to eight, keep the compiler build within memory.
@@ -177,7 +190,7 @@ let
       inherit hardeningDisable;
       ROCN_ATTR = attr;
       ROCN_SRC = src;
-      ROCN_TARGET = target;
+      ROCN_TARGETS = lib.concatStringsSep " " targets;
       ROCN_PREBUILT = ./prebuilt.sh;
       ROCN_DEPS = lib.concatStringsSep " " deps;
       ROCN_FLAGS = builtins.toJSON flags;
@@ -275,15 +288,14 @@ else
       '';
       buildPhase = ''
         runHook preBuild
-        cmake --build . --target ${target} --parallel "$NIX_BUILD_CORES"
+        cmake --build . --target ${lib.concatStringsSep " " targets} --parallel "$NIX_BUILD_CORES"
         runHook postBuild
       '';
       installPhase = ''
         runHook preInstall
         mkdir -p $out/artifacts
-        # An artifact may hold nothing, as `sysdeps` does when TheRock
-        # bundles no libraries.
-        for dir in artifacts/${name}_*; do
+        # An artifact may hold nothing.
+        for dir in ${lib.concatMapStringsSep " " (a: "artifacts/${a}_*") artifacts}; do
           # TheRock writes a fingerprint file beside each artifact directory.
           if [ -d "$dir" ]; then cp -r "$dir" $out/artifacts/; fi
         done

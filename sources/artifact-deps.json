@@ -225,6 +225,7 @@
     "core-runtime",
     "hipify",
     "openmpi",
+    "rocjitsu",
     "rocjitsu-hotswap",
     "rocprofiler-sdk"
   ],
@@ -277,6 +278,7 @@
     "aqlprofile",
     "base",
     "core-hip",
+    "hipfile",
     "openmpi",
     "rocprofiler-sdk",
     "sysdeps"

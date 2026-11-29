@@ -7,7 +7,7 @@
   "definitionHash": "e27969e942d0f8d6a2afd0cadf5790fdb140edd504eca2531d4a63e0c9f0a333",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_FLATBUFFERS=ON",
@@ -16,10 +16,10 @@
   ],
   "artifacts": [
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/flatbuffers-25.9.23.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/flatbuffers-25.9.23.tar.gz",
+      "hash": "sha256-kQIlMhTepq4QwqyWbqHtIVXSIgI5C1MtHepkk1xRito=",
       "mirrors": [],
-      "hash": "sha256-kQIlMhTepq4QwqyWbqHtIVXSIgI5C1MtHepkk1xRito="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/flatbuffers-25.9.23.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/flatbuffers-25.9.23.tar.gz"
     }
   ],
   "dependencies": [],
@@ -28,5 +28,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:7259a2070b38a01a250d3fe9427025733b3e59e40ec92db84fd4fff0253abee5"
+  "contentHash": "sha256:0931a5cd28013ef67bff8e5a7a587448907e0cb14d89a787a607435767225505"
 }

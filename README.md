@@ -54,7 +54,15 @@ The output of a package is the directories of its artifact, as the
   which builds the artifact in the sandbox and replays those downloads.
 - `sources/artifact-deps.json` holds the artifacts each artifact builds
   against, from the sub-project graph of a configure of all of TheRock
-  (`src/rocn-deps`).
+  (`src/rocn-deps`). An artifact of a later stage gets those of earlier
+  stages that TheRock's CI hands its stage.
+- `blas`, `sparse` and `solver` depend on each other: hipBLAS, in
+  `blas`, links rocSOLVER, in `solver`, which builds on rocSPARSE and
+  rocBLAS. They build together in one tree, as in TheRock's CI, as the
+  package `blas-sparse-solver-<family>`; the packages `blas-<family>`,
+  `sparse-<family>` and `solver-<family>` link their artifact
+  directories of that build. AMD's packages of the release also make
+  `blas` and `solver` depend on each other.
 - A sub-project that runs pip in its configure, as rocBLAS installs
   Tensile into a virtual environment, fetches from PyPI; pip-purifier's
   PyPI handler locks the files pip fetched, and the sandbox build serves
@@ -70,11 +78,13 @@ build tools are those of TheRock's CI image
 | GCC and gfortran | 13.3 | nixpkgs at nixos-24.11 (the `nixpkgs-gcc13` input) |
 | CMake | 3.31.12 | `pkgs/therock-cmake`, the CMake package of nixos-25.05 at that version |
 | Python | 3.12 | nixpkgs |
+| Python of the Python bindings | 3.11, 3.12, 3.13, 3.14 | nixpkgs |
 | patchelf | commit `d0f70ee`, after 0.18.0 | `pkgs/therock-patchelf` |
 
 As TheRock does by default, the build compiles the system libraries ROCm
 uses (libdrm, numactl, elfutils and others) from the sources TheRock names,
-into `lib/rocm_sysdeps`.
+into `lib/rocm_sysdeps`. The package version is that of the release, as
+TheRock's CI sets it.
 
 ## Differences from TheRock's build
 
@@ -84,6 +94,8 @@ into `lib/rocm_sysdeps`.
   does in a TheRock build. A dependency of the same build stage also
   brings the rest of its stage directories (the `stage` output,
   `pkgs/stage-rest.py`), which TheRock builds in one tree.
+- TheRock's CI builds the Python bindings for CPython 3.10 to 3.14;
+  nixpkgs has no 3.10.
 - TheRock downloads the sources of `libcap` while it builds, and a script
   among them names `/bin/bash`, which the sandbox does not have
   (`patches/compiler-runtime/libcap-script-bash.patch`).
@@ -110,9 +122,8 @@ into `lib/rocm_sysdeps`.
 - The PyTorch, JAX and UCCL (a GPU communication library) builds of
   TheRock, under `external-builds/`. They are scripts apart from the CMake
   build, and they build on a finished ROCm.
-- The optional integrations between artifacts, such as the tracing of
-  rocDecode by rocprofiler-sdk, which TheRock enables only when both are
-  built. `src/rocn-deps` leaves them out of the dependencies.
+- `wsl-rocdxg`, the driver for ROCm under WSL. TheRock's CI builds it on
+  Windows, with the include files of Microsoft's Windows SDK.
 
 ## Moving to a new TheRock release
 

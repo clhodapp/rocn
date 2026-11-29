@@ -7,7 +7,7 @@
   "definitionHash": "e27969e942d0f8d6a2afd0cadf5790fdb140edd504eca2531d4a63e0c9f0a333",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_NLOHMANN_JSON=ON",
@@ -16,10 +16,10 @@
   ],
   "artifacts": [
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/json-3.12.0.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/json-3.12.0.tar.gz",
+      "hash": "sha256-QvbpXK1uxTL9NyORNzNjtioUr213EFbb/IYWDm3/96o=",
       "mirrors": [],
-      "hash": "sha256-QvbpXK1uxTL9NyORNzNjtioUr213EFbb/IYWDm3/96o="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/json-3.12.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/json-3.12.0.tar.gz"
     }
   ],
   "dependencies": [],
@@ -28,5 +28,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:841cc8d967cec04d51ad22d97fd7074e51fa1188acffe6b2750589532a3fa46c"
+  "contentHash": "sha256:d0222286aa8c0f157634171cce236ec4e491302387cf527fa07cf82d1a48a0b0"
 }

@@ -7,7 +7,7 @@
   "definitionHash": "e27969e942d0f8d6a2afd0cadf5790fdb140edd504eca2531d4a63e0c9f0a333",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_HOST_SUITE_SPARSE=ON",
@@ -17,10 +17,10 @@
   ],
   "artifacts": [
     {
-      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/SuiteSparse-7.8.3.tar.gz",
-      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/SuiteSparse-7.8.3.tar.gz",
+      "hash": "sha256-zjmyjUA4oJwU8h4CxmRAG+c8DLlqkZhBjWqYp9tzolk=",
       "mirrors": [],
-      "hash": "sha256-zjmyjUA4oJwU8h4CxmRAG+c8DLlqkZhBjWqYp9tzolk="
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/SuiteSparse-7.8.3.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/SuiteSparse-7.8.3.tar.gz"
     }
   ],
   "dependencies": [],
@@ -29,5 +29,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:fb63b24f54be6c4d5f1d69648309861b7b89bdbfe0f49bfbc4f404c0028f36d0"
+  "contentHash": "sha256:199538ef57496f3c6695712d6b69e4cde3e96590add4116237d9c0d3ffe71190"
 }
