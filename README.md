@@ -89,6 +89,9 @@ build tools are those of TheRock's CI image
 - The compiler wrapper of nixpkgs adds no hardening flags, and stdenv does
   not replace the `config.guess` files of the sources, as TheRock's CI
   compiler and sources do neither.
+- As in other nixpkgs builds, the `/usr` and `/opt` paths in the CMake
+  files read `/var/empty`, so the build compiles in no fallback to a ROCm
+  or a library installed on the host.
 - CMake carries the nixpkgs patches that keep its searches inside the
   store.
 - The installed scripts get `#!` lines naming interpreters in the store,
