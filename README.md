@@ -99,6 +99,15 @@ build tools are those of TheRock's CI image
 - The installed scripts get `#!` lines naming interpreters in the store,
   as every nixpkgs package does.
 
+## Not built yet
+
+- The PyTorch, JAX and UCCL (a GPU communication library) builds of
+  TheRock, under `external-builds/`. They are scripts apart from the CMake
+  build, and they build on a finished ROCm.
+- The optional integrations between artifacts, such as the tracing of
+  rocDecode by rocprofiler-sdk, which TheRock enables only when both are
+  built. `src/rocn-deps` leaves them out of the dependencies.
+
 ## Moving to a new TheRock release
 
 From the repository root:
