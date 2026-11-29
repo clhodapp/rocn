@@ -12,6 +12,7 @@
   lib,
   stdenv,
   autoPatchelfHook,
+  makeWrapper,
 }:
 {
   name,
@@ -20,7 +21,10 @@
 stdenv.mkDerivation {
   inherit name;
   dontUnpack = true;
-  nativeBuildInputs = [ autoPatchelfHook ];
+  nativeBuildInputs = [
+    autoPatchelfHook
+    makeWrapper
+  ];
   buildInputs = lib.unique (lib.concatMap (a: a.passthru.libraries) artifacts);
   installPhase = ''
     runHook preInstall
@@ -47,6 +51,21 @@ stdenv.mkDerivation {
             while IFS= read -r -d "" f; do chmod +x "$out/$f"; done
         done <"$dir/artifact_manifest.txt"
       done
+    done
+    # The CMake files of the artifacts read /var/empty/rocm where TheRock's
+    # sources have /opt/rocm, as the CMake setup hook of nixpkgs rewrote
+    # them; in the tree, those fallbacks are the tree itself.
+    grep -rlIZ --include='*.cmake' /var/empty/rocm $out |
+      xargs -0 -r sed -i "s|/var/empty/rocm|$out|g"
+    # HIP's programs read ROCM_PATH and HIP_PATH, which name the tree, as
+    # the wrappers of nixpkgs' clr set them.
+    for program in $out/bin/hipcc $out/bin/hipconfig; do
+      if [ -x "$program" ]; then
+        wrapProgram "$program" \
+          --set-default ROCM_PATH $out \
+          --set-default HIP_PATH $out \
+          --set-default HIP_PLATFORM amd
+      fi
     done
     runHook postInstall
   '';

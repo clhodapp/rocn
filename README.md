@@ -91,7 +91,9 @@ build tools are those of TheRock's CI image
   compiler and sources do neither.
 - As in other nixpkgs builds, the `/usr` and `/opt` paths in the CMake
   files read `/var/empty`, so the build compiles in no fallback to a ROCm
-  or a library installed on the host.
+  or a library installed on the host. In a merged ROCm tree such as the
+  `rocm-hip` package (`pkgs/rocm-tree.nix`), the CMake fallbacks name the
+  tree, and `hipcc` and `hipconfig` default `ROCM_PATH` to it.
 - CMake carries the nixpkgs patches that keep its searches inside the
   store.
 - The installed scripts get `#!` lines naming interpreters in the store,
