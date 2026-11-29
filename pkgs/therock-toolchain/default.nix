@@ -3,8 +3,8 @@
 # The build tools of TheRock's CI image
 # (dockerfiles/build_manylinux_x86_64.Dockerfile), as the arguments of
 # build-artifact.nix: GCC 13.3, the release of gcc-toolset-13 on AlmaLinux
-# 8, as the host compiler, with its gfortran, and CMake 3.31.12
-# (therock-cmake). The GCC comes from the nixpkgs-gcc13 input and gets
+# 8, as the host compiler, with its gfortran, CMake 3.31.12
+# (therock-cmake) and the image's patchelf (therock-patchelf).The GCC comes from the nixpkgs-gcc13 input and gets
 # the compiler wrapper of this nixpkgs, so it links against the same glibc
 # as the libraries it builds with. The lock run gets the same through
 # mkShell, and the cmake-purifier scope builds and locks with them.
@@ -23,6 +23,7 @@
   cmake-purifier,
   pip-purifier,
   therock-cmake,
+  therock-patchelf,
   # The unwrapped GCC and gfortran of the nixpkgs-gcc13 input.
   gcc13-cc,
   gfortran13-cc,
@@ -34,6 +35,7 @@ in
   stdenv = hostStdenv;
   gfortran = wrapCC gfortran13-cc;
   cmake = therock-cmake;
+  patchelf = therock-patchelf;
   mkShell = mkShell.override { stdenv = hostStdenv; };
   cmake-purifier = cmake-purifier.overrideScope (
     _: _: {

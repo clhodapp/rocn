@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "e27969e942d0f8d6a2afd0cadf5790fdb140edd504eca2531d4a63e0c9f0a333",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
+    "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
+    "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
+    "-DTHEROCK_ENABLE_SYSDEPS_EXPAT=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/expat-2.7.5.tar.xz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/expat-2.7.5.tar.xz",
+      "mirrors": [],
+      "hash": "sha256-EDLf70/xf3BGSCfaooNpsg9lhNEIvDbxerFnbh7dL5E="
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:9d522e6a8dd11a3c468e2c66ad91a115b98e3cc200aa092fd54f968b88d603ae"
+}

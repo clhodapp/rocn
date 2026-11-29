@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "e27969e942d0f8d6a2afd0cadf5790fdb140edd504eca2531d4a63e0c9f0a333",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
+    "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
+    "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
+    "-DTHEROCK_ENABLE_SYSDEPS_MPFR=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_GMP=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/mpfr-4.2.2.tar.xz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/mpfr-4.2.2.tar.xz",
+      "mirrors": [],
+      "hash": "sha256-tnugOD736KhWNzTi6InvXsPDuJigHQD6CmhprYHGzgE="
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:541d4c570e8c7a0b358f85d67060077e3364fbfc3b9346412188ad94e0ab2efa"
+}

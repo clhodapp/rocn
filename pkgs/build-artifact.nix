@@ -35,28 +35,7 @@
   # The Python environment of TheRock's requirements.txt
   # (therock-python).
   python,
-  # The libraries TheRock bundles under third-party/sysdeps, which it
-  # finds on the system with THEROCK_BUNDLE_SYSDEPS off.
-  bzip2,
-  elfutils,
-  expat,
-  gmp,
-  hwloc,
-  libbacktrace,
-  libcap,
-  libdrm,
-  libiberty,
-  libmnl,
-  libnl,
-  libpciaccess,
-  mpfr,
-  ncurses,
-  numactl,
-  sqlite,
-  util-linux,
-  xz,
-  zlib,
-  zstd,
+  patchelf,
   # The build tools and the EGL headers that TheRock's README has a
   # Debian or Ubuntu build install, beyond the compiler, CMake and Ninja.
   autoconf,
@@ -98,7 +77,7 @@ let
   # passes first.
   flags = [
     "-DTHEROCK_ENABLE_ALL=OFF"
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF"
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON"
   ]
   # A target-neutral artifact gets no THEROCK_AMDGPU_FAMILIES, as the
   # generic stages of TheRock's CI do, and every family of TheRock for the
@@ -165,6 +144,7 @@ let
 
   nativeBuildInputs = [
     ninja
+    patchelf
     git
     pkg-config
     python
@@ -178,27 +158,9 @@ let
     texinfo
     xxd
   ];
+  # TheRock builds the other system libraries it uses itself, under
+  # third-party/sysdeps, which the sysdeps artifacts hold.
   buildInputs = [
-    bzip2
-    elfutils
-    expat
-    gmp
-    hwloc
-    libbacktrace
-    libcap
-    libdrm
-    libiberty
-    libmnl
-    libnl
-    libpciaccess
-    mpfr
-    ncurses
-    numactl
-    sqlite
-    util-linux
-    xz
-    zlib
-    zstd
     libGL
   ]
   ++ extraBuildInputs;

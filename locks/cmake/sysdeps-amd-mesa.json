@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "60de78e79db748129c77158db9e410ed4827f33f30c792578d4898b7c56b797e",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
+    "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
+    "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
+    "-DTHEROCK_ENABLE_SYSDEPS_AMD_MESA=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [
+    {
+      "path": "https/github.com/intel/libva/archive/refs/tags/2.24.1.tar.gz",
+      "url": "https://github.com/intel/libva/archive/refs/tags/2.24.1.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-C0o2Se6NaDuczi7wlN9PsDnSdsDO9+STN8Q9Oyl7n0I="
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:dd0757bc87939f502a335b6874147c7e7b753273b5512cb4e0aee9191f00da6c"
+}

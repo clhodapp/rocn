@@ -12,7 +12,9 @@
     "core-hip",
     "core-runtime"
   ],
-  "base": [],
+  "base": [
+    "sysdeps"
+  ],
   "blas": [
     "base",
     "core-amdsmi",
@@ -28,7 +30,8 @@
     "core-hip",
     "core-runtime",
     "rand",
-    "rocprofiler-sdk"
+    "rocprofiler-sdk",
+    "sysdeps"
   ],
   "core-amdsmi": [
     "amd-llvm",
@@ -48,7 +51,8 @@
   ],
   "core-hiptests": [
     "base",
-    "core-hip"
+    "core-hip",
+    "sysdeps"
   ],
   "core-kpack": [
     "sysdeps"
@@ -176,7 +180,8 @@
     "core-runtime",
     "nlohmann-json",
     "rand",
-    "rocprofiler-sdk"
+    "rocprofiler-sdk",
+    "sysdeps"
   ],
   "miopenprovider": [
     "core-hip",
@@ -195,14 +200,16 @@
     "core-amdsmi",
     "core-hip",
     "core-runtime",
-    "rand"
+    "rand",
+    "sysdeps"
   ],
   "profiler-hub": [
     "amd-llvm",
     "base",
     "core-runtime",
     "nlohmann-json",
-    "spdlog"
+    "spdlog",
+    "sysdeps"
   ],
   "rand": [
     "base",
@@ -249,6 +256,7 @@
   "rocgdb": [
     "amd-dbgapi",
     "amd-llvm",
+    "sysdeps",
     "sysdeps-expat",
     "sysdeps-gmp",
     "sysdeps-mpfr",
@@ -270,14 +278,16 @@
     "base",
     "core-hip",
     "openmpi",
-    "rocprofiler-sdk"
+    "rocprofiler-sdk",
+    "sysdeps"
   ],
   "rocprofiler-sdk": [
     "aqlprofile",
     "base",
     "core-hip",
     "core-runtime",
-    "elfio"
+    "elfio",
+    "sysdeps"
   ],
   "rocprofiler-systems": [
     "amd-llvm",
@@ -290,7 +300,8 @@
     "openmpi",
     "profiler-hub",
     "rocprofiler-sdk",
-    "spdlog"
+    "spdlog",
+    "sysdeps"
   ],
   "rocprofiler-systems-examples": [
     "core-hip",
@@ -307,7 +318,8 @@
     "amd-dbgapi",
     "core-hip",
     "core-runtime",
-    "rocr-debug-agent"
+    "rocr-debug-agent",
+    "sysdeps"
   ],
   "rocrtst": [
     "amd-llvm",
@@ -315,6 +327,7 @@
     "core-amdsmi",
     "core-ocl",
     "core-runtime",
+    "sysdeps",
     "sysdeps-hwloc"
   ],
   "rocshmem": [

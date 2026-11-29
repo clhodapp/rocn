@@ -7,19 +7,98 @@
   "definitionHash": "e27969e942d0f8d6a2afd0cadf5790fdb140edd504eca2531d4a63e0c9f0a333",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_SYSDEPS=ON",
     "-DLLVM_PARALLEL_LINK_JOBS=2",
     "-DFLANG_PARALLEL_COMPILE_JOBS=8"
   ],
-  "artifacts": [],
+  "artifacts": [
+    {
+      "hash": "sha256-hgj+RKt95kX2rQqJgxO3UziEJJDWCa24XJ+ygnw3avI=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/binutils-2.46.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/binutils-2.46.0.tar.gz"
+    },
+    {
+      "hash": "sha256-q1oDF27hBtPw+pDjgdpHjdrkBZGBU8yiSOaCzQxKImk=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/bzip2-1.0.8.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/bzip2-1.0.8.tar.gz"
+    },
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/elfutils-0.195.tar.bz2",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/elfutils-0.195.tar.bz2",
+      "mirrors": [],
+      "hash": "sha256-N2Kf338fPcKBjhOPyiuAlBd9bC0PcB07tlClYSGNwCY="
+    },
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/libbacktrace-b9e40069c0b47a722286b94eb5231f7f05c08713.zip",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/libbacktrace-b9e40069c0b47a722286b94eb5231f7f05c08713.zip",
+      "mirrors": [],
+      "hash": "sha256-0hYv9l2kXbYuCh1fp2YtBLciR8wMztrYJXzwDoAbsV4="
+    },
+    {
+      "hash": "sha256-nML6PudE2IFinNrBobVMMC52hP2j42IgViGMdoFkL/s=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/libcap-2.69.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/libcap-2.69.tar.gz"
+    },
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/libdrm-libdrm-2.4.134.tar.bz2",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/libdrm-libdrm-2.4.134.tar.bz2",
+      "mirrors": [],
+      "hash": "sha256-135a8za2SR+eJCc3gkSRLvUpXDwDSvdoRsD8/+Lrhpw="
+    },
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/libmnl-1.0.5.tar.bz2",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/libmnl-1.0.5.tar.bz2",
+      "mirrors": [],
+      "hash": "sha256-J0ubkZ7zFSv7PaOhPJUN1g1uK81UIw/+yimNA7QNBSU="
+    },
+    {
+      "hash": "sha256-/FHKcZbxo/X99v/ThktQ9PnAIzO+KL5O7KBX4QPA3Rg=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/libnl-3.12.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/libnl-3.12.0.tar.gz"
+    },
+    {
+      "hash": "sha256-8mcqA4HLWRlunCRr+LzEPVVovEV3AKaX8aHfdiua+IQ=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/numactl-2.0.19.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/numactl-2.0.19.tar.gz"
+    },
+    {
+      "hash": "sha256-rLHm9dgySEv20ytoHoWMOK3Ysqzf1CrF3yS4r7RlUrQ=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/sqlite-amalgamation-3510300.zip",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/sqlite-amalgamation-3510300.zip"
+    },
+    {
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/xz-5.8.1.tar.bz2",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/xz-5.8.1.tar.bz2",
+      "mirrors": [],
+      "hash": "sha256-WWXGksTIgAzUszzm0PasmsnWqyJ7F8UStlYbzk8I1H4="
+    },
+    {
+      "hash": "sha256-uzKaCizQJ00FUZ1hxmfAYuBpkNcuEl7i36jeZPARnRY=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/zlib-1.3.2.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/zlib-1.3.2.tar.gz"
+    },
+    {
+      "hash": "sha256-6zPlH0mhXgI5UM14Jcp0pKK0Pbg1SCWsJPwbfuCeb6M=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/zstd-1.5.7.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/zstd-1.5.7.tar.gz"
+    }
+  ],
   "dependencies": [],
   "gitCheckouts": [],
   "hgCheckouts": [],
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:8acdc7cae13291cf974adf8a748799fbf6a623b6f090eb38940adb1f25bc009d"
+  "contentHash": "sha256:41ce14ea80213884f1419c5f96157183616f9465ff960c42924c644fbce231a2"
 }

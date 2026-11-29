@@ -11,6 +11,7 @@
   cmake,
   ninja,
   python,
+  patchelf,
   src,
   family,
 }:
@@ -21,13 +22,14 @@ stdenv.mkDerivation {
     cmake
     ninja
     python
+    patchelf
   ];
   dontUseCmakeConfigure = true;
   buildPhase = ''
     runHook preBuild
     cmake -S . -B build -G Ninja \
       -DTHEROCK_ENABLE_ALL=ON \
-      -DTHEROCK_BUNDLE_SYSDEPS=OFF \
+      -DTHEROCK_BUNDLE_SYSDEPS=ON \
       -DTHEROCK_AMDGPU_FAMILIES=${family}
     runHook postBuild
   '';

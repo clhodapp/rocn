@@ -70,6 +70,11 @@ build tools are those of TheRock's CI image
 | GCC and gfortran | 13.3 | nixpkgs at nixos-24.11 (the `nixpkgs-gcc13` input) |
 | CMake | 3.31.12 | `pkgs/therock-cmake`, the CMake package of nixos-25.05 at that version |
 | Python | 3.12 | nixpkgs |
+| patchelf | commit `d0f70ee`, after 0.18.0 | `pkgs/therock-patchelf` |
+
+As TheRock does by default, the build compiles the system libraries ROCm
+uses (libdrm, numactl, elfutils and others) from the sources TheRock names,
+into `lib/rocm_sysdeps`.
 
 ## Differences from TheRock's build
 
@@ -79,8 +84,9 @@ build tools are those of TheRock's CI image
   does in a TheRock build. A dependency of the same build stage also
   brings the rest of its stage directories (the `stage` output,
   `pkgs/stage-rest.py`), which TheRock builds in one tree.
-- The system libraries TheRock can bundle (libdrm, numactl, elfutils and
-  others) come from nixpkgs (`THEROCK_BUNDLE_SYSDEPS=OFF`).
+- TheRock downloads the sources of `libcap` while it builds, and a script
+  among them names `/bin/bash`, which the sandbox does not have
+  (`patches/compiler-runtime/libcap-script-bash.patch`).
 - TheRock's clang has no Nix wrapper, so a configuration file beside it
   names the glibc and the GCC 13 headers of `pkgs/gcc-prefix`, for each
   target name clang looks it up by, and the run paths of the libraries

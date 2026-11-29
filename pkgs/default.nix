@@ -207,6 +207,8 @@ let
 
   therock-cmake = callPackage ./therock-cmake { };
 
+  therock-patchelf = callPackage ./therock-patchelf { };
+
   rocmTree = callPackage ./rocm-tree.nix { };
 
   buildArtifact = callPackage ./build-artifact.nix (
@@ -218,7 +220,7 @@ let
     //
       removeAttrs
         (callPackage ./therock-toolchain {
-          inherit therock-cmake;
+          inherit therock-cmake therock-patchelf;
           gcc13-cc = gcc13-pkgs.gcc13.cc;
           gfortran13-cc = gcc13-pkgs.gfortran13.cc;
         })
