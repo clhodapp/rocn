@@ -2,9 +2,8 @@
 
 ROCn is a Nix build of [TheRock](https://github.com/ROCm/TheRock), AMD's
 build system for ROCm. It builds each TheRock release with the same
-sources and settings as upstream TheRock. Each TheRock artifact
-is a Nix package, built in the sandbox on top of the packages it depends
-on.
+sources and settings as upstream TheRock. Each TheRock artifact is a Nix
+package, built against the Nix packages of the artifacts it depends on.
 
 ## Packages
 
