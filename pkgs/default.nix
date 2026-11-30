@@ -271,6 +271,17 @@ let
         ]
   );
 
+  # The artifacts whose part of TheRock's configure, when enabled, looks
+  # for the Pythons of THEROCK_DIST_PYTHON_EXECUTABLES and
+  # THEROCK_SHARED_PYTHON_EXECUTABLES: profiler/CMakeLists.txt for
+  # rocprofiler-sdk and rocprofiler-systems, debug-tools/CMakeLists.txt
+  # for rocgdb.
+  readsPythons = [
+    "rocprofiler-sdk"
+    "rocprofiler-systems"
+    "rocgdb"
+  ];
+
   # The build of an artifact, or of the set it builds with.
   buildSet =
     family: set:
@@ -301,7 +312,14 @@ let
       ) closureOf.${first};
       extraBuildInputs = lib.unique (lib.concatMap (n: extraInputs.${n} or [ ]) set);
       extraFlags = lib.concatMap (n: extraFlags.${n} or [ ]) set;
-      extraEnv = lib.foldl' (env: n: env // (extraEnv.${n} or { })) { } set;
+      extraEnv =
+        lib.foldl' (env: n: env // (extraEnv.${n} or { })) { } set
+        // lib.optionalAttrs (builtins.any (n: builtins.elem n readsPythons) (set ++ closureOf.${first})) {
+          # The configure looks for each Python of
+          # THEROCK_DIST_PYTHON_EXECUTABLES, which the flags name only as
+          # text; this puts the Pythons in the build.
+          ROCN_DIST_PYTHONS = lib.concatMapStringsSep ";" (p: p.interpreter) distPythons;
+        };
     };
 
   # An artifact of a set built together: its directories of the set's
