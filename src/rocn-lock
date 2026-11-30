@@ -32,7 +32,11 @@ for attr in "$@"; do
     # A writable copy of the source, as the sandbox build has: some
     # sub-projects write generated files into their source tree.
     src=$(mktemp -d)
-    trap "chmod -R u+w \"$src\"; rm -rf \"$src\"" EXIT
+    # crates-io-handler records the crates cargo downloads, so cargo starts
+    # from an empty cache, which a warm one would leave unrecorded.
+    CARGO_HOME=$(mktemp -d)
+    export CARGO_HOME
+    trap "chmod -R u+w \"$src\" \"$CARGO_HOME\"; rm -rf \"$src\" \"$CARGO_HOME\"" EXIT
     cp -r "$ROCN_SRC"/. "$src"/
     chmod -R u+w "$src"
     cmake-purifier lock -S "$src" --lockfile "locks/cmake/$ROCN_ATTR.json" \

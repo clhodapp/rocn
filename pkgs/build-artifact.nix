@@ -37,6 +37,8 @@
   # The Python environment of TheRock's requirements.txt
   # (therock-python).
   python,
+  # Rust 1.95.0 (therock-toolchain), on PATH as in TheRock's CI image.
+  rust,
   # The Pythons that the Python bindings build for (pkgs/default.nix).
   distPythons,
   patchelf,
@@ -158,6 +160,7 @@ let
   nativeBuildInputs = [
     ninja
     patchelf
+    rust
     git
     pkg-config
     python
@@ -284,6 +287,9 @@ else
         "stage"
       ];
       preConfigure = ''
+        # cargo writes its registry cache under CARGO_HOME, which the
+        # sandbox has no home directory for.
+        export CARGO_HOME=$TMPDIR/cargo-home
         bash ${./prebuilt.sh} build ${lib.escapeShellArgs deps}
       '';
       buildPhase = ''

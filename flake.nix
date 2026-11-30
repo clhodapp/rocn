@@ -31,10 +31,16 @@
     # environment from locks/pip.json.
     cmake-purifier.url = "github:nix-purifiers/cmake-purifier";
     pip-purifier.url = "github:nix-purifiers/pip-purifier";
+    # crates-io-handler, which locks and serves the crates that cargo
+    # fetches inside an artifact's build, as Mirage's does.
+    cargo-purifier.url = "github:nix-purifiers/cargo-purifier";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # GCC 13.3, the release of gcc-toolset-13 in TheRock's CI image, which
     # the package set wraps as the host compiler (pkgs/therock-toolchain).
     nixpkgs-gcc13.url = "github:NixOS/nixpkgs/nixos-24.11";
+    # Rust 1.95.0, the toolchain of TheRock's CI image, from the Rust
+    # project's release builds (pkgs/therock-toolchain).
+    rust-overlay.url = "github:oxalica/rust-overlay";
     # The library comes from the nixpkgs.lib mirror. The package sets
     # take nixpkgs.
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
@@ -47,6 +53,7 @@
       purifier,
       cmake-purifier,
       pip-purifier,
+      cargo-purifier,
       ...
     }:
     let
@@ -60,6 +67,7 @@
             purifier
             cmake-purifier
             pip-purifier
+            cargo-purifier
             ;
         };
 

@@ -26,6 +26,8 @@
   purifier,
   # The nixpkgs of GCC 13.3 (pkg-overlays/default).
   gcc13-pkgs,
+  # The Rust release builds (pkg-overlays/default).
+  rust-bin,
 }:
 let
   runCommand = callPackage ({ runCommand }: runCommand) { };
@@ -279,6 +281,9 @@ let
         (callPackage ./therock-toolchain {
           inherit therock-cmake therock-patchelf;
           gcc13-cc = gcc13-pkgs.gcc13.cc;
+          # TheRock's CI image installs Rust 1.95.0 with `rustup --profile
+          # minimal` (dockerfiles/install_rust.sh).
+          rust = rust-bin.stable."1.95.0".minimal;
           gfortran13-cc = gcc13-pkgs.gfortran13.cc;
         })
         [

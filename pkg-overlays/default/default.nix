@@ -18,6 +18,9 @@
         gcc13-pkgs = import closure-lib.caisson.dependencies.nixpkgs-gcc13 {
           localSystem = final.stdenv.hostPlatform.system;
         };
+        # The Rust release builds of the rust-overlay input, a pinned
+        # dependency of the library.
+        rust-bin = (final.extend (import closure-lib.caisson.dependencies.rust-overlay)).rust-bin;
       }
     );
   };

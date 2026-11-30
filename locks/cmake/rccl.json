@@ -7,9 +7,11 @@
   "definitionHash": "07ad1130433b88fc20c4d947da53c14bb9a881066e3a8b0ab665a27790d5caa1",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
+    "-DTHEROCK_PACKAGE_VERSION=10.2.0",
+    "-DTHEROCK_DIST_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_SHARED_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
-    "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_RCCL=ON",
     "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
     "-DTHEROCK_ENABLE_BASE=ON",
@@ -56,5 +58,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:6d6788a9ce04fe68dfcfe895137e0c3dfe85cc61194b34e077c5ee5a701118b3"
+  "contentHash": "sha256:5ef1e7dc01447a70b32a3fddbc55d2efc37c925f0415e0a9a543404a4608c6e8"
 }

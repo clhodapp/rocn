@@ -66,7 +66,9 @@ The output of a package is the directories of its artifact, as the
 - A sub-project that runs pip in its configure, as rocBLAS installs
   Tensile into a virtual environment, fetches from PyPI; pip-purifier's
   PyPI handler locks the files pip fetched, and the sandbox build serves
-  them and the index pages pip reads.
+  them and the index pages pip reads. cargo-purifier's crates.io handler
+  does the same for the crates that cargo fetches, as Mirage's build
+  does.
 
 The sources are those of the TheRock release, as its pins name them. The
 build tools are those of TheRock's CI image
@@ -80,6 +82,7 @@ build tools are those of TheRock's CI image
 | Python | 3.12 | nixpkgs |
 | Python of the Python bindings | 3.11, 3.12, 3.13, 3.14 | nixpkgs |
 | patchelf | commit `d0f70ee`, after 0.18.0 | `pkgs/therock-patchelf` |
+| Rust | 1.95.0 | the Rust project's release builds, through the `rust-overlay` input |
 
 As TheRock does by default, the build compiles the system libraries ROCm
 uses (libdrm, numactl, elfutils and others) from the sources TheRock names,
