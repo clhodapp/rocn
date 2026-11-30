@@ -1,0 +1,21 @@
+Read /etc/os-release in RDC's configure only where it exists.
+
+RDC chooses the directory of its systemd unit from the distribution that
+/etc/os-release names. The Nix build sandbox has no /etc/os-release, and
+file(STRINGS) of a missing file stops the configure; without the file,
+the directory keeps its default, /lib/systemd/system.
+
+--- a/rocm-systems/projects/rdc/CMakeLists.txt
++++ b/rocm-systems/projects/rdc/CMakeLists.txt
+@@ -460,7 +460,10 @@
+ #Identify between SLES and Centos for setting symlink for rdc.service
+ #SLES need service file in /usr/lib/systemd/system/rdc.service
+ #CENTOS/RHEL Require file in /lib/systemd/system/rdc.service
+-file(STRINGS /etc/os-release LINUX_DISTRO LIMIT_COUNT 1 REGEX "NAME=")
++set(LINUX_DISTRO "")
++if(EXISTS /etc/os-release)
++    file(STRINGS /etc/os-release LINUX_DISTRO LIMIT_COUNT 1 REGEX "NAME=")
++endif()
+ message("Using Linux Distro: ${LINUX_DISTRO}")
+ if(LINUX_DISTRO MATCHES "SLES")
+     set(DISTRO_ROOT "/usr/lib/systemd/system")
