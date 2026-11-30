@@ -19,6 +19,7 @@
 # and index files that cargo fetches, as in Mirage's build.
 {
   stdenv,
+  runCommand,
   overrideCC,
   wrapCC,
   mkShell,
@@ -41,7 +42,16 @@ in
   gfortran = wrapCC gfortran13-cc;
   cmake = therock-cmake;
   patchelf = therock-patchelf;
-  inherit rust;
+  # Rust without the compiler wrapper it propagates for linking, nixpkgs'
+  # default GCC, which would come first on PATH and replace GCC 13.3 in
+  # every build. rustc links with the cc on PATH, GCC 13.3 here, as
+  # rustup's Rust links with the system compiler in TheRock's CI image.
+  rust = runCommand "rust-${rust.version}" { } ''
+    mkdir -p $out
+    for entry in ${rust}/*; do
+      if [ "$(basename "$entry")" != nix-support ]; then ln -s "$entry" $out/; fi
+    done
+  '';
   mkShell = mkShell.override { stdenv = hostStdenv; };
   cmake-purifier = cmake-purifier.overrideScope (
     _: _: {

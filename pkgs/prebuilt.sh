@@ -13,6 +13,19 @@
 set -euo pipefail
 # An artifact may hold no directories.
 shopt -s nullglob
+
+# The host compiler is GCC 13.3, the compiler of TheRock's CI image
+# (pkgs/therock-toolchain). A build input that propagates another
+# compiler onto PATH would replace it in every sub-project, so a build
+# with any other g++ stops here.
+case "$(g++ -dumpfullversion)" in
+  13.3.*) ;;
+  *)
+    echo "prebuilt.sh: g++ is $(command -v g++), version $(g++ -dumpfullversion); the build needs GCC 13.3" >&2
+    exit 1
+    ;;
+esac
+
 build=$1
 shift
 mkdir -p "$build"
