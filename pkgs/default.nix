@@ -95,8 +95,13 @@ let
       gfortranLib,
     }:
     {
-      # rocclr includes GL/glx.h, which includes X11/Xlib.h.
+      # rocclr, which the HIP and OpenCL runtimes build on, includes
+      # GL/glx.h, which includes X11/Xlib.h.
       core-hip = [
+        libX11
+        xorgproto
+      ];
+      core-ocl = [
         libX11
         xorgproto
       ];
