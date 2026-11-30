@@ -1,0 +1,21 @@
+Recognize the extracted test package by its directory name alone.
+
+The pytest helper takes any copy of itself under the temporary directory
+for the standalone test package, which build_standalone.sh extracts into
+a directory named rocprofsys-tests-*, and then looks for an installed
+rocprofiler-systems instead of the build tree. A Nix build tree is under
+the temporary directory, in the sandbox and in the lock run, so collecting
+the tests during the build failed. The check now matches the directory
+that build_standalone.sh creates.
+
+--- a/rocm-systems/projects/rocprofiler-systems/tests/pytest/rocprofsys/config.py
++++ b/rocm-systems/projects/rocprofiler-systems/tests/pytest/rocprofsys/config.py
+@@ -540,7 +540,7 @@
+     # When running from pyz package (extracted to /tmp), fall back to install config
+     # The pyz extracts to paths like /tmp/rocprofsys-tests-*/tests/rocprofsys/config.py
+     current_file = Path(__file__).resolve()
+-    if str(current_file).startswith(tempfile.gettempdir()):
++    if current_file.parents[2].name.startswith("rocprofsys-tests-"):
+         return discover_install_config(
+             python_versions=python_versions,
+             python_root_dirs=python_root_dirs,

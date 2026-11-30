@@ -107,6 +107,9 @@ TheRock's CI sets it.
   `patches/dctools-core/rdc/rdc-os-release.patch`).
   A patch in `patches/<stage>/<artifact>/` changes the source of that
   artifact alone.
+- rocprofiler-systems' test helper takes a build tree under the temporary
+  directory, where every Nix build is, for its extracted test package
+  (`patches/profiler-apps/rocprofiler-systems/rocprofsys-tests-temp-dir.patch`).
 - TheRock's clang has no Nix wrapper, so a configuration file beside it
   names the glibc and the GCC 13 headers of `pkgs/gcc-prefix`, for each
   target name clang looks it up by, and the run paths of the libraries
