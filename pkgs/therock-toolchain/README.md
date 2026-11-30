@@ -6,7 +6,7 @@ with upstream TheRock:
 - GCC 13.3 and its gfortran, from the nixos-24.11 branch of nixpkgs,
   with the compiler wrapper of the current nixpkgs;
 - CMake 3.31.12 (`therock-cmake`);
-- the image's patchelf (`therock-patchelf`);
+- patchelf, commit `d0f70ee` (`therock-patchelf`);
 - Rust 1.95.0.
 
 It also sets up cmake-purifier for these builds, with two handlers for
