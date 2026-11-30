@@ -1,8 +1,7 @@
 # therock-toolchain
 
-The build tools of TheRock's CI image
-(`dockerfiles/build_manylinux_x86_64.Dockerfile` in TheRock), as the
-arguments every artifact build takes:
+The build tools every artifact build takes, each version chosen to align
+with upstream TheRock:
 
 - GCC 13.3 and its gfortran, from the nixos-24.11 branch of nixpkgs,
   with the compiler wrapper of the current nixpkgs;

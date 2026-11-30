@@ -1,11 +1,10 @@
 # ROCn
 
-ROCn builds AMD's ROCm stack with Nix, using
-[TheRock](https://github.com/ROCm/TheRock), the build system AMD releases
-ROCm with. It builds the source commits that a TheRock release pins, with
-the settings TheRock's CI uses for its release builds. Each TheRock
-artifact is a Nix package, built in the sandbox on top of the packages it
-depends on.
+ROCn is a Nix build of [TheRock](https://github.com/ROCm/TheRock), the
+build system AMD releases ROCm with. It builds each TheRock release with
+the same sources and settings as upstream TheRock. Each TheRock artifact
+is a Nix package, built in the sandbox on top of the packages it depends
+on.
 
 ## Packages
 

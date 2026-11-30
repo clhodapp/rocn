@@ -21,10 +21,10 @@ The directories hold the tools and sources the builds use:
 
 | Directory | What it is |
 |---|---|
-| `gcc-prefix` | the glibc and GCC 13 files that TheRock's clang compiles and links against |
-| `therock-cmake` | CMake 3.31.12, the version of TheRock's CI image |
+| `gcc-prefix` | glibc and GCC 13 headers and libraries for TheRock's clang (version chosen to align with upstream TheRock) |
+| `therock-cmake` | CMake 3.31.12 (version chosen to align with upstream TheRock) |
 | `therock-graph` | TheRock's sub-project graph, which `src/rocn-deps` reads |
-| `therock-patchelf` | the patchelf of TheRock's CI image |
-| `therock-python` | the Python environment of TheRock's build tools |
+| `therock-patchelf` | patchelf, commit `d0f70ee` (version chosen to align with upstream TheRock) |
+| `therock-python` | the Python environment of TheRock's build tools, on Python 3.12 (version chosen to align with upstream TheRock) |
 | `therock-source` | the TheRock source tree of a build stage, with ROCn's patches |
-| `therock-toolchain` | the compilers, CMake, Rust and cmake-purifier setup that every build uses |
+| `therock-toolchain` | the compilers, CMake, Rust and cmake-purifier setup that every build uses (version chosen to align with upstream TheRock) |

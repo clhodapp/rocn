@@ -1,8 +1,6 @@
 # therock-cmake
 
-CMake 3.31.12, the version installed in TheRock's CI image. The CMake
-version decides behaviour TheRock relies on, such as the policy range in
-exported targets files.
+CMake 3.31.12 (version chosen to align with upstream TheRock).
 
 nixpkgs now packages CMake 4, so this is the CMake package of the
 nixos-25.05 branch of nixpkgs (revision `ac62194c`), the last built for
