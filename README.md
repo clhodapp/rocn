@@ -99,6 +99,11 @@ TheRock's CI sets it.
 - TheRock downloads the sources of `libcap` while it builds, and a script
   among them names `/bin/bash`, which the sandbox does not have
   (`patches/compiler-runtime/libcap-script-bash.patch`).
+- The packaging of the OpenCL runtime reads `/etc/os-release`, which the
+  sandbox does not have
+  (`patches/compiler-runtime/core-ocl/opencl-packaging-os-release.patch`).
+  A patch in `patches/<stage>/<artifact>/` changes the source of that
+  artifact alone.
 - TheRock's clang has no Nix wrapper, so a configuration file beside it
   names the glibc and the GCC 13 headers of `pkgs/gcc-prefix`, for each
   target name clang looks it up by, and the run paths of the libraries

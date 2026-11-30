@@ -8,8 +8,10 @@
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=ON",
+    "-DTHEROCK_PACKAGE_VERSION=10.2.0",
+    "-DTHEROCK_DIST_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_SHARED_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
-    "-DTHEROCK_AMDGPU_DIST_BUNDLE_NAME=rocn",
     "-DTHEROCK_ENABLE_SYSDEPS=ON",
     "-DLLVM_PARALLEL_LINK_JOBS=2",
     "-DFLANG_PARALLEL_COMPILE_JOBS=8"
@@ -100,5 +102,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:41ce14ea80213884f1419c5f96157183616f9465ff960c42924c644fbce231a2"
+  "contentHash": "sha256:d4c7bdab6eece5aa409b4218fdbe7a282d63eff990bc30be900b820be5e6fc21"
 }

@@ -8,8 +8,10 @@
 # entries of sources/therock.json, fetched by the nix-purifiers library.
 # The changes in patches/ apply to the tree last, with `patch -p1` from
 # the TheRock root; each one says why ROCn carries it. A patch directly
-# in patches/ applies to every stage, and a patch in patches/<stage>/ to
-# that stage alone, so that the other stages keep their sources and
+# in patches/ applies to every stage, a patch in patches/<stage>/ to
+# that stage alone, and a patch in patches/<stage>/<artifact>/ to the
+# source of that artifact alone (`artifact`), so that the others keep
+# their sources and
 # their lockfiles.
 {
   lib,
@@ -18,6 +20,8 @@
   purifier,
   lock,
   stage,
+  # The artifact whose patches/<stage>/<artifact>/ also applies, or null.
+  artifact ? null,
   submodules,
   # The patches/ directory of the repository.
   patchDir,
@@ -47,7 +51,9 @@ let
     if stage == "all" then
       lib.optionals (builtins.pathExists patchDir) (lib.filesystem.listFilesRecursive patchDir)
     else
-      patchesIn patchDir ++ patchesIn (patchDir + "/${stage}");
+      patchesIn patchDir
+      ++ patchesIn (patchDir + "/${stage}")
+      ++ lib.optionals (artifact != null) (patchesIn (patchDir + "/${stage}/${artifact}"));
   # A parent before the submodules inside it.
   checkouts = lib.sort (a: b: lib.stringLength a.path < lib.stringLength b.path) (
     builtins.filter (e: under e.path) lock.entries
@@ -57,7 +63,7 @@ in
 # build sandbox has no file for, to interpreters in the store; with the
 # TheRock Python environment on PATH, a python3 line names the Python
 # that has TheRock's packages.
-runCommand "therock-source-${stage}-${lock.version}" { nativeBuildInputs = [ python ]; } ''
+runCommand "therock-source-${stage}${lib.optionalString (artifact != null) "-${artifact}"}-${lock.version}" { nativeBuildInputs = [ python ]; } ''
   cp -r ${fetch (entryAt "therock")} $out
   chmod -R u+w $out
   ${lib.concatMapStrings (e: ''

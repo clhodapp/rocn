@@ -188,10 +188,15 @@ let
   # artifact group in the stage, as TheRock's CI fetches them
   # (`fetch_sources.py --stage`): a group can read the sources of another
   # group in its stage, as `base` reads LLVM's version file.
-  sources = lib.mapAttrs (
-    stage: s:
+  sourceOf =
+    stage: artifact:
     callPackage ./therock-source {
-      inherit lock purifier stage;
+      inherit
+        lock
+        purifier
+        stage
+        artifact
+        ;
       patchDir = ../patches;
       python = therock-python;
       submodules = lib.unique (
@@ -200,10 +205,16 @@ let
           lib.concatMap (set: topology.source_sets.${set}.submodules or [ ]) (
             topology.artifact_groups.${group}.source_sets or [ ]
           )
-        ) s.artifact_groups
+        ) topology.build_stages.${stage}.artifact_groups
       );
-    }
-  ) topology.build_stages;
+    };
+  sources = lib.mapAttrs (stage: _: sourceOf stage null) topology.build_stages;
+  # The source of an artifact, or of a set built together: the source of
+  # its stage, with the patches of patches/<stage>/<name>/ when there are
+  # any.
+  sourceFor =
+    stage: name:
+    if builtins.pathExists (../patches + "/${stage}/${name}") then sourceOf stage name else sources.${stage};
   # The sub-project graph of TheRock, from a configure of the whole tree.
   therock-graph = callPackage ./therock-graph {
     python = therock-python;
@@ -298,7 +309,7 @@ let
       inherit name;
       artifacts = set;
       attr = if perFamily.${first} then "${name}-${familyAttr family}" else name;
-      src = sources.${stageOf artifacts.${first}.artifact_group};
+      src = sourceFor (stageOf artifacts.${first}.artifact_group) name;
       features = map feature (set ++ closureOf.${first});
       families = lib.optional (family != null) family;
       # A dependency of the same build stage comes with its `stage`
