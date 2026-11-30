@@ -91,6 +91,7 @@ let
   extraInputs = callPackage (
     {
       libX11,
+      zlib,
       xorgproto,
       perl,
       # The runtime libraries of the GCC 13.3 gfortran (pkgs/therock-toolchain).
@@ -110,6 +111,10 @@ let
       # hipify-perl starts with `#!/usr/bin/env perl`; the fixup rewrites
       # it to an interpreter of the host inputs, which RCCL runs it with.
       hipify = [ perl ];
+      # rocgdb's binutils compile against <zlib.h> from the system include
+      # path; TheRock's CI image, built on the manylinux image, has zlib's
+      # development files installed system-wide.
+      rocgdb = [ zlib ];
       # The test, benchmark and Fortran example programs of rocBLAS and
       # hipBLAS, and hipSOLVER's Fortran library and tests, link
       # libgfortran, which TheRock's CI image has in /usr/lib64; here it
