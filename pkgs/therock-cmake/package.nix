@@ -2,7 +2,6 @@
   lib,
   stdenv,
   fetchurl,
-  replaceVars,
   buildPackages,
   bzip2,
   curlMinimal,
@@ -12,7 +11,6 @@
   ncurses,
   openssl,
   pkg-config,
-  ps,
   rhash,
   sphinx,
   texinfo,
@@ -62,20 +60,6 @@ stdenv.mkDerivation (finalAttrs: {
     ./000-nixpkgs-cmake-prefix-path.diff
     # Don't search in non-Nix locations such as /usr, but do search in our libc.
     ./001-search-path.diff
-  ]
-  ++ lib.optional stdenv.hostPlatform.isCygwin ./004-cygwin.diff
-  # On Darwin, always set CMAKE_SHARED_LIBRARY_RUNTIME_C_FLAG.
-  ++ lib.optional stdenv.hostPlatform.isDarwin ./006-darwin-always-set-runtime-c-flag.diff
-  # On platforms where ps is not part of stdenv, patch the invocation of ps to use an absolute path.
-  ++ lib.optional (stdenv.hostPlatform.isDarwin || stdenv.hostPlatform.isFreeBSD) (
-    replaceVars ./007-darwin-bsd-ps-abspath.diff {
-      ps = lib.getExe ps;
-    }
-  )
-  ++ [
-    # Backport of https://gitlab.kitware.com/cmake/cmake/-/merge_requests/9900
-    # Needed to correctly link curl in pkgsStatic.
-    ./008-FindCURL-Add-more-target-properties-from-pkg-config.diff
   ];
 
   outputs = [

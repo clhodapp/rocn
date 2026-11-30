@@ -9,6 +9,8 @@
 # files here are the CMake package of nixpkgs at nixos-25.05, revision
 # ac62194c3917d5f474c1a844b6fd6da2db95077d (pkgs/by-name/cm/cmake), whose
 # patches and setup hook are for CMake 3.31; package.nix differs from it
-# only in the version and the source.
+# in the version and the source, and in taking only the two patches that
+# keep CMake's searches inside the store: the others are for Cygwin,
+# Darwin and FreeBSD, and for linking curl statically.
 { callPackage }:
 callPackage ./package.nix { }

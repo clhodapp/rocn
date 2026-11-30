@@ -1,11 +1,11 @@
 # ROCn
 
-ROCn builds AMD's ROCm stack with Nix from
-[TheRock](https://github.com/ROCm/TheRock): its sources, at the commits a
-TheRock release pins, and its CMake build, configured as TheRock's CI
-configures it. The build runs in the Nix sandbox, one TheRock artifact at a
-time, with the artifacts it depends on already built; TheRock builds a
-whole stage in one build tree.
+ROCn builds AMD's ROCm stack with Nix, using
+[TheRock](https://github.com/ROCm/TheRock), the build system AMD releases
+ROCm with. It builds the source commits that a TheRock release pins, with
+the settings TheRock's CI uses for its release builds. Each TheRock
+artifact is a Nix package, built in the sandbox on top of the packages it
+depends on.
 
 ## Packages
 
@@ -77,8 +77,8 @@ build tools are those of TheRock's CI image
 
 | Tool | Version | From |
 |---|---|---|
-| GCC and gfortran | 13.3 | nixpkgs at nixos-24.11 (the `nixpkgs-gcc13` input) |
-| CMake | 3.31.12 | `pkgs/therock-cmake`, the CMake package of nixos-25.05 at that version |
+| GCC and gfortran | 13.3 | the nixos-24.11 branch of nixpkgs (the `nixpkgs-gcc13` input) |
+| CMake | 3.31.12 | `pkgs/therock-cmake`, the CMake package of nixos-25.05, updated to that version |
 | Python | 3.12 | nixpkgs |
 | Python of the Python bindings | 3.11, 3.12, 3.13, 3.14 | nixpkgs |
 | patchelf | commit `d0f70ee`, after 0.18.0 | `pkgs/therock-patchelf` |
