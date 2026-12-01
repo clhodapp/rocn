@@ -1,0 +1,312 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "d61b1946bdc060a160c8568ff329174d28a361f3c0d785d10de886cd1ecf518e",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
+    "-DTHEROCK_PACKAGE_VERSION=10.2.0",
+    "-DTHEROCK_DIST_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_SHARED_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
+    "-DTHEROCK_AMDGPU_FAMILIES=gfx120X-all",
+    "-DTHEROCK_ENABLE_BLAS=ON",
+    "-DTHEROCK_ENABLE_SPARSE=ON",
+    "-DTHEROCK_ENABLE_SOLVER=ON",
+    "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_BASE=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS=ON",
+    "-DTHEROCK_ENABLE_COMPILER=ON",
+    "-DTHEROCK_ENABLE_HIP_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_KPACK=ON",
+    "-DTHEROCK_ENABLE_CORE_AMDSMI=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBNL=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBMNL=ON",
+    "-DTHEROCK_ENABLE_HOST_BLAS=ON",
+    "-DTHEROCK_ENABLE_ROCPROFV3=ON",
+    "-DTHEROCK_ENABLE_AQLPROFILE=ON",
+    "-DTHEROCK_ENABLE_ELFIO=ON",
+    "-DTHEROCK_ENABLE_SPDLOG=ON",
+    "-DTHEROCK_ENABLE_SUPPORT=ON",
+    "-DTHEROCK_ENABLE_PRIM=ON",
+    "-DTHEROCK_ENABLE_RAND=ON",
+    "-DTHEROCK_ENABLE_HOST_SUITE_SPARSE=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [
+    {
+      "path": "git/https/github.com/OpenMathLib/OpenBLAS/62bcfb0dc9f1cfa685fc04135c50e2780c303137",
+      "git": {
+        "url": "https://github.com/OpenMathLib/OpenBLAS",
+        "rev": "62bcfb0dc9f1cfa685fc04135c50e2780c303137",
+        "submodules": true,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-EArf0K2Gs+w8IRD5wkMOQv79e8yMoTgQfa9kzjXKn3Y="
+    },
+    {
+      "path": "git/https/github.com/wjakob/nanobind.git/9b3afa9dbdc23641daf26fadef7743e7127ff92f",
+      "git": {
+        "url": "https://github.com/wjakob/nanobind.git",
+        "rev": "9b3afa9dbdc23641daf26fadef7743e7127ff92f",
+        "submodules": true,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-1CU5aRhiVPGXLVYZzOM8ELgRwa3hz7kQSwlTYsvFE7s="
+    },
+    {
+      "hash": "sha256-M71O90Iy+3P+knmiV3GEB/FpwJt4qHrT0pb1SOJ94Ls=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-hACKQeUWFaSfyZZhkf+RUJ48QLk5F25kP9UKXCGWuPg=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-eqFRGkbDkTjeeNnrqSzkfmMSTYAD/Jizo1GQngQjnvo=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-yhQLRdUyWpR4+IDjUUhPYv7xXzNkYuRJygwDyHPVicI=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl#sha256=7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa\">markdown_it_py-4.3.0-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/markdown-it-py/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl#sha256=84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8\">mdurl-0.1.2-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/mdurl/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/pip/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl#sha256=33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb\">rich-15.0.0-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/rich/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl#sha256=ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2\">setuptools-84.2.1-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/setuptools/index.html"
+    },
+    {
+      "hash": "sha256-GLP3CsgPzMNA2Mb/DzObKuZJRHgvjS/KK9cFz0fK23k=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/Catch2-3.8.1.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/Catch2-3.8.1.tar.gz"
+    },
+    {
+      "hash": "sha256-ffL9NCaxjVUoQMBxyXfciR7+J0BR0ufEfiyDw5GLpt8=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip"
+    },
+    {
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz"
+    },
+    {
+      "hash": "sha256-c66RDEzb2oI7ffLB4OHnQnRk68Q/x3Cxowu1mMtwP0k=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/libdivide-5.2.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/libdivide-5.2.0.tar.gz"
+    },
+    {
+      "hash": "sha256-dQS3r357kALOUp1PlB4bf7H7Q1doeAzn2kq6rHm7FW8=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/msgpack-cxx-7.0.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/msgpack-cxx-7.0.0.tar.gz"
+    },
+    {
+      "hash": "sha256-FaBOacIi62wBCUtcf/iiSbNrsieI1yUZZG+4X+smfmc=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/spdlog-1.15.3.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/spdlog-1.15.3.tar.gz"
+    },
+    {
+      "hash": "sha256-++dLvc7iHWVnFWiHBto8i+z9lG2SzURwXMYJi7I7OhY=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz"
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Bai/qc2534.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Bai/qc2534.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-WRxUzu5wIikJNT0qQA3ZgZ40MhQ7LCW2xP+iYrjjl8g="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Bova/rma10.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Bova/rma10.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-UNuNJ403FTGz3QY4RE1Hp386PhiWY5k6hXhh28NMXj8="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Chevron/Chevron2.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Chevron/Chevron2.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-kzS2HCWVj1Ih/RFOlpjBGsDsV6BDIVBzHT/oADPaMCY="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Chevron/Chevron3.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Chevron/Chevron3.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-VnkpK6ht7+2wpq/CUnSUhSGs58qQ/HZSZb4Rym6qruQ="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Chevron/Chevron4.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Chevron/Chevron4.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-KsncDY04y/SmIInHTlOuqH7bs/C1U7d7J8cN9w4dF9U="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Cote/mplate.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Cote/mplate.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-ZHuEg0PkI6JOBdOj1GL6a3eVjjYqrfcOm7Ub1CBzDfI="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/DNVS/shipsec1.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/DNVS/shipsec1.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-0CGImv/tVCn4W2BpAPdocNCxsa79klKcxvQ7+dfvDrE="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/FEMLAB/sme3Dc.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/FEMLAB/sme3Dc.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-gvA5BISczuoK8bmXWUJxdSfsxeh6mM/d6nj/vn58B20="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/GHS_psdef/bmwcra_1.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/GHS_psdef/bmwcra_1.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-MUZ7MZ89ToqPw6MgNEZQvuFLKFdVsT7ikmS3pIiz0iI="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos1.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos1.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-fmTcJAiJDoWmDb0q0EiWPHRiXMMDfb3/lkfTCESlJnQ="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos2.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos2.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-dDkxi5aejK0OlvFUk3o1JWN0u48OFu1+zDpSGfjckDs="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos3.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos3.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-fdYhebvK62k8d0cSqNcLlzFjZJg/HL8Gzss5ANqJVKU="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos4.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos4.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-7CMjpRldsVP9auMv9TeyLrR/COc5SXVLcfjUEENY8Q8="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos5.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos5.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-3WfpBrA5LPu+WgGh8aVpxQh1y/iCSaMXIfuHUZZmo0I="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos6.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos6.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-oDAcOO2RuElXEwPbWBIFz64RNWWnk46qGnRmMg8NA8Q="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/HB/nos7.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/HB/nos7.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-xdjZm/S1TuReL0XXhTDjeH8ulnDAAKaK2YajuSPp5a4="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Hamm/scircuit.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Hamm/scircuit.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-In1MmOUcivScB/iZKcYvJSPhFegbZy5/MGGF6pLCmW8="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/JGD_BIBD/bibd_22_8.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/JGD_BIBD/bibd_22_8.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-U0tSEGYtG1sUo5OGcVARiWhdEqv58qIGd4UINFGBAUw="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Muite/Chebyshev4.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Muite/Chebyshev4.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-glU9cygVh+pw5fqkJ5EOl5UkQSyJ5Zraf6R6lxQq6KY="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/SNAP/amazon0312.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/SNAP/amazon0312.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-df/TazNnWFbzcPUI1T5hl8qpcqxSkpmR233EGYvWSRA="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Sandia/ASIC_320k.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Sandia/ASIC_320k.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-0NSsR39kHINy1zR7wmL/y94Bf1D7F7saFTnJjdNEAUU="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Williams/mac_econ_fwd500.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Williams/mac_econ_fwd500.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-DewpUrKQjj1Z5BeSiSRdt/LIT55eZUPoGEkd7tWXj4I="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Williams/mc2depi.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Williams/mc2depi.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-wC/vhu/dT0MiSH50cml6PTCwhO3hAh5taImzR9P2smg="
+    },
+    {
+      "path": "https/sparse.tamu.edu/MM/Williams/webbase-1M.tar.gz",
+      "url": "https://sparse.tamu.edu/MM/Williams/webbase-1M.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-F6A5HN2WY1CytB8yqvjmaE88VfJetoxL4Ij0T3KKPtQ="
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [
+    {
+      "url": "https://github.com/OpenMathLib/OpenBLAS",
+      "ref": "62bcfb0dc9f1cfa685fc04135c50e2780c303137",
+      "artifact": "git/https/github.com/OpenMathLib/OpenBLAS/62bcfb0dc9f1cfa685fc04135c50e2780c303137"
+    },
+    {
+      "url": "https://github.com/wjakob/nanobind.git",
+      "ref": "9b3afa9dbdc23641daf26fadef7743e7127ff92f",
+      "artifact": "git/https/github.com/wjakob/nanobind.git/9b3afa9dbdc23641daf26fadef7743e7127ff92f"
+    }
+  ],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:188484d9f58991cb9ff633f1c59cc01633bc7332134713d0605f3c1f06905c32"
+}

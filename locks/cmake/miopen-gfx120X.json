@@ -7,7 +7,11 @@
   "definitionHash": "d61b1946bdc060a160c8568ff329174d28a361f3c0d785d10de886cd1ecf518e",
   "cmakeFlags": [
     "-DTHEROCK_ENABLE_ALL=OFF",
-    "-DTHEROCK_BUNDLE_SYSDEPS=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
+    "-DTHEROCK_PACKAGE_VERSION=10.2.0",
+    "-DTHEROCK_DIST_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_SHARED_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_AMDGPU_FAMILIES=gfx120X-all",
     "-DTHEROCK_ENABLE_MIOPEN=ON",
     "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
@@ -26,8 +30,12 @@
     "-DTHEROCK_ENABLE_ELFIO=ON",
     "-DTHEROCK_ENABLE_SPDLOG=ON",
     "-DTHEROCK_ENABLE_SUPPORT=ON",
-    "-DTHEROCK_ENABLE_COMPOSABLE_KERNEL=ON",
+    "-DTHEROCK_ENABLE_PRIM=ON",
     "-DTHEROCK_ENABLE_RAND=ON",
+    "-DTHEROCK_ENABLE_HOST_SUITE_SPARSE=ON",
+    "-DTHEROCK_ENABLE_SPARSE=ON",
+    "-DTHEROCK_ENABLE_SOLVER=ON",
+    "-DTHEROCK_ENABLE_COMPOSABLE_KERNEL=ON",
     "-DTHEROCK_ENABLE_NLOHMANN_JSON=ON",
     "-DLLVM_PARALLEL_LINK_JOBS=2",
     "-DFLANG_PARALLEL_COMPILE_JOBS=8"
@@ -76,5 +84,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:01c9a3e7d198c082d93282b1af4ae85450d69aec8b64f2fdc9e6d11b634be7d4"
+  "contentHash": "sha256:9ffb5057818b3570b4636ca944645dac8108fea1856540602cdc5b9da12e65cc"
 }
