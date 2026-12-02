@@ -212,6 +212,7 @@ let
         ;
       patchDir = ../patches;
       python = therock-python;
+      cmake = therock-cmake;
       submodules = lib.unique (
         lib.concatMap (
           group:
@@ -237,6 +238,7 @@ let
       stage = "all";
       patchDir = ../patches;
       python = therock-python;
+      cmake = therock-cmake;
       submodules = lib.unique (
         lib.concatMap (set: set.submodules or [ ]) (builtins.attrValues topology.source_sets)
       );

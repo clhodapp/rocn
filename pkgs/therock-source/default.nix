@@ -27,6 +27,10 @@
   patchDir,
   # The Python environment of TheRock's requirements.txt (therock-python).
   python,
+  # Perl and CMake 3.31.12 (therock-cmake), which TheRock's CI image has
+  # and which scripts of the sources name in their interpreter lines.
+  perl,
+  cmake,
 }:
 let
   fetch = purifier.fetchEntry { inherit pkgs; };
@@ -60,10 +64,20 @@ let
   );
 in
 # patchShebangs rewrites interpreter lines such as #!/bin/bash, which the
-# build sandbox has no file for, to interpreters in the store; with the
-# TheRock Python environment on PATH, a python3 line names the Python
-# that has TheRock's packages.
-runCommand "therock-source-${stage}${lib.optionalString (artifact != null) "-${artifact}"}-${lock.version}" { nativeBuildInputs = [ python ]; } ''
+# build sandbox has no file for, to interpreters in the store, for each
+# interpreter it finds on PATH: bash; TheRock's Python environment, so a
+# python3 line names the Python that has TheRock's packages; Perl; and
+# CMake.
+runCommand
+  "therock-source-${stage}${lib.optionalString (artifact != null) "-${artifact}"}-${lock.version}"
+  {
+    nativeBuildInputs = [
+      python
+      perl
+      cmake
+    ];
+  }
+  ''
   cp -r ${fetch (entryAt "therock")} $out
   chmod -R u+w $out
   ${lib.concatMapStrings (e: ''
