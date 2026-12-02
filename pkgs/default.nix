@@ -82,7 +82,11 @@ let
     (a.platform or "linux") == "linux"
     && !(builtins.elem "linux" (a.disable_platforms or [ ]))
     && !(builtins.elem "x86_64" (a.disable_processors or [ ]));
-  artifacts = lib.filterAttrs (_: onLinux) topology.artifacts;
+  # wsl-rocdxg, the driver for ROCm under WSL, is out of ROCn's scope:
+  # TheRock's CI builds it with the include files of Microsoft's Windows
+  # SDK.
+  outOfScope = [ "wsl-rocdxg" ];
+  artifacts = removeAttrs (lib.filterAttrs (_: onLinux) topology.artifacts) outOfScope;
   names = builtins.attrNames artifacts;
 
   # Libraries an artifact needs beyond the ones every artifact gets

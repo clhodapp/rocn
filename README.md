@@ -128,13 +128,16 @@ TheRock's CI sets it.
 - The installed scripts get `#!` lines naming interpreters in the store,
   as every nixpkgs package does.
 
+## Out of scope
+
+`wsl-rocdxg`, the driver for ROCm under WSL. TheRock's CI builds it with
+the include files of Microsoft's Windows SDK.
+
 ## Not built yet
 
 - The PyTorch, JAX and UCCL (a GPU communication library) builds of
   TheRock, under `external-builds/`. They are scripts apart from the CMake
   build, and they build on a finished ROCm.
-- `wsl-rocdxg`, the driver for ROCm under WSL. TheRock's CI builds it on
-  Windows, with the include files of Microsoft's Windows SDK.
 
 ## Moving to a new TheRock release
 
