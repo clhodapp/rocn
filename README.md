@@ -90,6 +90,9 @@ TheRock's CI sets it.
 
 ## Differences from TheRock's build
 
+- ROCn does not build `wsl-rocdxg`, the ROCm driver for Linux under WSL
+  on Windows. TheRock builds it on Windows, with the include files of
+  Microsoft's Windows SDK.
 - An artifact builds on the artifacts it depends on, which TheRock takes
   as prebuilt, as its CI does for the artifacts of earlier stages. Each
   artifact is flattened into `build/dist/rocm`, as its artifact target
@@ -127,11 +130,6 @@ TheRock's CI sets it.
   store.
 - The installed scripts get `#!` lines naming interpreters in the store,
   as every nixpkgs package does.
-
-## Out of scope
-
-`wsl-rocdxg`, the driver for ROCm under WSL. TheRock's CI builds it with
-the include files of Microsoft's Windows SDK.
 
 ## Not built yet
 
