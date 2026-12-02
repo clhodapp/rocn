@@ -34,7 +34,9 @@
     # crates-io-handler, which locks and serves the crates that cargo
     # fetches inside an artifact's build, as Mirage's does.
     cargo-purifier.url = "github:nix-purifiers/cargo-purifier";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # The nixpkgs of every build but its host compiler: the stable release,
+    # which ROCn moves deliberately, as each move rebuilds every artifact.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # GCC 13.3, the release of gcc-toolset-13 in TheRock's CI image, which
     # the package set wraps as the host compiler (pkgs/therock-toolchain).
     nixpkgs-gcc13.url = "github:NixOS/nixpkgs/nixos-24.11";

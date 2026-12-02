@@ -25,6 +25,14 @@ case "$(g++ -dumpfullversion)" in
     exit 1
     ;;
 esac
+# The patchelf of TheRock's CI image (pkgs/therock-patchelf).
+case "$(patchelf --version)" in
+  "patchelf 0.18.0+therock."*) ;;
+  *)
+    echo "prebuilt.sh: patchelf is $(command -v patchelf), $(patchelf --version); the build needs TheRock's patchelf" >&2
+    exit 1
+    ;;
+esac
 
 build=$1
 shift
@@ -84,10 +92,15 @@ if [ -n "${ROCN_GCC_PREFIX:-}" ]; then
     mkdir -p "$dir"
     for triple in $ROCN_TRIPLES; do
       # The programs clang links, some of which the build runs, get the
-      # dynamic loader of the store and a run path to the libraries of
-      # the prefix, in place of /lib64/ld-linux-x86-64.so.2.
-      printf -- '--gcc-toolchain=%s\n-Wl,--dynamic-linker=%s\n-Wl,-rpath,%s/lib\n' \
-        "$ROCN_GCC_PREFIX" "$ROCN_DYNAMIC_LINKER" "$ROCN_GCC_PREFIX" >"$dir/$triple.cfg"
+      # dynamic loader of the store, in place of
+      # /lib64/ld-linux-x86-64.so.2, and a run path to glibc and to the
+      # shared libstdc++ (ROCN_RUNTIME_LIBDIRS, from pkgs/gcc-prefix).
+      printf -- '--gcc-toolchain=%s\n-Wl,--dynamic-linker=%s\n' \
+        "$ROCN_GCC_PREFIX" "$ROCN_DYNAMIC_LINKER" >"$dir/$triple.cfg"
+      IFS=: read -ra runtimedirs <<<"$ROCN_RUNTIME_LIBDIRS"
+      for libdir in "${runtimedirs[@]}"; do
+        printf -- '-Wl,-rpath,%s\n' "$libdir" >>"$dir/$triple.cfg"
+      done
       # A run path to each library directory of the build inputs, as the
       # linker wrapper of nixpkgs gives its compilers: TheRock's
       # sub-builds pass no LDFLAGS to the link, and some run the programs

@@ -15,6 +15,7 @@
 # which runs code compiled against older headers, so the libraries of
 # nixpkgs that a ROCn program loads use the same libstdc++ as ROCn.
 {
+  lib,
   stdenv,
   symlinkJoin,
   glibc,
@@ -53,4 +54,12 @@ symlinkJoin {
     rm -f $out/lib/ld-linux-x86-64.so.2
     ln -s $out $out/${triple}
   '';
+  # The library directories that the programs clang links load from at
+  # run time: glibc's, and nixpkgs' GCC runtime, which holds the shared
+  # libstdc++. A run path to these, rather than to the prefix, keeps the
+  # headers and GCC 13 out of a program's closure.
+  passthru.runtimeLibDirs = [
+    "${lib.getLib glibc}/lib"
+    "${gcc-unwrapped.lib}/lib"
+  ];
 }

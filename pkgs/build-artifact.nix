@@ -133,6 +133,7 @@ let
   prebuiltEnv = {
     ROCN_FILESET_TOOL = "${src}/build_tools/fileset_tool.py";
     ROCN_GCC_PREFIX = "${gcc-prefix}";
+    ROCN_RUNTIME_LIBDIRS = lib.concatStringsSep ":" gcc-prefix.runtimeLibDirs;
     ROCN_TRIPLES = lib.concatMapStringsSep " " (cpu: "${cpu}-unknown-linux-gnu") (
       [ stdenv.hostPlatform.parsed.cpu.name ]
       ++ lib.optionals stdenv.hostPlatform.isx86_64 [
@@ -204,6 +205,7 @@ let
       inherit (prebuiltEnv)
         ROCN_FILESET_TOOL
         ROCN_GCC_PREFIX
+        ROCN_RUNTIME_LIBDIRS
         ROCN_TRIPLES
         ROCN_DYNAMIC_LINKER
         ;
@@ -261,6 +263,7 @@ else
       inherit (prebuiltEnv)
         ROCN_FILESET_TOOL
         ROCN_GCC_PREFIX
+        ROCN_RUNTIME_LIBDIRS
         ROCN_TRIPLES
         ROCN_DYNAMIC_LINKER
         ;

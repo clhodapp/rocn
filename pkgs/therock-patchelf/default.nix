@@ -7,8 +7,12 @@
 {
   patchelf,
   fetchFromGitHub,
+  autoreconfHook,
 }:
 patchelf.overrideAttrs (old: {
+  # The git source has no configure script, which nixpkgs' release
+  # tarball ships.
+  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ autoreconfHook ];
   version = "0.18.0+therock.d0f70eea5397";
   src = fetchFromGitHub {
     owner = "NixOS";
