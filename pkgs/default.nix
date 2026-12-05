@@ -289,21 +289,20 @@ let
       python = therock-python;
       inherit distPythons;
     }
-    //
-      removeAttrs
-        (callPackage ./therock-toolchain {
-          inherit therock-cmake therock-patchelf;
-          gcc13-cc = gcc13-pkgs.gcc13.cc;
-          # TheRock's CI image installs Rust 1.95.0 with `rustup --profile
-          # minimal` (dockerfiles/install_rust.sh).
-          rust = rust-bin.stable."1.95.0".minimal;
-          gfortran13-cc = gcc13-pkgs.gfortran13.cc;
-        })
-        [
-          "override"
-          "overrideDerivation"
-        ]
+    // removeAttrs toolchain [
+      "override"
+      "overrideDerivation"
+    ]
   );
+  # The tools of TheRock's CI image: GCC 13.3, CMake, patchelf and Rust.
+  toolchain = callPackage ./therock-toolchain {
+    inherit therock-cmake therock-patchelf;
+    gcc13-cc = gcc13-pkgs.gcc13.cc;
+    # TheRock's CI image installs Rust 1.95.0 with `rustup --profile
+    # minimal` (dockerfiles/install_rust.sh).
+    rust = rust-bin.stable."1.95.0".minimal;
+    gfortran13-cc = gcc13-pkgs.gfortran13.cc;
+  };
 
   # The artifacts whose part of TheRock's configure, when enabled, looks
   # for the Pythons of THEROCK_DIST_PYTHON_EXECUTABLES and
@@ -400,6 +399,26 @@ let
   byFamily = lib.genAttrs families (
     family: lib.genAttrs names (n: if perFamily.${n} then build family n else once.${n})
   );
+
+  # TheRock's Python packages of ROCm for the given families, from the
+  # generic artifacts and the artifacts of each family.
+  rocmPythonWheels =
+    wheelFamilies:
+    callPackage ./rocm-python-wheels {
+      inherit (toolchain) stdenv;
+      # The packager reads TheRock's build_tools/ and cmake/, which the
+      # source of each stage has.
+      src = sources.${stageOf artifacts.base.artifact_group};
+      python = therock-python;
+      patchelf = therock-patchelf;
+      inherit (lock) version;
+      families = wheelFamilies;
+      artifacts =
+        builtins.attrValues once
+        ++ lib.concatMap (
+          family: builtins.attrValues (lib.filterAttrs (n: _: perFamily.${n}) byFamily.${family})
+        ) wheelFamilies;
+    };
 in
 once
 // lib.concatMapAttrs (
@@ -420,6 +439,13 @@ once
     therock-graph
     therock-cmake
     ;
+  # TheRock's Python packages of ROCm for every family;
+  # passthru.forFamilies builds them for a list of families.
+  rocm-python-wheels = (rocmPythonWheels families).overrideAttrs (old: {
+    passthru = old.passthru // {
+      forFamilies = rocmPythonWheels;
+    };
+  });
   # The HIP runtime and its compiler as one ROCm tree, for building and
   # running HIP programs.
   rocm-hip = rocmTree {

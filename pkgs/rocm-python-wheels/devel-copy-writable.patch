@@ -1,0 +1,14 @@
+Gives the files of the devel package the owner-write bit, as the runtime
+packages' copies get it, so patchelf can open the copies of read-only
+artifact files, which the Nix store holds.
+
+--- a/build_tools/_therock_utils/py_packaging.py
++++ b/build_tools/_therock_utils/py_packaging.py
+@@ -760,6 +760,7 @@
+             dest_path.unlink()
+         dest_path.parent.mkdir(parents=True, exist_ok=True)
+         shutil.copy2(src_entry.path, dest_path)
++        os.chmod(dest_path, os.stat(dest_path).st_mode | stat.S_IWUSR)
+
+         if not is_windows:
+             # Update RPATHs on Linux.
