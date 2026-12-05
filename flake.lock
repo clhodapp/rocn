@@ -313,11 +313,11 @@
         "purifier": "purifier_2"
       },
       "locked": {
-        "lastModified": 1796184171,
-        "narHash": "sha256-34tspMkpJd9Xass21OC49qfp4ntbFADoqEb1gA4nRTc=",
+        "lastModified": 1796506889,
+        "narHash": "sha256-B4OoUUXfXH0vvjvexXxY/pca6TePl5j9O8wRVZuvJHY=",
         "owner": "nix-purifiers",
         "repo": "cmake-purifier",
-        "rev": "e8bfb1677bb0d987227afec28f2cc42e5814e3ee",
+        "rev": "b63ae8ec38211ed4b0a0ab4ce65dda1035657c32",
         "type": "github"
       },
       "original": {

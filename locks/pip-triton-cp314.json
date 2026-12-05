@@ -1,0 +1,106 @@
+{
+  "args": [
+    "-r",
+    "requirements.txt"
+  ],
+  "artifacts": [
+    {
+      "hash": "sha256-pKVhXzH2ksm5qos2VwTkt2FyNIr2+kDhb+o/EYuwEZQ=",
+      "mirrors": [],
+      "path": "cmake-3.31.10-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/b1/6c/d629c3b6a30105f5946e754b42d6ce84be36c190cc70b70fb2eb8a0ffc37/cmake-3.31.10-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl"
+    },
+    {
+      "hash": "sha256-L3ZrtGNn5eBVn6MxhGU3VLzgRFg6BgFNyuv45t/4ofE=",
+      "mirrors": [],
+      "path": "cmake-3.31.10-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/f4/2e/cefc60143950ca1a8dda26d4c8484e6fc406db16e7ca098ebae549de35f9/cmake-3.31.10-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+    },
+    {
+      "hash": "sha256-wEUyvDau9tfdyE+pKIDdKBMAyBmUqsI1Fc6T/aqFD/g=",
+      "mirrors": [],
+      "path": "lit-23.1.7-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/35/7e/600f33fcfb75dc90d8e4b99395a4c511378eaf4e297dbd89b18183a2b06f/lit-23.1.7-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-aXbBsEuQSB0mErNGSFowY4GMb6pQd/6di7ybX74pw4A=",
+      "mirrors": [],
+      "path": "nanobind-2.10.2-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/14/06/cb08965f985a5e1b9cb55ed96337c1f6daaa6b9cbdaeabe6bb3f7a1a11df/nanobind-2.10.2-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-13Wl5D6QiPUHpiUNV/z1Z46zEmjFRf61Bk/+7jNzViI=",
+      "mirrors": [],
+      "path": "ninja-1.13.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/35/54/7368ce188625e39acc03ee362bb86cc9bfa6ad15e25c50889ae36e2889b3/ninja-1.13.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    {
+      "hash": "sha256-ZaJDQbWsCfytzDcIJmC+QKlBdOUak3+r9uLK4mIl+iw=",
+      "mirrors": [],
+      "path": "ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/6e/53/ebfed7b689c338dd8ebeec9c0730c8d56821292f14e2536e5f3ef1a05744/ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+      "hash": "sha256-gTg2EaCcG8Cwi3bg/Vgp18aCTGWyemruM52hM/QjPqI=",
+      "mirrors": [],
+      "path": "packaging-26.4-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-yhQLRdUyWpR4+IDjUUhPYv7xXzNkYuRJygwDyHPVicI=",
+      "mirrors": [],
+      "path": "setuptools-84.2.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-MhfcyAcVXkXbRi1+8kMfXd2g1yc7cA0FpnsnHOsSh6s=",
+      "mirrors": [],
+      "path": "wheel-0.48.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl"
+    }
+  ],
+  "hash": "sha256-aptfi51XVNto1fx6E3ggG5SSmiLjqIHX7CfNnNL7jG8=",
+  "inputs": {
+    "requirements.txt": "c1495b4e4833aa054142131749f8f2039e4783f9319aff49e2a733dc9bbd89dc"
+  },
+  "outputs": {
+    "packages": {},
+    "programs": [
+      "ccmake",
+      "cmake",
+      "cpack",
+      "ctest",
+      "lit",
+      "ninja",
+      "wheel"
+    ]
+  },
+  "pins": {
+    "aarch64-linux": [
+      "cmake==3.31.10",
+      "lit==23.1.7",
+      "nanobind==2.10.2",
+      "ninja==1.13.2",
+      "packaging==26.4",
+      "setuptools==84.2.1",
+      "wheel==0.48.0"
+    ],
+    "x86_64-linux": [
+      "cmake==3.31.10",
+      "lit==23.1.7",
+      "nanobind==2.10.2",
+      "ninja==1.13.2",
+      "packaging==26.4",
+      "setuptools==84.2.1",
+      "wheel==0.48.0"
+    ]
+  },
+  "pip": "26.1.2",
+  "python": "3.14",
+  "replays": [],
+  "repositories": [],
+  "shims": [],
+  "sources": {},
+  "version": 4,
+  "versions": {}
+}

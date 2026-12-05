@@ -406,19 +406,36 @@ let
     wheelFamilies:
     let
       wheels = rocmPythonWheelsOf wheelFamilies;
+      sdkFor =
+        python:
+        callPackage ./rocm-sdk {
+          inherit python wheels;
+          patchelf = therock-patchelf;
+          systemLibraryDirs = [
+            "${once.core-ocl-icd}/artifacts/core-ocl-icd_lib_generic/core/ocl-icd/stage/lib"
+          ]
+          ++ map (p: "${p}/lib") distPythons;
+        };
     in
     wheels.overrideAttrs (old: {
       passthru = old.passthru // {
         # The packages installed for a Python of nixpkgs (pkgs/rocm-sdk).
-        forPython =
-          python:
-          callPackage ./rocm-sdk {
-            inherit python wheels;
-            patchelf = therock-patchelf;
-            systemLibraryDirs = [
-              "${once.core-ocl-icd}/artifacts/core-ocl-icd_lib_generic/core/ocl-icd/stage/lib"
-            ]
-            ++ map (p: "${p}/lib") distPythons;
+        forPython = sdkFor;
+        # TheRock's external-builds/pytorch wheels for a Python of
+        # nixpkgs, against these packages (pkgs/pytorch), for the targets
+        # `rocmArch` lists or, when it is empty, every target the packages
+        # have.
+        forPytorch =
+          {
+            python,
+            rocmArch ? [ ],
+          }:
+          callPackage ./pytorch {
+            inherit python rocmArch toolchain;
+            rocmSdk = sdkFor python;
+            therockSrc = sources.${stageOf artifacts.base.artifact_group};
+            sourcesDir = ../sources;
+            locksDir = ../locks;
           };
       };
     });
