@@ -404,6 +404,26 @@ let
   # generic artifacts and the artifacts of each family.
   rocmPythonWheels =
     wheelFamilies:
+    let
+      wheels = rocmPythonWheelsOf wheelFamilies;
+    in
+    wheels.overrideAttrs (old: {
+      passthru = old.passthru // {
+        # The packages installed for a Python of nixpkgs (pkgs/rocm-sdk).
+        forPython =
+          python:
+          callPackage ./rocm-sdk {
+            inherit python wheels;
+            patchelf = therock-patchelf;
+            systemLibraryDirs = [
+              "${once.core-ocl-icd}/artifacts/core-ocl-icd_lib_generic/core/ocl-icd/stage/lib"
+            ]
+            ++ map (p: "${p}/lib") distPythons;
+          };
+      };
+    });
+  rocmPythonWheelsOf =
+    wheelFamilies:
     callPackage ./rocm-python-wheels {
       inherit (toolchain) stdenv;
       # The packager reads TheRock's build_tools/ and cmake/, which the

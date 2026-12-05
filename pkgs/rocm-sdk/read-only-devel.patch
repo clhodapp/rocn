@@ -1,0 +1,17 @@
+Skips relinking the device files of the expanded devel package when its
+directory is read-only, as it is in the Nix store. The install expands
+the package and links the device files; the store keeps each link as a
+copy of its target, which the hardlink check then rejects.
+
+--- a/rocm_sdk/_devel.py
++++ b/rocm_sdk/_devel.py
+@@ -380,6 +380,9 @@
+     ):
+         return 0
+
++    if not os.access(devel_py_pkg_path, os.W_OK):
++        return 0
++
+     lock_path = devel_py_pkg_path / ".devel_reconcile.lock"
+     with open(lock_path, "a") as lock_file:
+         file_lock = FileLock(lock_file)

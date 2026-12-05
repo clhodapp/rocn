@@ -39,7 +39,12 @@ stdenv.mkDerivation {
   LD_LIBRARY_PATH = lib.makeLibraryPath [ file ];
   # The wheels keep the run paths and symbols the packager gives them.
   dontFixup = true;
-  passthru = { inherit families; };
+  passthru = {
+    inherit families;
+    # The libraries of nixpkgs that the artifacts link against without a
+    # run path (passthru.libraries of build-artifact.nix).
+    libraries = lib.unique (lib.concatMap (a: a.passthru.libraries) artifacts);
+  };
   buildPhase = ''
     runHook preBuild
     # The build of each family has the `_generic` directories of its

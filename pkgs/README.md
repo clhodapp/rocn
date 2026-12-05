@@ -23,6 +23,7 @@ The directories hold the tools and sources the builds use:
 |---|---|
 | `gcc-prefix` | glibc and GCC 13 headers and libraries for TheRock's clang (version chosen to align with upstream TheRock) |
 | `rocm-python-wheels` | TheRock's Python packages of ROCm, the `rocm` sdist and the `rocm-sdk-*` wheels, built from the artifacts |
+| `rocm-sdk` | those packages installed for one Python of nixpkgs |
 | `therock-cmake` | CMake 3.31.12 (version chosen to align with upstream TheRock) |
 | `therock-graph` | TheRock's sub-project graph, which `src/rocn-deps` reads |
 | `therock-patchelf` | patchelf, commit `d0f70ee` (version chosen to align with upstream TheRock) |
