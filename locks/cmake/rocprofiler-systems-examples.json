@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "project": {
+    "name": "THEROCK",
+    "version": ""
+  },
+  "definitionHash": "60de78e79db748129c77158db9e410ed4827f33f30c792578d4898b7c56b797e",
+  "cmakeFlags": [
+    "-DTHEROCK_ENABLE_ALL=OFF",
+    "-DTHEROCK_BUNDLE_SYSDEPS=ON",
+    "-DTHEROCK_PACKAGE_VERSION=10.2.0",
+    "-DTHEROCK_DIST_PYTHON_EXECUTABLES=/nix/store/876chw2yzp5m5ihz68x6qiqjm7gv3i3p-python3-3.11.18/bin/python3.11;/nix/store/p1wbfmn34mww6vad5wghzjbay5msflv1-python3-3.12.16/bin/python3.12;/nix/store/mfgf8il6inzz4fk90aq1zjha52mn0mjl-python3-3.13.18/bin/python3.13;/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_SHARED_PYTHON_EXECUTABLES=/nix/store/876chw2yzp5m5ihz68x6qiqjm7gv3i3p-python3-3.11.18/bin/python3.11;/nix/store/p1wbfmn34mww6vad5wghzjbay5msflv1-python3-3.12.16/bin/python3.12;/nix/store/mfgf8il6inzz4fk90aq1zjha52mn0mjl-python3-3.13.18/bin/python3.13;/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
+    "-DTHEROCK_ENABLE_ROCPROFILER_SYSTEMS_EXAMPLES=ON",
+    "-DTHEROCK_ENABLE_ROCPROFSYS=ON",
+    "-DTHEROCK_ENABLE_COMPILER=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS=ON",
+    "-DTHEROCK_ENABLE_BASE=ON",
+    "-DTHEROCK_ENABLE_HIP_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_CORE_RUNTIME=ON",
+    "-DTHEROCK_ENABLE_KPACK=ON",
+    "-DTHEROCK_ENABLE_ROCPROFV3=ON",
+    "-DTHEROCK_ENABLE_AQLPROFILE=ON",
+    "-DTHEROCK_ENABLE_ELFIO=ON",
+    "-DTHEROCK_ENABLE_CORE_AMDSMI=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBNL=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_LIBMNL=ON",
+    "-DTHEROCK_ENABLE_HIPFILE=ON",
+    "-DTHEROCK_ENABLE_SYSDEPS_UTIL_LINUX=ON",
+    "-DTHEROCK_ENABLE_SPDLOG=ON",
+    "-DTHEROCK_ENABLE_OPENMPI=ON",
+    "-DTHEROCK_ENABLE_NLOHMANN_JSON=ON",
+    "-DTHEROCK_ENABLE_PROFILER_HUB=ON",
+    "-DLLVM_PARALLEL_LINK_JOBS=2",
+    "-DFLANG_PARALLEL_COMPILE_JOBS=8"
+  ],
+  "artifacts": [
+    {
+      "hash": "sha256-ffL9NCaxjVUoQMBxyXfciR7+J0BR0ufEfiyDw5GLpt8=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/fmt-11.1.3.zip"
+    },
+    {
+      "hash": "sha256-Zfq3AdmCnTjLd8FKzcQx0hCL/b+JeeQOuK5Wft8Qsnw=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/googletest-1.17.0.tar.gz"
+    },
+    {
+      "hash": "sha256-++dLvc7iHWVnFWiHBto8i+z9lG2SzURwXMYJi7I7OhY=",
+      "mirrors": [],
+      "path": "https/rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz",
+      "url": "https://rocm-third-party-deps.s3.us-east-2.amazonaws.com/yaml-cpp-0.8.0.tar.gz"
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "contentHash": "sha256:2be2e1ff387ed0dd72ba5f34f22a0cf060ef0dee1f8f99c1ce9d791ede5a7ac5"
+}

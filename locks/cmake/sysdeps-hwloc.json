@@ -9,8 +9,8 @@
     "-DTHEROCK_ENABLE_ALL=OFF",
     "-DTHEROCK_BUNDLE_SYSDEPS=ON",
     "-DTHEROCK_PACKAGE_VERSION=10.2.0",
-    "-DTHEROCK_DIST_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
-    "-DTHEROCK_SHARED_PYTHON_EXECUTABLES=/nix/store/p7r9fcn9aac2ipqjx5mcy16k4pr75697-python3-3.11.18/bin/python3.11;/nix/store/xf5jfhwj73m03sxxzqswzyv9xb8yjdl3-python3-3.12.16/bin/python3.12;/nix/store/rm0rvb03awsc448vj2sifkynqjpz158x-python3-3.13.18/bin/python3.13;/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_DIST_PYTHON_EXECUTABLES=/nix/store/876chw2yzp5m5ihz68x6qiqjm7gv3i3p-python3-3.11.18/bin/python3.11;/nix/store/p1wbfmn34mww6vad5wghzjbay5msflv1-python3-3.12.16/bin/python3.12;/nix/store/mfgf8il6inzz4fk90aq1zjha52mn0mjl-python3-3.13.18/bin/python3.13;/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14",
+    "-DTHEROCK_SHARED_PYTHON_EXECUTABLES=/nix/store/876chw2yzp5m5ihz68x6qiqjm7gv3i3p-python3-3.11.18/bin/python3.11;/nix/store/p1wbfmn34mww6vad5wghzjbay5msflv1-python3-3.12.16/bin/python3.12;/nix/store/mfgf8il6inzz4fk90aq1zjha52mn0mjl-python3-3.13.18/bin/python3.13;/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14",
     "-DTHEROCK_DIST_AMDGPU_FAMILIES=dcgpu-all;dgpu-all;igpu-all",
     "-DTHEROCK_ENABLE_SYSDEPS_HWLOC=ON",
     "-DTHEROCK_ENABLE_SYSDEPS=ON",
@@ -32,5 +32,5 @@
   "svnCheckouts": [],
   "cvsCheckouts": [],
   "outputs": null,
-  "contentHash": "sha256:0f16399b31f6f05cbb46539bcb874ac392ec734a17fa73fea08ae677727ec45a"
+  "contentHash": "sha256:51d26d05ba48de7677085bed99e46539018beb4ba78eb86a7a1870d91c213c29"
 }
