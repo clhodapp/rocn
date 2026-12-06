@@ -40,6 +40,13 @@ fourteen of TheRock that cover each of its 31 GPU targets once:
 The output of a package is the directories of its artifact, as the
 `build/artifacts` directory of a TheRock build holds them.
 
+TheRock's Python packages of ROCm, the `rocm` sdist and the `rocm-sdk-*`
+wheels, are the package `rocm-python-wheels`, built from the artifacts of
+every family. Its `forPython` function installs them for one Python of
+nixpkgs, and its `forPytorch` function builds the wheels of TheRock's
+`external-builds/pytorch` for one Python: triton, torch 2.15, torchvision,
+torchaudio, apex and UCCL (`pkgs/pytorch/README.md`).
+
 ## Binary cache
 
 ROCn's builds are published to a binary cache at
@@ -73,6 +80,8 @@ from source until they are published.
 - `locks/pip.json` locks the `requirements.txt` of TheRock with
   [pip-purifier](https://github.com/nix-purifiers/pip-purifier), which
   builds the Python environment the TheRock build tools run in.
+  `locks/pip-<project>-<cpXY>.json` locks the build requirements of each
+  wheel of `external-builds`, from `sources/<project>`, for one Python.
 - `locks/cmake/<artifact>.json` records what building the artifact
   downloads, with [cmake-purifier](https://github.com/nix-purifiers/cmake-purifier),
   which builds the artifact in the sandbox and replays those downloads.
@@ -158,9 +167,9 @@ TheRock's CI sets it.
 
 ## Not built yet
 
-- The PyTorch, JAX and UCCL (a GPU communication library) builds of
-  TheRock, under `external-builds/`. They are scripts apart from the CMake
-  build, and they build on a finished ROCm.
+- The JAX build of TheRock, under `external-builds/jax`.
+- The PyTorch wheels for Pythons 3.11 to 3.13; those of Python 3.14 are
+  built.
 
 ## Moving to a new TheRock release
 

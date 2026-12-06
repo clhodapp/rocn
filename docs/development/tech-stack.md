@@ -11,8 +11,9 @@
   `--pre-configure`, `--target` and `--no-install`.
 - **pip-purifier** builds the Python environment of the TheRock
   `requirements.txt` with `buildPipProject` from `locks/pip.json`.
-- **nixpkgs** (nixos-unstable) supplies the toolchain, Python and the
-  system libraries.
+- **nixpkgs** (nixos-26.11) supplies the toolchain, Python and the
+  libraries of the build environment; the GCC 13.3 of the toolchain comes
+  from nixos-24.11 (the `nixpkgs-gcc13` input).
 - **Python** runs `src/rocn-update`, with `git` and `nix-prefetch-git`;
   **bash** runs `src/rocn-lock` and `pkgs/prebuilt.sh`.
 
@@ -25,6 +26,7 @@
 | `sources/artifact-deps.json` | The artifacts each artifact builds against, from the sub-project graph of TheRock's configure (`src/rocn-deps`) |
 | `sources/requirements.txt` | The TheRock Python requirements at that commit |
 | `locks/pip.json` | The pip-purifier lock of those requirements |
+| `sources/<project>/`, `locks/pip-<project>-<cpXY>.json` | The build requirements of each wheel of TheRock's `external-builds`, and their lock for one Python |
 | `locks/cmake/<attribute>.json` | The cmake-purifier lock of each artifact |
 | `patches/`, `patches/<stage>/` | Changes to the TheRock source, for every stage or for one |
 | `configs/flake-parts/rocn/dependencies/` | The pins that only the checks and the formatter use |

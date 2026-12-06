@@ -11,8 +11,11 @@ builds ROCm from source.
   and ML libraries (`blas`, `fft`, `miopen` and the others), the
   communication libraries, the profilers and the debug tools.
 - A target-specific artifact, and every artifact that depends on one, is
-  built per GPU family: `gfx110X`, `gfx115X` and `gfx120X`, named
-  `<artifact>-<family>`. Every other artifact is built once, for all three.
+  built per GPU family, named `<artifact>-<family>`, for the fourteen
+  families of TheRock listed in the README. Every other artifact is built
+  once, for every family.
+- TheRock's Python packages of ROCm (`rocm-python-wheels`) and the wheels
+  of its `external-builds/pytorch` (`pkgs/pytorch`).
 - A package holds the directories of its artifact, laid out as paths of
   TheRock's build tree.
 
@@ -27,10 +30,8 @@ a new tag relocks the sources (`src/rocn-update`), the Python requirements
 
 ROCn runs the TheRock CMake build, one artifact per derivation, with the
 artifacts each one depends on in its build tree as prebuilt sub-projects.
-It departs from TheRock in three places:
+It departs from TheRock in two places:
 
-- The libraries TheRock bundles under `third-party/sysdeps` come from
-  nixpkgs (`THEROCK_BUNDLE_SYSDEPS=OFF`).
 - The nested submodules of TheRock's submodules are in the source trees,
   so no sub-project checks them out with git at configure time.
 - `pkgs/default.nix` adds the dependencies between artifacts of one build
@@ -39,8 +40,6 @@ It departs from TheRock in three places:
 
 ## Not covered
 
-- A merged ROCm tree, such as the `dist/rocm` tree of a TheRock build, and
-  the Python wheels that TheRock publishes.
 - Packages that replace nixpkgs' `rocmPackages` for other packages to
   build against.
-- GPU tests.
+- GPU tests in the repository.
