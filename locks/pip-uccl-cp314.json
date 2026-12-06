@@ -1,0 +1,177 @@
+{
+  "args": [
+    "-r",
+    "requirements.txt"
+  ],
+  "artifacts": [
+    {
+      "hash": "sha256-7NNRpL6dNanqq6JEp2hxQ8nH1K6mrJZOfn3asgy89Oc=",
+      "mirrors": [],
+      "path": "build-1.6.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ad/9b/9fb3585dabcd73a1b2a6267f63f62649347c9e6d072c9fde365b105abb2c/build-1.6.1-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-oDwdrFT/4kvQ6EeLN6oZ2PiRhqnMyQ4qysiK2Anes7M=",
+      "mirrors": [],
+      "path": "filelock-4.3.3-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/89/27/26e0ff3ad56081f0b33527ca308ff7ca75bbb6783013f63ba4f1f6cfa894/filelock-4.3.3-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-jdbmRumeo4K9hfl6Rea1JqRC15Qjp9xnPx4nVtBfy18=",
+      "mirrors": [],
+      "path": "fsspec-2026.9.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-hezkRR9JLQwTxd18E6ZGgahq+uY6XzR5CNrxA85tL2c=",
+      "mirrors": [],
+      "path": "jinja2-3.1.6-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-HKovpaYYT7IzFTs19lTmaHvVVUdvYXDynY7pvhqLCvk=",
+      "mirrors": [],
+      "path": "markupsafe-3.0.4-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/9a/a8/73a81135e85ba66217f5af7facb03bbb386807e1a729ab64532e4c802652/markupsafe-3.0.4-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    {
+      "hash": "sha256-qOnykvzaibMk8vXJHRPxQkoVPkD8J1bzjuI7FYNf8wA=",
+      "mirrors": [],
+      "path": "markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/8f/db/d7282caf7ab03af44d5d6fdbaa019b35c7d7f1c90588b839c07cba640d6a/markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "hash": "sha256-oLK5/oC7zYGmZH/xMQhzjPtILUgdgmzA4C9bNeXIjSw=",
+      "mirrors": [],
+      "path": "mpmath-1.3.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-lphNvoFU/7huZTsbYKru1phccQxeda0CeeuHlDxmKS0=",
+      "mirrors": [],
+      "path": "nanobind-3.1.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/36/c1/6fd56f7a02a478d54a1a3e6000eccd34b446b1c45cbf0d002fe5d2937126/nanobind-3.1.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-4/0sE6eBTO43RjQNjX+FmKZ/FqWL9H+3+Hk/q278obA=",
+      "mirrors": [],
+      "path": "networkx-3.7-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-zG63UC+szpA0m0CXomghryJKqgqzbngwRxHNtUQ1KII=",
+      "mirrors": [],
+      "path": "numpy-2.5.5-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/26/5b/5cd4b88a64bb57ca6d3bd6a9e057db445544a2179a2ebf985660e0454648/numpy-2.5.5-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    {
+      "hash": "sha256-xIlg1CDpDPMFyx/eDU5ggsyQUSzah6ms8LbgTpHPSr4=",
+      "mirrors": [],
+      "path": "numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/a4/1f/fcdce1061fba2bfb2e9bfda01fbd8132d5f7522a4f7c8e2b2f629d54ee38/numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "hash": "sha256-gTg2EaCcG8Cwi3bg/Vgp18aCTGWyemruM52hM/QjPqI=",
+      "mirrors": [],
+      "path": "packaging-26.4-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-uEiAkPis/7y2tdaoVXGmgnoKKYH/t15aCye4fEprfdA=",
+      "mirrors": [],
+      "path": "pybind11-3.1.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/33/fd/8762f7ee3e4e4be6d1d846cffb4916dd9bb02b2f800d3603718a0efe494c/pybind11-3.1.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-X8U/2sn3vWP7zcho+1+QtHhNeKU6PTOIzXOLgHRBogs=",
+      "mirrors": [],
+      "path": "pyproject_hooks-1.3.3-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/85/11/044d1ae1b4ec0d7af88ee5bc91e081be1022533032b906a7bdabdbb60977/pyproject_hooks-1.3.3-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-yhQLRdUyWpR4+IDjUUhPYv7xXzNkYuRJygwDyHPVicI=",
+      "mirrors": [],
+      "path": "setuptools-84.2.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-4JHMPpnSFBoLooRzKPVHmwXZSmY1y5YUjMs/NGcb2PU=",
+      "mirrors": [],
+      "path": "sympy-1.14.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-SByqSBN06BPBsXatoU6X8fZ6RTnOnP6z81DXjWNwwug=",
+      "mirrors": [],
+      "path": "typing_extensions-4.16.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-MhfcyAcVXkXbRi1+8kMfXd2g1yc7cA0FpnsnHOsSh6s=",
+      "mirrors": [],
+      "path": "wheel-0.48.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl"
+    }
+  ],
+  "hash": "sha256-wmdYGQgCp5XE2kYQioRuHM4FSHrp0bwWcClrYLkwoNk=",
+  "inputs": {
+    "requirements.txt": "3683c610b7de6ec5e08a379b45eed6ddab6833afe7013b2f4bd87056370324d0"
+  },
+  "outputs": {
+    "packages": {},
+    "programs": [
+      "f2py",
+      "isympy",
+      "numpy-config",
+      "pybind11-config",
+      "pyproject-build",
+      "wheel"
+    ]
+  },
+  "pins": {
+    "aarch64-linux": [
+      "build==1.6.1",
+      "filelock==4.3.3",
+      "fsspec==2026.9.0",
+      "jinja2==3.1.6",
+      "markupsafe==3.0.4",
+      "mpmath==1.3.0",
+      "nanobind==3.1.0",
+      "networkx==3.7",
+      "numpy==2.5.5",
+      "packaging==26.4",
+      "pybind11==3.1.0",
+      "pyproject-hooks==1.3.3",
+      "setuptools==84.2.1",
+      "sympy==1.14.0",
+      "typing-extensions==4.16.0",
+      "wheel==0.48.0"
+    ],
+    "x86_64-linux": [
+      "build==1.6.1",
+      "filelock==4.3.3",
+      "fsspec==2026.9.0",
+      "jinja2==3.1.6",
+      "markupsafe==3.0.4",
+      "mpmath==1.3.0",
+      "nanobind==3.1.0",
+      "networkx==3.7",
+      "numpy==2.5.5",
+      "packaging==26.4",
+      "pybind11==3.1.0",
+      "pyproject-hooks==1.3.3",
+      "setuptools==84.2.1",
+      "sympy==1.14.0",
+      "typing-extensions==4.16.0",
+      "wheel==0.48.0"
+    ]
+  },
+  "pip": "26.1.2",
+  "python": "3.14",
+  "replays": [],
+  "repositories": [],
+  "shims": [],
+  "sources": {},
+  "version": 4,
+  "versions": {}
+}

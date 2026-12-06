@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "project": {
+    "name": "91hm65pvf8zk5y4d29ga6kk17qds04il-source",
+    "version": ""
+  },
+  "definitionHash": "ebb1bee9236c8201275aba44f029e0f2e811f561571db3fa502ec8aa910cffb3",
+  "cmakeFlags": [],
+  "artifacts": [],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "command": [
+    "bash",
+    "/nix/store/8cpxxx14ihxwx94yfkmhy7ld39avy9yf-build-torchvision.sh"
+  ],
+  "contentHash": "sha256:f33818c3f712aa88839dcdc0cce8fb89b51a5206b3cd34c0ae4c3493b7a780bd"
+}

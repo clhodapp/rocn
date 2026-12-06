@@ -1,0 +1,19 @@
+# The Python build requirements of UCCL's TheRock build: what its
+# build_inner.sh installs (build, pybind11, nanobind, setuptools), the
+# build-system requirements of its pyproject.toml, which the build
+# installs without isolation, and what importing the installed torch
+# needs, which ep/setup.py does. UCCL pins none of them. auditwheel, which
+# build_inner.sh also installs, repairs the wheel for its container and
+# is not used here.
+build
+pybind11>=2.6.0
+nanobind>=2.0.0
+setuptools>=42
+wheel
+numpy
+filelock
+typing-extensions>=4.13.0
+sympy>=1.13.3
+networkx>=2.5.1
+jinja2
+fsspec>=0.8.5

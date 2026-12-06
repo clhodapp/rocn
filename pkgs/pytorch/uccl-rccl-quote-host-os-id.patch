@@ -1,0 +1,20 @@
+Quote HOST_OS_ID in the MSCCL++ OS check of the RCCL that UCCL builds
+against.
+
+RCCL reads HOST_OS_ID from /etc/os-release. On a host without the file,
+such as the Nix build sandbox, it is empty, and the unquoted
+if(... ${HOST_OS_ID} STREQUAL "ubuntu" ...) fails to parse, which stops
+the configure before it writes nccl.h. ROCn carries the same change for
+TheRock's RCCL tests (patches/comm-libs/rccl-test-quote-host-os-id.patch).
+
+--- a/thirdparty/rccl/CMakeLists.txt
++++ b/thirdparty/rccl/CMakeLists.txt
+@@ -346,7 +346,7 @@
+   OUTPUT_VARIABLE HOST_OS_ID
+   OUTPUT_STRIP_TRAILING_WHITESPACE
+ )
+-if (ENABLE_MSCCLPP AND NOT(${HOST_OS_ID} STREQUAL "ubuntu" OR ${HOST_OS_ID} STREQUAL "centos"))
++if (ENABLE_MSCCLPP AND NOT("${HOST_OS_ID}" STREQUAL "ubuntu" OR "${HOST_OS_ID}" STREQUAL "centos"))
+   set(ENABLE_MSCCLPP OFF)
+   message(WARNING "MSCCL++ integration not supported on this OS (${HOST_OS_ID}); disabling MSCCL++ build")
+ endif()

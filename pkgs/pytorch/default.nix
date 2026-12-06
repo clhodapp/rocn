@@ -7,7 +7,14 @@
   lib,
   callPackage,
   symlinkJoin,
+  applyPatches,
   zlib,
+  rdma-core,
+  gflags,
+  gtest,
+  elfutils,
+  numactl,
+  libnl,
   pip-purifier,
   # therock-toolchain: its GCC 13.3 stdenv and cmake-purifier scope.
   toolchain,
@@ -51,8 +58,20 @@ let
       // args
     );
   tritonVersion = "3.9.0+git0a6e13e6.rocm10.2.0";
-in
-{
+  # The system libraries that UCCL's container installs with dnf and its
+  # plugin, p2p module and EP module link. gflags and gtest are built with
+  # the GCC 13.3 of the build, as the container's packages are built with
+  # a GCC no newer than the container's compiler, so that the test
+  # programs linked against them find the C++ runtime symbols they use.
+  uccl-libraries = [
+    rdma-core
+    (gflags.override { inherit (toolchain) stdenv; })
+    (gtest.override { inherit (toolchain) stdenv; })
+    elfutils
+    zlib
+    numactl
+    libnl
+  ];
   triton = wheel {
     pname = "triton";
     version = tritonVersion;
@@ -103,6 +122,81 @@ in
       ROCN_THEROCK_WHEELS = "${therockSrc}/external-builds/pytorch/build_prod_wheels.py";
       ROCN_TORCH_VERSION = version;
       ROCN_TRITON_REQUIREMENT = "triton==${tritonVersion}";
+    };
+  };
+  companions = callPackage ./companion-sources.nix { };
+  # A wheel that TheRock builds after torch, against torch and triton
+  # installed, in torch's Python build environment. Its version is the one
+  # in its source's version.txt with TheRock's suffix.
+  companion =
+    pname: args:
+    let
+      src = companions.${pname};
+      buildPython = buildEnv "pytorch";
+      version = "${lib.fileContents "${src}/version.txt"}+rocm10.2.0";
+    in
+    wheel (
+      {
+        inherit
+          pname
+          version
+          src
+          buildPython
+          ;
+        installedWheels = callPackage ./installed-wheels.nix {
+          inherit python;
+          wheels = [
+            torch
+            triton
+          ];
+        };
+        script = ./build-${pname}.sh;
+        scriptEnv.ROCN_BUILD_VERSION = version;
+      }
+      // args
+    );
+in
+{
+  inherit triton torch;
+  torchvision = companion "torchvision" { };
+  torchaudio = companion "torchaudio" { };
+  apex = companion "apex" { };
+  # UCCL's wheel is for the stable ABI of Python 3.12 and later, so the
+  # build for any of those Pythons serves them all.
+  uccl = wheel {
+    pname = "uccl";
+    version = "0.1.1+rocm10.2.0";
+    src = applyPatches {
+      name = "uccl-source";
+      src = callPackage ./uccl-source.nix { };
+      patches = [
+        ./uccl-rccl-quote-host-os-id.patch
+        ./uccl-rdma-skip-musa-plugin.patch
+        ./uccl-ep-hip-launch.patch
+      ];
+    };
+    script = ./build-uccl.sh;
+    buildPython = buildEnv "uccl";
+    # ep/setup.py builds a torch extension.
+    installedWheels = callPackage ./installed-wheels.nix {
+      inherit python;
+      wheels = [
+        torch
+        triton
+      ];
+    };
+    # rccl's configure, which writes the nccl.h header, runs the CMake of
+    # the build image.
+    tools = [ toolchain.cmake ];
+    buildInputs = uccl-libraries;
+    # ep/setup.py compiles with hipcc, TheRock's clang, which finds the
+    # headers and libraries of uccl-libraries through CPATH and
+    # LIBRARY_PATH, where a compiler finds them in the system directories
+    # of the container. The compiler wrapper of the GCC build gives them to
+    # g++.
+    scriptEnv = {
+      CPATH = lib.makeSearchPathOutput "dev" "include" uccl-libraries;
+      LIBRARY_PATH = lib.makeLibraryPath uccl-libraries;
     };
   };
 }

@@ -1,0 +1,18 @@
+Leave the MUSA plugin out of UCCL's RDMA library for TheRock.
+
+collective/rdma/Makefile.therock, a link to Makefile.rocm, compiles every .cc file of the directory
+but the *_main, *_test and *_plugin ones. mccl_plugin_musa.cc, the plugin
+for Moore Threads' MCCL, slips past that filter and includes
+mccl_net_abi.h of the MUSA SDK, which a ROCm build does not have, so the
+build stops there.
+
+--- a/collective/rdma/Makefile.rocm
++++ b/collective/rdma/Makefile.rocm
+@@ -17,6 +17,7 @@
+ lib_src := $(filter-out %_main.cc,$(lib_src))
+ lib_src := $(filter-out %_test.cc,$(lib_src))
+ lib_src := $(filter-out %_plugin.cc,$(lib_src))
++lib_src := $(filter-out %_musa.cc,$(lib_src))
+ lib_obj = $(lib_src:.cc=.o)
+
+ test_src = $(wildcard *_test.cc)

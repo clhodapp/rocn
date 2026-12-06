@@ -3,8 +3,26 @@
 The wheels of TheRock's `external-builds/pytorch` for one Python of
 nixpkgs, built against TheRock's Python packages of ROCm installed for it
 (`pkgs/rocm-sdk`). `rocm-python-wheels.forPytorch { python; rocmArch; }`
-gives them as an attribute set: `triton` and `torch`. They are locked
-for Python 3.14 so far.
+gives them as an attribute set: `triton`, `torch`, `torchvision`,
+`torchaudio`, `apex` and `uccl`. They are locked for Python 3.14 so far.
+
+`uccl` is experimental. TheRock's `external-builds/uccl` builds UCCL's
+main branch without a pin, no TheRock CI job builds it, and AMD
+publishes no UCCL wheel. ROCn builds main as of the TheRock 10.2 release
+(`uccl-source.nix`). At that commit, UCCL's TheRock build does not
+complete, and ROCn patches it:
+
+- `uccl-rccl-quote-host-os-id.patch` quotes the OS name in the configure
+  of UCCL's copy of RCCL, which reads `/etc/os-release`, missing in the
+  Nix sandbox.
+- `uccl-rdma-skip-musa-plugin.patch` leaves the MUSA plugin out of the
+  RDMA library, since it needs the MUSA SDK.
+- `uccl-ep-hip-launch.patch` launches the EP kernels with HIP's
+  extensible launch API, which torch's hipify does not produce from the
+  CUDA one.
+
+The EP module gets the GPU targets of the other wheels. UCCL's container
+gives it none, and it then builds for gfx942 alone.
 
 The sources are at the commits of AMD's torch 2.15.0+rocm10.2.0 wheels,
 which record them, since TheRock's tree pins none: `source.nix` is
