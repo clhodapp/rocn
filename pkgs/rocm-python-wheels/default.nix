@@ -40,7 +40,7 @@ stdenv.mkDerivation {
   # The wheels keep the run paths and symbols the packager gives them.
   dontFixup = true;
   passthru = {
-    inherit families;
+    inherit families artifacts;
     # The libraries of nixpkgs that the artifacts link against without a
     # run path (passthru.libraries of build-artifact.nix).
     libraries = lib.unique (lib.concatMap (a: a.passthru.libraries) artifacts);

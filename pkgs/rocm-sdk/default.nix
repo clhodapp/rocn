@@ -40,6 +40,12 @@ python.pkgs.toPythonModule (stdenv.mkDerivation {
   # Apart from autoPatchelf, the files keep the run paths and symbols
   # TheRock's packager gave them.
   dontFixup = true;
+  # The artifacts the wheels are made of, as inputs alone: the installed
+  # files name store paths of their closures, such as the GCC prefix in
+  # the clang configuration, which the compressed wheels hide from Nix's
+  # reference scan. With the artifacts among the inputs, the install keeps
+  # the paths its files name, and nothing else of the artifacts.
+  ROCN_ARTIFACTS = wheels.artifacts;
   installPhase = ''
     runHook preInstall
     python -m pip install --no-index --no-deps --no-build-isolation \

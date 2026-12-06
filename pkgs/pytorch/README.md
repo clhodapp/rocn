@@ -3,8 +3,8 @@
 The wheels of TheRock's `external-builds/pytorch` for one Python of
 nixpkgs, built against TheRock's Python packages of ROCm installed for it
 (`pkgs/rocm-sdk`). `rocm-python-wheels.forPytorch { python; rocmArch; }`
-gives them as an attribute set: `triton`, and `torch`, which is not
-locked yet.
+gives them as an attribute set: `triton` and `torch`. They are locked
+for Python 3.14 so far.
 
 The sources are at the commits of AMD's torch 2.15.0+rocm10.2.0 wheels,
 which record them, since TheRock's tree pins none: `source.nix` is

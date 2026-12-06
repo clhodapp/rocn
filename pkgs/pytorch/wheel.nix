@@ -15,6 +15,7 @@
   stdenv,
   mkShell,
   git,
+  pkg-config,
   # cmake-purifier's scope as therock-toolchain sets it up.
   cmake-purifier,
   pname,
@@ -50,6 +51,9 @@ let
     ROCN_WHEEL_ENV = ./build-wheel-env.sh;
     ROCN_ROCM_ARCH = lib.concatStringsSep ";" rocmArch;
     PYTHONPATH = "${rocmSdk}/${sitePackages}";
+    # GCC's C++ runtime, which TheRock's CI image has in its system
+    # directories, for prebuilt programs that the build runs.
+    ROCN_SYSTEM_LIBRARY_PATH = lib.makeLibraryPath [ stdenv.cc.cc.lib ];
   }
   // scriptEnv;
 in
@@ -65,6 +69,7 @@ stdenv.mkDerivation (
     nativeBuildInputs = [
       buildPython
       git
+      pkg-config
       (cmake-purifier.replayHook { lockFile = lockDir + "/${lockName}.json"; })
     ]
     ++ lib.optional (prebuiltDirs != [ ]) autoPatchelfHook;
@@ -96,6 +101,7 @@ stdenv.mkDerivation (
         packages = [
           buildPython
           git
+          pkg-config
           cmake-purifier.cmake-purifier
         ];
         ROCN_SRC = src;

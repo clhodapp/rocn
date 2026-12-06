@@ -37,6 +37,10 @@ sysdeps=$rocm_root/lib/rocm_sysdeps
 export CXXFLAGS="$CXXFLAGS-I$sysdeps/include -I$rocm_root/include/roctracer "
 export LDFLAGS="${LDFLAGS:-}-L$sysdeps/lib "
 export PKG_CONFIG_PATH=$sysdeps/lib/pkgconfig
-export LD_LIBRARY_PATH=$sysdeps/lib
+# TheRock sets LD_LIBRARY_PATH to the bundled system libraries alone; its
+# CI image has the C++ runtime that prebuilt programs such as numpy's
+# wheels load in its system directories, which ROCN_SYSTEM_LIBRARY_PATH
+# names here.
+export LD_LIBRARY_PATH=$sysdeps/lib${ROCN_SYSTEM_LIBRARY_PATH:+:$ROCN_SYSTEM_LIBRARY_PATH}
 rm -rf dist
 python -m build --wheel --no-isolation
