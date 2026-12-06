@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "project": {
+    "name": "k4j9h247cn1sg2nd936hcl8wh6ykbsaw-source",
+    "version": ""
+  },
+  "definitionHash": "48d791bec6e07f674f0d236b10dcb6682721f634d27d729da319083dfe8e3118",
+  "cmakeFlags": [],
+  "artifacts": [],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "command": [
+    "bash",
+    "/nix/store/ivdhvw0jqj0lbkrvy30yw1iza5nq20rh-build-apex.sh"
+  ],
+  "contentHash": "sha256:435133ab1e217ef56de002be8866203d277c2b62a1ed5fdf16a68c199dce45a2"
+}
