@@ -11,11 +11,13 @@
   # clhodapp cache skips uploading paths its upstreams already hold.
   nixConfig = {
     extra-substituters = [
+      "https://nix-cache.clhodapp.dev"
       "https://clhodapp.cachix.org"
       "https://nix-community.cachix.org"
       "https://numtide.cachix.org"
     ];
     extra-trusted-public-keys = [
+      "nix-cache.clhodapp.dev-1:XV9+Oon4syQ1T63EtZgjcF+FcAQkOLr78BuY88n9pDM="
       "clhodapp.cachix.org-1:EW/0conxH0OQyo0o4ub/grdkFspholmQMSnQyj0vrZI="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE="

@@ -40,6 +40,31 @@ fourteen of TheRock that cover each of its 31 GPU targets once:
 The output of a package is the directories of its artifact, as the
 `build/artifacts` directory of a TheRock build holds them.
 
+## Binary cache
+
+ROCn's builds are published to a binary cache at
+`https://nix-cache.clhodapp.dev`, signed with this key:
+
+```
+nix-cache.clhodapp.dev-1:XV9+Oon4syQ1T63EtZgjcF+FcAQkOLr78BuY88n9pDM=
+```
+
+The flake's `nixConfig` names the cache, so Nix offers to use it when you
+build from the flake. To use it from a NixOS configuration instead:
+
+```nix
+nix.settings = {
+  extra-substituters = [ "https://nix-cache.clhodapp.dev" ];
+  extra-trusted-public-keys = [
+    "nix-cache.clhodapp.dev-1:XV9+Oon4syQ1T63EtZgjcF+FcAQkOLr78BuY88n9pDM="
+  ];
+};
+```
+
+The cache holds the artifacts built once for every family, and the
+`gfx120X`, `gfx115X` and `gfx103X` families. The other families are built
+from source until they are published.
+
 ## How it builds
 
 - `sources/therock.json` pins TheRock and every submodule it builds from,
