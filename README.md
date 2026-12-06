@@ -40,6 +40,20 @@ fourteen of TheRock that cover each of its 31 GPU targets once:
 The output of a package is the directories of its artifact, as the
 `build/artifacts` directory of a TheRock build holds them.
 
+A package that builds on ROCn takes the scope of its GPU family, or
+`forFamilies [ ... ]` for several (`docs/development/consumer-interface.md`):
+
+| Attribute | What it is |
+|---|---|
+| `rocn.<family>.rocm` | Every artifact of the family, merged into one ROCm prefix |
+| `rocn.<family>.hipStdenv` | A stdenv that compiles HIP with TheRock's clang for the family's GPUs |
+| `rocn.<family>.pythonOverrides` | A Python package-set overlay with the packages below |
+
+```nix
+rocn.gfx120X.hipStdenv.mkDerivation { ... }
+(python314.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.torch ])
+```
+
 The Python packages, for Python 3.11 to 3.14:
 
 | Package | What it is |

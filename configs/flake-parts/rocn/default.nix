@@ -15,15 +15,16 @@
     libOverlays.exported = libOverlays: {
       inherit (libOverlays) default;
     };
-
-    # The rocn packages are the `default` entry of this flake's package
-    # overlay registry (pkg-overlays/, registered on mkLib): the package
-    # set applies it by default, and the flake exports it as `pkgOverlays`
-    # and as the plain `overlays.default`.
-    nixpkgs = {
-      packages.export.enabled = true;
-    };
   };
+
+  # The packages output: the derivations of the rocn scope. The scope
+  # also holds a scope of consumer packages per GPU family and the
+  # function forFamilies, which a packages output cannot hold.
+  perSystem =
+    { pkgs, ... }:
+    {
+      packages = lib.filterAttrs (_: lib.isDerivation) pkgs.rocn;
+    };
 
   # The checks of rocn, with the pins of ./dependencies that only the
   # checks need. The caisson top gathers the checks of every

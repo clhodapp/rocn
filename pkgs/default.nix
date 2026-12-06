@@ -68,6 +68,52 @@ let
     # MI450.
     "gfx125X-all"
   ];
+  # The GPU targets of each family, as cmake/therock_amdgpu_targets.cmake
+  # of TheRock 10.2.0 lists them.
+  familyTargets = {
+    gfx900 = [ "gfx900" ];
+    gfx90c = [ "gfx90c" ];
+    gfx906 = [ "gfx906" ];
+    gfx908 = [ "gfx908" ];
+    gfx90a = [ "gfx90a" ];
+    gfx94X = [ "gfx942" ];
+    gfx950 = [ "gfx950" ];
+    gfx101X = [
+      "gfx1010"
+      "gfx1011"
+      "gfx1012"
+    ];
+    gfx103X = [
+      "gfx1030"
+      "gfx1031"
+      "gfx1032"
+      "gfx1033"
+      "gfx1034"
+      "gfx1035"
+      "gfx1036"
+    ];
+    gfx110X = [
+      "gfx1100"
+      "gfx1101"
+      "gfx1102"
+      "gfx1103"
+    ];
+    gfx115X = [
+      "gfx1150"
+      "gfx1151"
+      "gfx1152"
+      "gfx1153"
+    ];
+    gfx117X = [
+      "gfx1170"
+      "gfx1171"
+    ];
+    gfx120X = [
+      "gfx1200"
+      "gfx1201"
+    ];
+    gfx125X = [ "gfx1250" ];
+  };
   familyAttr =
     family:
     lib.foldr lib.removeSuffix family [
@@ -439,6 +485,35 @@ let
           };
       };
     });
+  # The packages a consumer builds on, for the families named by their
+  # attributes (docs/development/consumer-interface.md). The families are
+  # taken newest first, whatever order the list has, so each set of
+  # families is one set of derivations.
+  familyScope =
+    attrs:
+    let
+      unknown = lib.subtractLists (map familyAttr families) attrs;
+      ordered = builtins.filter (f: builtins.elem (familyAttr f) attrs) (lib.reverseList families);
+      orderedAttrs = map familyAttr ordered;
+      targets = lib.concatMap (a: familyTargets.${a}) orderedAttrs;
+      wheels = rocmPythonWheels ordered;
+      rocm = rocmTree {
+        name = "rocm-${lib.concatStringsSep "-" orderedAttrs}-${lock.version}";
+        inherit (wheels.passthru) artifacts;
+        # The debug tools build rocgdb for each of these Pythons.
+        extraLibraries = distPythons;
+      };
+    in
+    if unknown != [ ] then
+      throw "ROCn has no GPU families ${lib.concatStringsSep ", " unknown}."
+    else if attrs == [ ] then
+      throw "forFamilies takes at least one GPU family."
+    else
+      {
+        inherit rocm targets;
+        hipStdenv = callPackage ./hip-stdenv { } { inherit rocm targets; };
+        pythonOverrides = callPackage ./python-overrides { } { inherit wheels targets; };
+      };
   rocmPythonWheelsOf =
     wheelFamilies:
     callPackage ./rocm-python-wheels {
@@ -496,4 +571,7 @@ once
       "core-hip"
     ];
   };
+  # A scope of the consumer packages for a list of families.
+  forFamilies = familyScope;
 }
+// lib.genAttrs (map familyAttr families) (attr: familyScope [ attr ])

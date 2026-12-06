@@ -1,7 +1,9 @@
 # Consumer interface
 
-A design for what a package built on ROCn uses: a ROCm tree, a stdenv
-that compiles HIP, and Python packages. None of it is built yet.
+What a package built on ROCn uses: a ROCm tree, a stdenv that compiles
+HIP, and Python packages. `familyScope` in `pkgs/default.nix` makes each
+scope, from `pkgs/rocm-tree.nix`, `pkgs/hip-stdenv` and
+`pkgs/python-overrides`.
 
 ## Shape
 

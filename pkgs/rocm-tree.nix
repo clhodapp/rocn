@@ -13,10 +13,14 @@
   stdenv,
   autoPatchelfHook,
   makeWrapper,
+  writeText,
 }:
 {
   name,
   artifacts,
+  # Libraries the artifacts link against beyond their build inputs, such
+  # as the libpython of each rocgdb-py3.x.
+  extraLibraries ? [ ],
 }:
 stdenv.mkDerivation {
   inherit name;
@@ -25,32 +29,43 @@ stdenv.mkDerivation {
     autoPatchelfHook
     makeWrapper
   ];
-  buildInputs = lib.unique (lib.concatMap (a: a.passthru.libraries) artifacts);
+  buildInputs = lib.unique (lib.concatMap (a: a.passthru.libraries) artifacts) ++ extraLibraries;
   installPhase = ''
     runHook preInstall
     mkdir -p $out
     shopt -s nullglob
+    # The artifact directories to merge. The artifacts of several families
+    # each hold the same `_generic` directories, built in separate builds;
+    # the first of each is merged, as TheRock's Python packaging takes it
+    # (pkgs/rocm-python-wheels).
+    dirs=()
+    declare -A generic
     for artifact in ${lib.escapeShellArgs artifacts}; do
       for dir in "$artifact"/artifacts/*; do
         [ -d "$dir" ] || continue
-        while IFS= read -r stage; do
-          if [ -n "$stage" ] && [ -d "$dir/$stage" ]; then
-            cp -r --no-preserve=mode,ownership "$dir/$stage"/. $out/
-          fi
-        done <"$dir/artifact_manifest.txt"
+        name=$(basename "$dir")
+        if [[ $name == *_generic ]]; then
+          [ -z "''${generic[$name]:-}" ] || continue
+          generic[$name]=1
+        fi
+        dirs+=("$dir")
       done
+    done
+    for dir in "''${dirs[@]}"; do
+      while IFS= read -r stage; do
+        if [ -n "$stage" ] && [ -d "$dir/$stage" ]; then
+          cp -r --no-preserve=mode,ownership "$dir/$stage"/. $out/
+        fi
+      done <"$dir/artifact_manifest.txt"
     done
     # The copies lost their modes; each file that is executable in a stage
     # directory is made executable again.
-    for artifact in ${lib.escapeShellArgs artifacts}; do
-      for dir in "$artifact"/artifacts/*; do
-        [ -d "$dir" ] || continue
-        while IFS= read -r stage; do
-          [ -n "$stage" ] && [ -d "$dir/$stage" ] || continue
-          (cd "$dir/$stage" && find . -type f -perm -u+x -print0) |
-            while IFS= read -r -d "" f; do chmod +x "$out/$f"; done
-        done <"$dir/artifact_manifest.txt"
-      done
+    for dir in "''${dirs[@]}"; do
+      while IFS= read -r stage; do
+        [ -n "$stage" ] && [ -d "$dir/$stage" ] || continue
+        (cd "$dir/$stage" && find . -type f -perm -u+x -print0) |
+          while IFS= read -r -d "" f; do chmod +x "$out/$f"; done
+      done <"$dir/artifact_manifest.txt"
     done
     # The CMake files of the artifacts read /var/empty/rocm where TheRock's
     # sources have /opt/rocm, as the CMake setup hook of nixpkgs rewrote
@@ -68,6 +83,11 @@ stdenv.mkDerivation {
       fi
     done
     runHook postInstall
+  '';
+  # A build that takes the tree as an input finds ROCm and HIP in it.
+  setupHook = writeText "rocm-tree-setup-hook.sh" ''
+    export ROCM_PATH=@out@
+    export HIP_PATH=@out@
   '';
   # The symbolic links between the slices of the artifacts resolve in the
   # merged tree. The stage directories are stripped as TheRock strips them.
