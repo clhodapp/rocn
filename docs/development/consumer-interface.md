@@ -86,6 +86,9 @@ they are now. The packages:
   first use;
 - give `uccl` rdma-core's `libibverbs`, which it opens with `dlopen`.
 
+The JAX packages of TheRock's `external-builds/jax` go in the same
+overlay.
+
 ## Open questions
 
 - **The C++ headers of the stdenv.** ROCn's artifacts compile against
@@ -100,5 +103,3 @@ they are now. The packages:
   The design proposes `torch` for 2.15 and `torch_2_14` and `torch_2_13`
   beside it, as nixpkgs names versions, each with its matching triton
   and companions.
-- **JAX.** Its packages join `pythonOverrides` once ROCn builds TheRock's
-  `external-builds/jax`.
