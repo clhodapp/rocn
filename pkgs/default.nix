@@ -475,9 +475,17 @@ let
           {
             python,
             rocmArch ? [ ],
+            # A torch release of pkgs/pytorch/releases.nix; null for its
+            # default.
+            release ? null,
           }:
           callPackage ./pytorch {
-            inherit python rocmArch toolchain;
+            inherit
+              python
+              rocmArch
+              release
+              toolchain
+              ;
             rocmSdk = sdkFor python;
             therockSrc = sources.${stageOf artifacts.base.artifact_group};
             sourcesDir = ../sources;

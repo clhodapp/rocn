@@ -58,11 +58,15 @@ let
 
   rocm-sdk = wheels.forPython python;
 
-  # The external-builds/pytorch wheels of torch 2.15 for a Python.
-  pytorch_2_15 = py: wheels.forPytorch {
-    python = py;
-    rocmArch = targets;
-  };
+  # The external-builds/pytorch wheels of a torch release (a key of
+  # pkgs/pytorch/releases.nix, or null for its default) for a Python.
+  pytorchFor =
+    release: py:
+    wheels.forPytorch {
+      python = py;
+      rocmArch = targets;
+      inherit release;
+    };
 
   release =
     built:
@@ -126,14 +130,19 @@ let
       };
     };
 
-  r_2_15 = release (pytorch_2_15 python);
+  r_2_15 = release (pytorchFor null python);
+  releases = {
+    "2_15" = r_2_15;
+    "2_14" = release (pytorchFor "2.14" python);
+    "2_13" = release (pytorchFor "2.13" python);
+  };
 
   # UCCL's wheel uses the stable ABI of Python 3.12 and later, so one
   # build, against the torch of Python 3.14, serves each of them.
   uccl_2_15 =
     if lib.versionAtLeast python.pythonVersion "3.12" then
       fromWheel {
-        wheel = (pytorch_2_15 python314).uccl;
+        wheel = (pytorchFor null python314).uccl;
         dependencies = [
           final.intervaltree
           r_2_15.torch
@@ -149,15 +158,12 @@ let
       null;
 in
 {
-  inherit rocm-sdk;
-
-  triton_2_15 = r_2_15.triton;
-  torch_2_15 = r_2_15.torch;
-  torchvision_2_15 = r_2_15.torchvision;
-  torchaudio_2_15 = r_2_15.torchaudio;
-  apex_2_15 = r_2_15.apex;
-  uccl_2_15 = uccl_2_15;
-
+  inherit rocm-sdk uccl_2_15;
+}
+// lib.concatMapAttrs (
+  suffix: packages: lib.mapAttrs' (name: lib.nameValuePair "${name}_${suffix}") packages
+) releases
+// {
   inherit (r_2_15)
     triton
     torch

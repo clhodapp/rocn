@@ -6,7 +6,7 @@
 # build.
 {
   runCommand,
-  # The torch source (source.nix).
+  # The torch source (releases.nix).
   src,
   # torch's Python build environment.
   python,
