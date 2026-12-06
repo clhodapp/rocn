@@ -40,12 +40,24 @@ fourteen of TheRock that cover each of its 31 GPU targets once:
 The output of a package is the directories of its artifact, as the
 `build/artifacts` directory of a TheRock build holds them.
 
-TheRock's Python packages of ROCm, the `rocm` sdist and the `rocm-sdk-*`
-wheels, are the package `rocm-python-wheels`, built from the artifacts of
-every family. Its `forPython` function installs them for one Python of
-nixpkgs, and its `forPytorch` function builds the wheels of TheRock's
-`external-builds/pytorch` for one Python: triton, torch 2.15, torchvision,
-torchaudio, apex and UCCL (`pkgs/pytorch/README.md`).
+The Python packages, for Python 3.11 to 3.14:
+
+| Package | What it is |
+|---|---|
+| `rocm-python-wheels` | TheRock's `rocm` sdist and `rocm-sdk-*` wheels |
+| `rocm-python-wheels.forPython <python>` | those installed for a Python of nixpkgs |
+| `rocm-python-wheels.forPytorch { python = <python>; }` | the wheels of TheRock's `external-builds/pytorch`, below |
+
+| Wheel | Version |
+|---|---|
+| `triton` | 3.9.0 |
+| `torch` | 2.15.0 |
+| `torchvision` | 0.29.2 |
+| `torchaudio` | 2.11.1 |
+| `apex` | 1.15.0 |
+| `uccl` (experimental, `pkgs/pytorch/README.md`) | 0.1.1 |
+
+Not packaged yet: JAX (`external-builds/jax`), and torch 2.13 and 2.14.
 
 ## Binary cache
 
@@ -173,12 +185,6 @@ TheRock's CI sets it.
   store.
 - The installed scripts get `#!` lines naming interpreters in the store,
   as every nixpkgs package does.
-
-## Not built yet
-
-- JAX, which TheRock builds with `external-builds/jax`.
-- The wheels of `pkgs/pytorch` for Python 3.11, 3.12 and 3.13. They are
-  built for Python 3.14, and UCCL's wheel serves every Python.
 
 ## Moving to a new TheRock release
 
