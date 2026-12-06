@@ -1,0 +1,175 @@
+{
+  "version": 3,
+  "project": {
+    "name": "qg15vs5rrj6bs89m3zjbi05hr935z0a8-pytorch-hipified-source",
+    "version": ""
+  },
+  "definitionHash": "11ac1be6cd339badb04c6cb68ef7e0ca39db757845da4e683e750aff80359368",
+  "cmakeFlags": [],
+  "artifacts": [
+    {
+      "path": "git/https/github.com/ROCm/aotriton.git/7a6963a7265d2cf0fc48c6a63464386134d32483",
+      "git": {
+        "url": "https://github.com/ROCm/aotriton.git",
+        "rev": "7a6963a7265d2cf0fc48c6a63464386134d32483",
+        "submodules": true,
+        "leaveDotGit": false,
+        "commitObject": null
+      },
+      "hash": "sha256-z4hJ6uSmPseJx4CzLGZgZcC1gd+68NnxrZz7WwvD6nw="
+    },
+    {
+      "hash": "sha256-ChDuxuE+8Wtif6vtml8rphpiscZ/MnMF9OfkEqcLSuw=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-MhfcyAcVXkXbRi1+8kMfXd2g1yc7cA0FpnsnHOsSh6s=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-peJG9564BHXmkb+Thizq2Y3s2KSYz1O6BRb83A9Q3Bw=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-uEiAkPis/7y2tdaoVXGmgnoKKYH/t15aCye4fEprfdA=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/33/fd/8762f7ee3e4e4be6d1d846cffb4916dd9bb02b2f800d3603718a0efe494c/pybind11-3.1.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/33/fd/8762f7ee3e4e4be6d1d846cffb4916dd9bb02b2f800d3603718a0efe494c/pybind11-3.1.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-fdew2IMro8tjLDBpJt7RI0KSEbg2QbNdxcQa0tNPm+w=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-kSHiwf2zVSMklb4xlMjf6HzMLV3uRZR7eOaPSZeQ16c=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-oDwdrFT/4kvQ6EeLN6oZ2PiRhqnMyQ4qysiK2Anes7M=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/89/27/26e0ff3ad56081f0b33527ca308ff7ca75bbb6783013f63ba4f1f6cfa894/filelock-4.3.3-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/89/27/26e0ff3ad56081f0b33527ca308ff7ca75bbb6783013f63ba4f1f6cfa894/filelock-4.3.3-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-k7+yRZGVQGpRji9Iepu/Ad8kAXXzHgb1olKsZzTHu/A=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/94/80/1d27f7084b983b7cfd1fb35e65a38276d9eddfdcdabc0922bb26cf9521bc/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/94/80/1d27f7084b983b7cfd1fb35e65a38276d9eddfdcdabc0922bb26cf9521bc/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "hash": "sha256-cE2BkmXl0QZNkylo6e6F//IQPMx4wFuHjAaUO6J7hQc=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/99/61/522b973ba38987b22a4a71beaed2ea6ac9fd4f687baaa2bc9a45100625e0/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/99/61/522b973ba38987b22a4a71beaed2ea6ac9fd4f687baaa2bc9a45100625e0/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "hash": "sha256-/Z2040O96nlJwdqoxTKDnr86sAF2tDW1HNhSivHj0EU=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/b3/23/bbcf4ce35c6d19c4b124a988bb7826ce524725468c714e2c25509809cecc/pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/b3/23/bbcf4ce35c6d19c4b124a988bb7826ce524725468c714e2c25509809cecc/pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "hash": "sha256-gTg2EaCcG8Cwi3bg/Vgp18aCTGWyemruM52hM/QjPqI=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl"
+    },
+    {
+      "hash": "sha256-yhQLRdUyWpR4+IDjUUhPYv7xXzNkYuRJygwDyHPVicI=",
+      "mirrors": [],
+      "path": "https/files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl"
+    },
+    {
+      "path": "https/github.com/ROCm/aotriton/releases/download/0.14.50tp/aotriton-0.14.50tp-images-amd-gfx115x.tar.gz",
+      "url": "https://github.com/ROCm/aotriton/releases/download/0.14.50tp/aotriton-0.14.50tp-images-amd-gfx115x.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-5L2nb9aFenM817Sz65zLIcD0e1Zc4wR3emG7sT0SrW4="
+    },
+    {
+      "path": "https/github.com/ROCm/aotriton/releases/download/0.14.50tp/aotriton-0.14.50tp-images-amd-gfx120x.tar.gz",
+      "url": "https://github.com/ROCm/aotriton/releases/download/0.14.50tp/aotriton-0.14.50tp-images-amd-gfx120x.tar.gz",
+      "mirrors": [],
+      "hash": "sha256-8XNnHMURKJfhNPHSCb1vVy7NUH9NaNyEy28Htn4T6FE="
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/89/27/26e0ff3ad56081f0b33527ca308ff7ca75bbb6783013f63ba4f1f6cfa894/filelock-4.3.3-py3-none-any.whl#sha256=a03c1dac54ffe24bd0e8478b37aa19d8f89186a9ccc90e2acac88ad809deb3b3\">filelock-4.3.3-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/filelock/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl#sha256=9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7\">iniconfig-2.3.1-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/iniconfig/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/99/61/522b973ba38987b22a4a71beaed2ea6ac9fd4f687baaa2bc9a45100625e0/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507\">numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/numpy/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl#sha256=81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2\">packaging-26.4-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/packaging/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/b3/23/bbcf4ce35c6d19c4b124a988bb7826ce524725468c714e2c25509809cecc/pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl#sha256=fd9db4e343bdea7949c1daa8c532839ebf3ab00176b435b51cd8528af1e3d045\">pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/pandas/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/pip/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl#sha256=7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec\">pluggy-1.7.0-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/pluggy/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/33/fd/8762f7ee3e4e4be6d1d846cffb4916dd9bb02b2f800d3603718a0efe494c/pybind11-3.1.0-py3-none-any.whl#sha256=b8488090f8acffbcb6b5d6a85571a6827a0a2981ffb75e5a0b27b87c4a6b7dd0\">pybind11-3.1.0-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/pybind11/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl#sha256=a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c\">python_dateutil-4.0.0-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/python-dateutil/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/94/80/1d27f7084b983b7cfd1fb35e65a38276d9eddfdcdabc0922bb26cf9521bc/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl#sha256=93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0\">pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/pyyaml/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl#sha256=ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2\">setuptools-84.2.1-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/setuptools/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl#sha256=0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec\">tzdata-2026.6-py2.py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/tzdata/index.html"
+    },
+    {
+      "contents": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.0\">\n  </head>\n  <body>\n    <a href=\"https://files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl#sha256=3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab\">wheel-0.48.0-py3-none-any.whl</a><br/>\n  </body>\n</html>\n",
+      "path": "https/pypi.org/simple/wheel/index.html"
+    }
+  ],
+  "dependencies": [],
+  "gitCheckouts": [
+    {
+      "url": "https://github.com/ROCm/aotriton.git",
+      "ref": "7a6963a7265d2cf0fc48c6a63464386134d32483",
+      "artifact": "git/https/github.com/ROCm/aotriton.git/7a6963a7265d2cf0fc48c6a63464386134d32483"
+    }
+  ],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "command": [
+    "bash",
+    "/nix/store/jkdx1ia78s12cpvdaf8zbhwis2q00jzh-build-torch.sh"
+  ],
+  "contentHash": "sha256:5fd049e6bd0cdffd9e4ae6a321bc22a675304d31f5252a2f5822a6c9348c5c7a"
+}
