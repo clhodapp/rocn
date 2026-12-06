@@ -61,6 +61,14 @@ nixpkgs wrapper supplies what the clang configuration file of
 `pkgs/prebuilt.sh` supplies to the artifact builds: the glibc headers,
 the C++ headers, the dynamic linker and the run paths.
 
+The C++ headers, startup files and libgcc are those of GCC 13.3
+(`pkgs/gcc-prefix`), as for the artifacts; the shared libstdc++ at run
+time is that of nixpkgs. The headers of nixpkgs' GCC 16 clash with HIP's
+`__noinline__` in a plain C++ file that includes HIP headers, which
+hipified projects have many of. The stdenv moves to nixpkgs' GCC once
+builds of such projects pass with its headers; that move rebuilds no
+artifact.
+
 The stdenv also:
 
 - puts `<family>.rocm` in the build inputs, so CMake finds `hip`,
@@ -86,20 +94,10 @@ they are now. The packages:
   first use;
 - give `uccl` rdma-core's `libibverbs`, which it opens with `dlopen`.
 
+Each torch release of TheRock is `torch_<major>_<minor>`: `torch_2_15`,
+`torch_2_14` and `torch_2_13`, each with its triton and companions
+(`torchvision_2_15` and the others). `torch` and the companions without a
+suffix are `torch_2_15` and its companions.
+
 The JAX packages of TheRock's `external-builds/jax` go in the same
 overlay.
-
-## Open questions
-
-- **The C++ headers of the stdenv.** ROCn's artifacts compile against
-  the headers of GCC 13.3, as TheRock does, and link the newer libstdc++
-  of nixpkgs at run time. The stdenv can give consumer code the headers
-  of GCC 13.3, which match the artifacts, or those of the GCC of ROCn's
-  nixpkgs, which match the libstdc++ the programs load. The design
-  proposes the GCC of ROCn's nixpkgs: the C++ headers of ROCm's public
-  interfaces build with either, and GCC 13.3 is there to match TheRock's
-  build, not its consumers.
-- **Torch releases.** TheRock 10.2.0 also builds torch 2.13 and 2.14.
-  The design proposes `torch` for 2.15 and `torch_2_14` and `torch_2_13`
-  beside it, as nixpkgs names versions, each with its matching triton
-  and companions.
