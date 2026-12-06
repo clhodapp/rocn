@@ -1,9 +1,14 @@
 # Tech stack
 
 - **caisson** composes the flake (`flake.nix`, `configs/`). The package
-  overlay `pkg-overlays/default` adds the scope `pkgs.rocn`, which
-  `pkgs/default.nix` builds from `sources/therock.json` and
-  `sources/BUILD_TOPOLOGY.toml` at evaluation time.
+  overlay `pkg-overlays/consumer-nixpkgs` adds the scope `pkgs.rocn`,
+  which `pkgs/default.nix` builds from `sources/therock.json` and
+  `sources/BUILD_TOPOLOGY.toml` at evaluation time, on the package set
+  the overlay is applied to. The package config
+  `configs/nixpkgs/default` applies it on the nixpkgs pin. The package
+  overlay `pkg-overlays/default` takes `pkgs.rocn` from that package
+  config's sets (`closure-lib.caisson.nixpkgs.pkgSets.default`), so a
+  consumer that applies it gets the packages of the binary cache.
 - **The nix-purifiers library** (`purifier`) fetches the git entries of
   `sources/therock.json` (`fetchEntry`).
 - **cmake-purifier** builds each artifact with `buildCMakeProject` from

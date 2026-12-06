@@ -68,6 +68,15 @@ nix.settings = {
 };
 ```
 
+The flake has two package overlays, each adding the scope `pkgs.rocn`:
+
+- `overlays.default` takes the packages from ROCn's pinned nixpkgs
+  (nixos-26.11), whatever nixpkgs it is applied to. Its packages are those
+  of the flake's `packages` output and of the cache.
+- `overlays.consumer-nixpkgs` builds the packages on the nixpkgs it is
+  applied to. They are not in the cache, and a change to that nixpkgs
+  rebuilds them.
+
 The cache holds the artifacts built once for every family, and the
 `gfx120X`, `gfx115X` and `gfx103X` families. The other families are built
 from source until they are published.
