@@ -176,9 +176,9 @@ TheRock's CI sets it.
 
 ## Not built yet
 
-- The JAX build of TheRock, under `external-builds/jax`.
-- The PyTorch wheels for Pythons 3.11 to 3.13; those of Python 3.14 are
-  built.
+- JAX, which TheRock builds with `external-builds/jax`.
+- The wheels of `pkgs/pytorch` for Python 3.11, 3.12 and 3.13. They are
+  built for Python 3.14, and UCCL's wheel serves every Python.
 
 ## Moving to a new TheRock release
 
