@@ -2,10 +2,11 @@
 #
 # A Python package-set overlay, for `python.override { packageOverrides }`
 # or `pythonPackagesExtensions`: TheRock's Python packages of ROCm and the
-# wheels of its external-builds/pytorch, as Python packages of the set it
-# is applied to. Each package installs the wheel that
-# rocm-python-wheels.forPytorch builds for the set's Python, and takes its
-# Python dependencies from the set.
+# wheels of its external-builds/pytorch and external-builds/jax, as Python
+# packages of the set it is applied to. Each package installs the wheel
+# that rocm-python-wheels.forPytorch or forJax builds for the set's
+# Python, and takes its Python dependencies from the set. jax and jaxlib
+# are the wheels of PyPI, which TheRock installs.
 #
 # Each torch release is torch_<major>_<minor>, with its triton and
 # companions under the same suffix; the names without a suffix are those
@@ -13,6 +14,8 @@
 {
   lib,
   stdenv,
+  fetchurl,
+  autoPatchelfHook,
   patchelf,
   rdma-core,
   python314,
@@ -32,20 +35,25 @@ let
     {
       wheel,
       pname ? wheel.pname,
+      version ? wheel.version,
+      # The wheel's file name, for a derivation that holds several.
+      wheelName ? "*.whl",
       dependencies ? [ ],
       ...
     }@args:
     final.buildPythonPackage (
-      removeAttrs args [ "wheel" ]
+      removeAttrs args [
+        "wheel"
+        "wheelName"
+      ]
       // {
-        inherit pname dependencies;
-        inherit (wheel) version;
+        inherit pname version dependencies;
         format = "wheel";
         src = wheel;
         unpackPhase = ''
           runHook preUnpack
           mkdir dist
-          cp "$src"/*.whl dist/
+          cp "$src"/${wheelName} dist/
           runHook postUnpack
         '';
         sourceRoot = ".";
@@ -156,10 +164,78 @@ let
       }
     else
       null;
+
+  # The JAX wheels of TheRock 10.2.0, for Python 3.12 and later, which
+  # JAX 0.11 supports.
+  hasJax = lib.versionAtLeast python.pythonVersion "3.12";
+  jaxRocm = wheels.forJax {
+    inherit python;
+    rocmArch = targets;
+  };
+  pythonTag = "cp${lib.replaceStrings [ "." ] [ "" ] python.pythonVersion}";
+  jaxlibWheels = {
+    cp312 = {
+      url = "https://files.pythonhosted.org/packages/51/d2/07c3ea737d65b328b00377462e0e5dc8993a8a88d2a8a89e1c42038a4e53/jaxlib-0.11.2-cp312-cp312-manylinux_2_27_x86_64.whl";
+      sha256 = "6338a1f0956f60d02529404ac33a8070015a52635cdb6bbb15d0d199757077bb";
+    };
+    cp313 = {
+      url = "https://files.pythonhosted.org/packages/24/ec/014b428c3a05837643768d08aeb8fb1289d119d3f9f6fba479dffae05dbc/jaxlib-0.11.2-cp313-cp313-manylinux_2_27_x86_64.whl";
+      sha256 = "5f3cac8d7030c1f80a182025d7171ea3b1245162a710f6e58d25ee3fe1748aac";
+    };
+    cp314 = {
+      url = "https://files.pythonhosted.org/packages/35/2e/85156ae0a42292ef8e648c503437c65e434f6c4370f44e7fe5d4f845e6da/jaxlib-0.11.2-cp314-cp314-manylinux_2_27_x86_64.whl";
+      sha256 = "1f31d8a6b1fb13181ff1807757506d10f6e7cba6b2707f7f80f73b853cb2ff22";
+    };
+  };
+  jax = rec {
+    jaxlib = final.buildPythonPackage {
+      pname = "jaxlib";
+      version = "0.11.2";
+      format = "wheel";
+      src = fetchurl jaxlibWheels.${pythonTag};
+      nativeBuildInputs = [ autoPatchelfHook ];
+      buildInputs = [ stdenv.cc.cc.lib ];
+      dependencies = with final; [
+        scipy
+        numpy
+        ml-dtypes
+      ];
+    };
+    jax-rocm10-pjrt = fromWheel {
+      wheel = jaxRocm;
+      pname = "jax-rocm10-pjrt";
+      wheelName = "jax_rocm10_pjrt-*.whl";
+    };
+    jax-rocm10-plugin = fromWheel {
+      wheel = jaxRocm;
+      pname = "jax-rocm10-plugin";
+      wheelName = "jax_rocm10_plugin-*.whl";
+      dependencies = [ jax-rocm10-pjrt ];
+    };
+    jax = final.buildPythonPackage {
+      pname = "jax";
+      version = "0.11.2";
+      format = "wheel";
+      src = fetchurl {
+        url = "https://files.pythonhosted.org/packages/ca/87/0c0ca8433e1135f6d1acd355cff21f31c3d433d937d6547aa545c8b060b8/jax-0.11.2-py3-none-any.whl";
+        sha256 = "59e7ed9bd9ace049f4856752fe580c890e0164e1c023f40fadac386408daad66";
+      };
+      dependencies = with final; [
+        jaxlib
+        ml-dtypes
+        numpy
+        opt-einsum
+        scipy
+      ];
+    };
+  };
 in
 {
   inherit rocm-sdk uccl_2_15;
 }
+# The names of an overlay cannot depend on the set it is applied to, so
+# for a Python without JAX the JAX packages are null.
+// lib.mapAttrs (_: package: if hasJax then package else null) jax
 // lib.concatMapAttrs (
   suffix: packages: lib.mapAttrs' (name: lib.nameValuePair "${name}_${suffix}") packages
 ) releases

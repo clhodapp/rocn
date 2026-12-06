@@ -491,6 +491,17 @@ let
             sourcesDir = ../sources;
             locksDir = ../locks;
           };
+        # TheRock's external-builds/jax wheels for a Python of nixpkgs,
+        # against these packages (pkgs/jax), for the targets `rocmArch`
+        # lists.
+        forJax =
+          { python, rocmArch }:
+          callPackage ./jax {
+            inherit (toolchain) stdenv mkShell cmake-purifier;
+            inherit python rocmArch;
+            rocmSdk = sdkFor python;
+            lockDir = ../locks/cmake;
+          };
       };
     });
   # The packages a consumer builds on, for the families named by their
