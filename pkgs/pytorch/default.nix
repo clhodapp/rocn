@@ -142,7 +142,11 @@ let
     let
       src = sources.${pname};
       buildPython = buildEnv "pytorch${suffix}";
-      version = "${lib.fileContents "${src}/version.txt"}+rocm10.2.0";
+      # On a release branch, TheRock strips the trailing a0 that
+      # torchvision's and torchaudio's version.txt can keep
+      # (strip_legacy_a0 in build_prod_wheels.py).
+      base = lib.fileContents "${src}/version.txt";
+      version = "${if pname == "apex" then base else lib.removeSuffix "a0" base}+rocm10.2.0";
     in
     wheel (
       {
