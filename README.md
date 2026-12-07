@@ -46,31 +46,6 @@ differ in the nixpkgs those packages are built against.
   you apply it to. The cache does not have these builds, so they build
   from source, and every change to your nixpkgs rebuilds them.
 
-### What the `hipStdenv` contains
-
-With `overlays.default`, `rocn.<family>.hipStdenv` is the stdenv of ROCn's
-pinned nixpkgs with TheRock's clang in place of the compiler. Everything a
-build gets from the stdenv comes from the pin, not only the ROCm parts:
-bash, coreutils, make, patchelf, the compiler and linker wrappers, and
-glibc, which builds link against and whose dynamic linker they use. The
-inputs you add to a derivation come from wherever you take them:
-
-| Part | Comes from |
-|---|---|
-| The stdenv: shell, tools, wrappers, glibc | ROCn's nixpkgs pin (nixos-26.11) |
-| clang and the LLVM tools | TheRock, built by ROCn |
-| The C++ headers, startup files and libgcc | GCC 13.3, from ROCn's `nixpkgs-gcc13` input (nixos-24.11) |
-| The `buildInputs` you list | The nixpkgs you take them from |
-
-In `rocn.gfx120X.hipStdenv.mkDerivation { buildInputs = [ pkgs.zlib ]; }`,
-`zlib` comes from your `pkgs`. That works when your nixpkgs has the glibc
-of nixos-26.11 or an older one. With a newer glibc, a library from your
-nixpkgs can need glibc symbols that the pinned glibc lacks, and the link
-or the program's start fails. To build on one nixpkgs throughout, take
-the inputs from ROCn's pin (`rocn.inputs.nixpkgs`), whose packages
-cache.nixos.org serves, or apply `overlays.consumer-nixpkgs`, which
-builds ROCn from source on your nixpkgs.
-
 ## Packages
 
 Each TheRock artifact (`BUILD_TOPOLOGY.toml` in TheRock) is a package. An
@@ -151,6 +126,31 @@ For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 ```nix
 (python313.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.jax ps.jax-rocm10-plugin ])
 ```
+
+### What the `hipStdenv` contains
+
+With `overlays.default`, `rocn.<family>.hipStdenv` is the stdenv of ROCn's
+pinned nixpkgs with TheRock's clang in place of the compiler. Everything a
+build gets from the stdenv comes from the pin, not only the ROCm parts:
+bash, coreutils, make, patchelf, the compiler and linker wrappers, and
+glibc, which builds link against and whose dynamic linker they use. The
+inputs you add to a derivation come from wherever you take them:
+
+| Part | Comes from |
+|---|---|
+| The stdenv: shell, tools, wrappers, glibc | ROCn's nixpkgs pin (nixos-26.11) |
+| clang and the LLVM tools | TheRock, built by ROCn |
+| The C++ headers, startup files and libgcc | GCC 13.3, from ROCn's `nixpkgs-gcc13` input (nixos-24.11) |
+| The `buildInputs` you list | The nixpkgs you take them from |
+
+In `rocn.gfx120X.hipStdenv.mkDerivation { buildInputs = [ pkgs.zlib ]; }`,
+`zlib` comes from your `pkgs`. That works when your nixpkgs has the glibc
+of nixos-26.11 or an older one. With a newer glibc, a library from your
+nixpkgs can need glibc symbols that the pinned glibc lacks, and the link
+or the program's start fails. To build on one nixpkgs throughout, take
+the inputs from ROCn's pin (`rocn.inputs.nixpkgs`), whose packages
+cache.nixos.org serves, or apply `overlays.consumer-nixpkgs`, which
+builds ROCn from source on your nixpkgs.
 
 ## ROCn build details
 
