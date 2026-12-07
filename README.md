@@ -6,6 +6,71 @@ sources and settings as upstream TheRock. Each TheRock artifact is a
 separate Nix package, built against the Nix packages of the artifacts it
 depends on.
 
+## Binary cache
+
+ROCn's builds are published to a binary cache at
+`https://nix-cache.clhodapp.dev`, signed with this key:
+
+```
+nix-cache.clhodapp.dev-1:XV9+Oon4syQ1T63EtZgjcF+FcAQkOLr78BuY88n9pDM=
+```
+
+The flake's `nixConfig` names the cache, so Nix offers to use it when you
+build from the flake. To use it from a NixOS configuration instead:
+
+```nix
+nix.settings = {
+  extra-substituters = [ "https://nix-cache.clhodapp.dev" ];
+  extra-trusted-public-keys = [
+    "nix-cache.clhodapp.dev-1:XV9+Oon4syQ1T63EtZgjcF+FcAQkOLr78BuY88n9pDM="
+  ];
+};
+```
+
+The cache holds the artifacts built once for every family, and the
+`gfx120X`, `gfx115X` and `gfx103X` families. The other families are built
+from source until they are published.
+
+## Overlays
+
+The flake has two overlays. Each one adds the attribute `pkgs.rocn`,
+which holds the packages that the Packages section describes. They
+differ in the nixpkgs those packages are built against.
+
+- `overlays.default` builds the ROCn packages against the nixpkgs that
+  ROCn pins (nixos-26.11), not against the nixpkgs you apply the overlay
+  to. Everything under `pkgs.rocn` comes from that pin. These are the same
+  derivations as the flake's `packages` output, so the binary cache has
+  them.
+- `overlays.consumer-nixpkgs` builds the ROCn packages against the nixpkgs
+  you apply it to. The cache does not have these builds, so they build
+  from source, and every change to your nixpkgs rebuilds them.
+
+### What the `hipStdenv` contains
+
+With `overlays.default`, `rocn.<family>.hipStdenv` is the stdenv of ROCn's
+pinned nixpkgs with TheRock's clang in place of the compiler. Everything a
+build gets from the stdenv comes from the pin, not only the ROCm parts:
+bash, coreutils, make, patchelf, the compiler and linker wrappers, and
+glibc, which builds link against and whose dynamic linker they use. The
+inputs you add to a derivation come from wherever you take them:
+
+| Part | Comes from |
+|---|---|
+| The stdenv: shell, tools, wrappers, glibc | ROCn's nixpkgs pin (nixos-26.11) |
+| clang and the LLVM tools | TheRock, built by ROCn |
+| The C++ headers, startup files and libgcc | GCC 13.3, from ROCn's `nixpkgs-gcc13` input (nixos-24.11) |
+| The `buildInputs` you list | The nixpkgs you take them from |
+
+In `rocn.gfx120X.hipStdenv.mkDerivation { buildInputs = [ pkgs.zlib ]; }`,
+`zlib` comes from your `pkgs`. That works when your nixpkgs has the glibc
+of nixos-26.11 or an older one. With a newer glibc, a library from your
+nixpkgs can need glibc symbols that the pinned glibc lacks, and the link
+or the program's start fails. To build on one nixpkgs throughout, take
+the inputs from ROCn's pin (`rocn.inputs.nixpkgs`), whose packages
+cache.nixos.org serves, or apply `overlays.consumer-nixpkgs`, which
+builds ROCn from source on your nixpkgs.
+
 ## Packages
 
 Each TheRock artifact (`BUILD_TOPOLOGY.toml` in TheRock) is a package. An
@@ -86,69 +151,6 @@ For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 ```nix
 (python313.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.jax ps.jax-rocm10-plugin ])
 ```
-
-## Binary cache
-
-ROCn's builds are published to a binary cache at
-`https://nix-cache.clhodapp.dev`, signed with this key:
-
-```
-nix-cache.clhodapp.dev-1:XV9+Oon4syQ1T63EtZgjcF+FcAQkOLr78BuY88n9pDM=
-```
-
-The flake's `nixConfig` names the cache, so Nix offers to use it when you
-build from the flake. To use it from a NixOS configuration instead:
-
-```nix
-nix.settings = {
-  extra-substituters = [ "https://nix-cache.clhodapp.dev" ];
-  extra-trusted-public-keys = [
-    "nix-cache.clhodapp.dev-1:XV9+Oon4syQ1T63EtZgjcF+FcAQkOLr78BuY88n9pDM="
-  ];
-};
-```
-
-The flake has two overlays. Each one adds the attribute `pkgs.rocn`, which
-holds the packages described above. They differ in the nixpkgs those
-packages are built against.
-
-- `overlays.default` builds the ROCn packages against the nixpkgs that
-  ROCn pins (nixos-26.11), not against the nixpkgs you apply the overlay
-  to. Everything under `pkgs.rocn` comes from that pin. These are the same
-  derivations as the flake's `packages` output, so the binary cache has
-  them.
-- `overlays.consumer-nixpkgs` builds the ROCn packages against the nixpkgs
-  you apply it to. The cache does not have these builds, so they build
-  from source, and every change to your nixpkgs rebuilds them.
-
-### What the `hipStdenv` contains
-
-With `overlays.default`, `rocn.<family>.hipStdenv` is the stdenv of ROCn's
-pinned nixpkgs with TheRock's clang in place of the compiler. Everything a
-build gets from the stdenv comes from the pin, not only the ROCm parts:
-bash, coreutils, make, patchelf, the compiler and linker wrappers, and
-glibc, which builds link against and whose dynamic linker they use. The
-inputs you add to a derivation come from wherever you take them:
-
-| Part | Comes from |
-|---|---|
-| The stdenv: shell, tools, wrappers, glibc | ROCn's nixpkgs pin (nixos-26.11) |
-| clang and the LLVM tools | TheRock, built by ROCn |
-| The C++ headers, startup files and libgcc | GCC 13.3, from ROCn's `nixpkgs-gcc13` input (nixos-24.11) |
-| The `buildInputs` you list | The nixpkgs you take them from |
-
-In `rocn.gfx120X.hipStdenv.mkDerivation { buildInputs = [ pkgs.zlib ]; }`,
-`zlib` comes from your `pkgs`. That works when your nixpkgs has the glibc
-of nixos-26.11 or an older one. With a newer glibc, a library from your
-nixpkgs can need glibc symbols that the pinned glibc lacks, and the link
-or the program's start fails. To build on one nixpkgs throughout, take
-the inputs from ROCn's pin (`rocn.inputs.nixpkgs`), whose packages
-cache.nixos.org serves, or apply `overlays.consumer-nixpkgs`, which
-builds ROCn from source on your nixpkgs.
-
-The cache holds the artifacts built once for every family, and the
-`gfx120X`, `gfx115X` and `gfx103X` families. The other families are built
-from source until they are published.
 
 ## ROCn build details
 
