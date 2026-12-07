@@ -121,7 +121,7 @@ packages are built against.
   you apply it to. The cache does not have these builds, so they build
   from source, and every change to your nixpkgs rebuilds them.
 
-### What a `hipStdenv` build takes from where
+### What the `hipStdenv` contains
 
 With `overlays.default`, `rocn.<family>.hipStdenv` is the stdenv of ROCn's
 pinned nixpkgs with TheRock's clang in place of the compiler. Everything a
