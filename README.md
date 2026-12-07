@@ -62,7 +62,12 @@ The Python packages, for Python 3.11 to 3.14:
 | `rocm-python-wheels.forPython <python>` | those installed for a Python of nixpkgs |
 | `rocm-python-wheels.forPytorch { python = <python>; }` | the wheels of TheRock's `external-builds/pytorch`, below |
 
-| Wheel | `_2_15`, and no suffix | `_2_14` | `_2_13` |
+TheRock builds three torch releases. The packages of each carry the
+release as a suffix: `torch_2_14` is torch 2.14, `torchvision_2_14` the
+torchvision built against it, and so on. The packages without a suffix,
+`torch`, `torchvision` and the others, are the torch 2.15 set.
+
+| Package | torch 2.15: `torch`, `torch_2_15` | torch 2.14: `torch_2_14` | torch 2.13: `torch_2_13` |
 |---|---|---|---|
 | `torch` | 2.15.0 | 2.14.0 | 2.13.0 |
 | `triton` | 3.9.0 | 3.9.0 | 3.9.0 |
