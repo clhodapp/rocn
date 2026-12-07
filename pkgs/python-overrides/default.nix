@@ -61,6 +61,12 @@ let
         # TheRock strips them; they are installed as built.
         dontStrip = true;
         dontPatchELF = true;
+        # A dependency on the Python ninja package (apex has one) brings
+        # ninja's setup hook, which would run ninja in place of the
+        # wheel's build, install and check phases.
+        dontUseNinjaBuild = true;
+        dontUseNinjaInstall = true;
+        dontUseNinjaCheck = true;
       }
     );
 
