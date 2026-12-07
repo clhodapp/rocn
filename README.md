@@ -71,7 +71,16 @@ The Python packages, for Python 3.11 to 3.14:
 | `apex` | 1.15.0 | 1.14.0 | 1.13.0 |
 | `uccl` (experimental, `pkgs/pytorch/README.md`) | 0.1.1 | | |
 
-Not packaged yet: JAX (`external-builds/jax`).
+For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
+
+| Package | What it is |
+|---|---|
+| `jax-rocm10-plugin`, `jax-rocm10-pjrt` | the wheels of TheRock's `external-builds/jax` (`rocm-python-wheels.forJax`) |
+| `jax`, `jaxlib` | JAX's wheels from PyPI |
+
+```nix
+(python313.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.jax ps.jax-rocm10-plugin ])
+```
 
 ## Binary cache
 
@@ -94,14 +103,18 @@ nix.settings = {
 };
 ```
 
-The flake has two package overlays, each adding the scope `pkgs.rocn`:
+The flake has two overlays. Each one adds the attribute `pkgs.rocn`, which
+holds the packages described above. They differ in the nixpkgs those
+packages are built against.
 
-- `overlays.default` takes the packages from ROCn's pinned nixpkgs
-  (nixos-26.11), whatever nixpkgs it is applied to. Its packages are those
-  of the flake's `packages` output and of the cache.
-- `overlays.consumer-nixpkgs` builds the packages on the nixpkgs it is
-  applied to. They are not in the cache, and a change to that nixpkgs
-  rebuilds them.
+- `overlays.default` builds the ROCn packages against the nixpkgs that
+  ROCn pins (nixos-26.11), not against the nixpkgs you apply the overlay
+  to. The compilers and libraries under `pkgs.rocn` come from that pin.
+  These are the same derivations as the flake's `packages` output, so the
+  binary cache has them.
+- `overlays.consumer-nixpkgs` builds the ROCn packages against the nixpkgs
+  you apply it to. The cache does not have these builds, so they build
+  from source, and every change to your nixpkgs rebuilds them.
 
 The cache holds the artifacts built once for every family, and the
 `gfx120X`, `gfx115X` and `gfx103X` families. The other families are built

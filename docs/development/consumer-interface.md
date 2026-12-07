@@ -101,5 +101,8 @@ Each torch release of TheRock is `torch_<major>_<minor>`: `torch_2_15`,
 (`torchvision_2_15` and the others). `torch` and the companions without a
 suffix are `torch_2_15` and its companions.
 
-The JAX packages of TheRock's `external-builds/jax` go in the same
-overlay.
+For Python 3.12 and later, the overlay has `jax-rocm10-plugin` and
+`jax-rocm10-pjrt`, the wheels of TheRock's `external-builds/jax`, with
+`jax` and `jaxlib` from PyPI at the version they build against. For an
+older Python the four attributes are null, since an overlay's attribute
+names cannot depend on the set it is applied to.
