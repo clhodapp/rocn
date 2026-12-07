@@ -205,43 +205,51 @@ TheRock's CI sets it.
 - ROCn does not build `wsl-rocdxg`, the ROCm driver for Linux under WSL
   on Windows. TheRock builds it on Windows, with the include files of
   Microsoft's Windows SDK.
-- An artifact builds on the artifacts it depends on, which TheRock takes
-  as prebuilt, as its CI does for the artifacts of earlier stages. Each
-  artifact is flattened into `build/dist/rocm`, as its artifact target
-  does in a TheRock build. A dependency of the same build stage also
-  brings the rest of its stage directories (the `stage` output,
-  `pkgs/stage-rest.py`), which TheRock builds in one tree.
-- TheRock's CI builds the Python bindings for CPython 3.10 to 3.14;
-  nixpkgs has no 3.10.
-- TheRock downloads the sources of `libcap` while it builds, and a script
-  among them names `/bin/bash`, which the sandbox does not have
-  (`patches/compiler-runtime/libcap-script-bash.patch`).
-- The packaging of the OpenCL runtime and RDC's configure read
-  `/etc/os-release`, which the sandbox does not have
-  (`patches/compiler-runtime/core-ocl/opencl-packaging-os-release.patch`,
-  `patches/dctools-core/rdc/rdc-os-release.patch`).
-  A patch in `patches/<stage>/<artifact>/` changes the source of that
-  artifact alone.
-- rocprofiler-systems' test helper takes a build tree under the temporary
-  directory, where every Nix build is, for its extracted test package
-  (`patches/profiler-apps/rocprofiler-systems/rocprofsys-tests-temp-dir.patch`).
-- TheRock's clang has no Nix wrapper, so a configuration file beside it
-  names the glibc and the GCC 13 headers of `pkgs/gcc-prefix`, for each
-  target name clang looks it up by, and the run paths of the libraries
-  of nixpkgs. The shared libstdc++ is that of nixpkgs. After the install,
-  the run paths into the build directory are removed.
-- The compiler wrapper of nixpkgs adds no hardening flags, and stdenv does
-  not replace the `config.guess` files of the sources, as TheRock's CI
-  compiler and sources do neither.
-- As in other nixpkgs builds, the `/usr` and `/opt` paths in the CMake
-  files read `/var/empty`, so the build compiles in no fallback to a ROCm
-  or a library installed on the host. In a merged ROCm tree such as the
-  `rocm-hip` package (`pkgs/rocm-tree.nix`), the CMake fallbacks name the
-  tree, and `hipcc` and `hipconfig` default `ROCM_PATH` to it.
+- Each artifact is a separate Nix build. The artifacts it depends on
+  enter that build prebuilt, the way TheRock's CI takes the artifacts of
+  earlier stages. Each artifact is flattened into `build/dist/rocm`,
+  matching what its artifact target does in a TheRock build. TheRock
+  builds a whole stage in one tree. A dependency from the same build
+  stage therefore also supplies the rest of its stage directories, in
+  the `stage` output that `pkgs/stage-rest.py` writes. A patch in
+  `patches/<stage>/<artifact>/` changes the source of that artifact
+  alone.
+- TheRock's CI builds the Python bindings for CPython 3.10 to 3.14.
+  ROCn builds them for 3.11 to 3.14, the versions that nixpkgs packages.
+- TheRock's clang runs outside the Nix compiler wrapper. ROCn writes a
+  configuration file beside clang for each target name that clang looks
+  the file up by. The file names the glibc and the GCC 13 headers of
+  `pkgs/gcc-prefix`, along with the run paths of the nixpkgs libraries.
+  The shared libstdc++ comes from nixpkgs. After the install, the run
+  paths into the build directory are removed.
+- Hardening is turned off in the nixpkgs compiler wrapper. The compiles
+  then get the same flags as under TheRock's CI compiler.
+- stdenv leaves the `config.guess` files of the sources in the form that
+  TheRock's CI builds them with.
 - CMake carries the nixpkgs patches that keep its searches inside the
   store.
-- The installed scripts get `#!` lines naming interpreters in the store,
-  as every nixpkgs package does.
+- The `/usr` and `/opt` paths in the CMake files read `/var/empty`, as
+  in other nixpkgs builds. The build's fallback paths for a ROCm or a
+  library installed on the host therefore lead to an empty directory.
+  In a merged ROCm tree such as the `rocm-hip` package
+  (`pkgs/rocm-tree.nix`), the CMake fallbacks name the tree itself.
+  `hipcc` and `hipconfig` in that tree default `ROCM_PATH` to it.
+- The `#!` lines of the installed scripts name interpreters in the
+  store, like those of any nixpkgs package.
+- TheRock downloads the sources of `libcap` during the build. One of
+  their scripts names `/bin/bash`, a path outside the Nix build sandbox.
+  `patches/compiler-runtime/libcap-script-bash.patch` points the libcap
+  scripts at the bash that patches the sources.
+- The packaging of the OpenCL runtime and the configure of RDC both read
+  `/etc/os-release`, a file outside the sandbox. Two patches make each
+  read it only where it exists
+  (`patches/compiler-runtime/core-ocl/opencl-packaging-os-release.patch`,
+  `patches/dctools-core/rdc/rdc-os-release.patch`).
+- rocprofiler-systems' test helper treats a build tree under the
+  temporary directory as its extracted test package. Every Nix build
+  tree sits under the temporary directory.
+  `patches/profiler-apps/rocprofiler-systems/rocprofsys-tests-temp-dir.patch`
+  makes the helper recognize the package by its directory name alone.
 
 ## Moving to a new TheRock release
 
