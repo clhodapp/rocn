@@ -200,7 +200,7 @@ uses (libdrm, numactl, elfutils and others) from the sources TheRock names,
 into `lib/rocm_sysdeps`. The package version is that of the release, as
 TheRock's CI sets it.
 
-## Differences from TheRock's build
+## Notable differences from TheRock's build
 
 - ROCn does not build `wsl-rocdxg`, the ROCm driver for Linux under WSL
   on Windows. TheRock builds it on Windows, with the include files of
