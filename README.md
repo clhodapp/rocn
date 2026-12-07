@@ -205,15 +205,20 @@ TheRock's CI sets it.
 - ROCn does not build `wsl-rocdxg`, the ROCm driver for Linux under WSL
   on Windows. TheRock builds it on Windows, with the include files of
   Microsoft's Windows SDK.
-- Each artifact is a separate Nix build. The artifacts it depends on
-  enter that build prebuilt, the way TheRock's CI takes the artifacts of
-  earlier stages. Each artifact is flattened into `build/dist/rocm`,
-  matching what its artifact target does in a TheRock build. TheRock
-  builds a whole stage in one tree. A dependency from the same build
-  stage therefore also supplies the rest of its stage directories, in
-  the `stage` output that `pkgs/stage-rest.py` writes. A patch in
-  `patches/<stage>/<artifact>/` changes the source of that artifact
-  alone.
+- ROCn builds each artifact in a separate Nix derivation. The artifacts
+  it depends on are built by other derivations first. Before the
+  configure, `pkgs/prebuilt.sh` copies their outputs into the build
+  tree, the way TheRock's CI hands each build stage the artifacts of
+  earlier stages.
+- In a TheRock build, the target of an artifact also flattens it into
+  `build/dist/rocm`, where later sub-projects find it through
+  `ROCM_PATH`. ROCn builds one artifact at a time, so `prebuilt.sh`
+  flattens each dependency there with TheRock's `fileset_tool.py`.
+- TheRock builds a whole stage in one tree. A dependency from the same
+  stage therefore also brings the rest of that stage's directories, from
+  the `stage` output that `pkgs/stage-rest.py` writes.
+- A patch in `patches/<stage>/<artifact>/` changes the source of that
+  artifact alone.
 - TheRock's CI builds the Python bindings for CPython 3.10 to 3.14.
   ROCn builds them for 3.11 to 3.14, the versions that nixpkgs packages.
 - TheRock's clang runs outside the Nix compiler wrapper. ROCn writes a
