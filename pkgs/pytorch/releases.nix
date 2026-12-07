@@ -61,6 +61,9 @@ in
     torch =
       github "ROCm" "pytorch" "0e8e47fd5bb5cd734b6194b92e941075e932c925"
         "sha256-Lz/GxFHQ+u4f8BoOy4UQLpOsEt3J0Mv5O6RsIFvdlpI=";
+    # setup.py takes the first cmake on PATH, which the build's
+    # LD_LIBRARY_PATH can keep from running.
+    torchPatches = [ ./torch-2.13-cmake-package.patch ];
     torchvision =
       github "ROCm" "vision" "53881ee74892a7c22f2b16a84b15a00f64a8bf68"
         "sha256-nP6ifTdpQzCpMfgzdIk90CmGkHhJkJXaWrToD2IQrn4=";

@@ -123,7 +123,15 @@ let
     lockName = "torch${suffix}-${tag}";
     buildPython = buildEnv "pytorch${suffix}";
     src = callPackage ./hipified-source.nix {
-      src = sources.torch;
+      src =
+        if sources ? torchPatches then
+          applyPatches {
+            name = "pytorch-source";
+            src = sources.torch;
+            patches = sources.torchPatches;
+          }
+        else
+          sources.torch;
       python = buildPython;
     };
     script = ./build-torch.sh;

@@ -1,0 +1,16 @@
+--- a/tools/setup_helpers/cmake.py
++++ b/tools/setup_helpers/cmake.py
+@@ -92,6 +92,13 @@
+         if IS_WINDOWS:
+             return "cmake"
+ 
++        # The CMake of the cmake package that the build requirements
++        # install, ahead of the cmake programs on PATH: those can need a
++        # newer libstdc++ than the one LD_LIBRARY_PATH gives the build.
++        from cmake import CMAKE_BIN_DIR
++
++        return os.path.join(CMAKE_BIN_DIR, "cmake")
++
+         cmake_versions: list[str] = []
+         valid_cmake_versions: dict[str, Version] = {}
+         for cmd in ("cmake", "cmake3"):
