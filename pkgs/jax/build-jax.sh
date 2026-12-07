@@ -14,6 +14,7 @@ set -euo pipefail
 
 : "${ROCN_ROCM_ROOT:?}" "${ROCN_ROCM_ARCH:?}" "${ROCN_PYTHON_VERSION:?}"
 : "${ROCN_JAX_COMMIT:?}" "${ROCN_VERSION_SUFFIX:?}" "${ROCN_PATCH_PREBUILT:?}"
+: "${ROCN_DYNAMIC_LINKER:?}"
 jobs=${MAX_JOBS:-16}
 
 export HOME=$PWD/.home
@@ -43,11 +44,23 @@ options=(
   --repo_env=ML_WHEEL_TYPE=release
   --repo_env=ML_WHEEL_VERSION_SUFFIX="$ROCN_VERSION_SUFFIX"
   --repo_env=TF_ROCM_AMDGPU_TARGETS="$ROCN_ROCM_ARCH"
+  # The ROCm clang of the SDK reads ROCn's <triple>-clang.cfg, whose
+  # --gcc-toolchain adds headers outside the hermetic toolchain that
+  # rocm_clang_hermetic declares.
+  --action_env=CLANG_NO_DEFAULT_CONFIG=1
+  --host_action_env=CLANG_NO_DEFAULT_CONFIG=1
+  --host_linkopt=-Wl,--dynamic-linker="$ROCN_DYNAMIC_LINKER"
   --//jaxlib/tools:jaxlib_git_hash="$ROCN_JAX_COMMIT"
   --downloader_config="$PWD/.downloader.cfg"
   --jobs="$jobs"
   --spawn_strategy=local
 )
+# The programs the build links and runs, such as LLVM's tblgen, load
+# libstdc++ and zlib from the store.
+IFS=: read -ra prebuilt_libs <<<"${ROCN_PREBUILT_LIBS:-}"
+for libdir in "${prebuilt_libs[@]}"; do
+  options+=(--host_linkopt=-Wl,-rpath,"$libdir")
+done
 bazel_options=()
 for o in "${options[@]}"; do bazel_options+=(--bazel_options="$o"); done
 
@@ -57,6 +70,7 @@ python build/build.py build \
   --configure_only \
   --wheels=jax-rocm-plugin,jax-rocm-pjrt \
   --python_version="$ROCN_PYTHON_VERSION" \
+  --rocm_amdgpu_targets="$ROCN_ROCM_ARCH" \
   --bazel_path="$(command -v bazel)" \
   "${bazel_options[@]}"
 

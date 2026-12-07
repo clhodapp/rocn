@@ -37,3 +37,9 @@ find "${repos[@]}" -type f -size -4M -print0 |
       sed -i "1s|.*|#!$path$rest|" "$f"
     fi
   done
+
+# The launcher of rules_python's Python binaries runs the interpreter
+# through `env`, and an action that Bazel runs with an empty environment
+# finds no `env` on PATH, so the launcher falls back to /usr/bin/env.
+find "${repos[@]}" -type f -name stage1_bootstrap_template.sh -print0 |
+  xargs -0 -r sed -i "s|ENV_CMD=\"/usr/bin/env\"|ENV_CMD=\"$(command -v env)\"|"

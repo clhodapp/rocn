@@ -58,6 +58,10 @@ let
     ROCN_JAX_COMMIT = source.rev;
     ROCN_VERSION_SUFFIX = "+rocm10.2.0";
     ROCN_PATCH_PREBUILT = ./patch-prebuilt.sh;
+    # The dynamic loader of the store, for the programs the build links
+    # and runs: the hermetic toolchain links against a sysroot whose
+    # loader, /lib64/ld-linux-x86-64.so.2, the Nix sandbox does not have.
+    ROCN_DYNAMIC_LINKER = stdenv.cc.bintools.dynamicLinker;
     # Libraries that the downloaded programs need and do not bring, which
     # TheRock's build image has in its system directories.
     ROCN_PREBUILT_LIBS = lib.makeLibraryPath [
