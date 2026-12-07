@@ -150,7 +150,7 @@ The cache holds the artifacts built once for every family, and the
 `gfx120X`, `gfx115X` and `gfx103X` families. The other families are built
 from source until they are published.
 
-## Build
+## ROCn's build of TheRock
 
 - `sources/therock.json` pins TheRock and every submodule it builds from,
   nested ones included, as git entries of the
