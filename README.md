@@ -258,23 +258,6 @@ TheRock's CI sets it.
   `patches/profiler-apps/rocprofiler-systems/rocprofsys-tests-temp-dir.patch`
   makes the helper recognize the package by its directory name alone.
 
-## Moving to a new TheRock release
-
-From the repository root:
-
-```zsh
-nix shell --inputs-from . 'nixpkgs#nix-prefetch-git' -c src/rocn-update
-git add sources
-src/rocn-deps
-(cd sources && nix run 'github:nix-purifiers/pip-purifier' -- lock --lockfile ../locks/pip.json)
-src/rocn-lock base amd-llvm …
-```
-
-`rocn-update` locks the sources of the newest release, `rocn-deps` writes
-the artifact dependencies of its sources, `pip-purifier lock` relocks the
-Python requirements, and `rocn-lock` relocks each artifact after the
-artifacts it depends on.
-
 ## License
 
 MIT.
