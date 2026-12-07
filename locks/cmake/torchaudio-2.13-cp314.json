@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "project": {
+    "name": "nkn69p2w1xwlzk6qjhq9il9zanqfavs0-source",
+    "version": ""
+  },
+  "definitionHash": "4b69942c7026e2be2da11269defec06adbc43effe12b563825e29ffd83bd3df7",
+  "cmakeFlags": [],
+  "artifacts": [],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "command": [
+    "bash",
+    "/nix/store/fnw1s50hrvgq3k0xhrld4jqbzdqg4jnp-build-torchaudio.sh"
+  ],
+  "contentHash": "sha256:67643962349134251228495cf56e4c2178d08866be8949e98a914190fa71a4e1"
+}
