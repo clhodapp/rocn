@@ -179,6 +179,17 @@ let
     rocmArch = targets;
   };
   pythonTag = "cp${lib.replaceStrings [ "." ] [ "" ] python.pythonVersion}";
+  # The libraries of the JAX ROCm wheels find the ROCm libraries through
+  # run paths that expect rocm-sdk's packages in the same site-packages
+  # directory, as pip installs them. Here rocm-sdk is in another store
+  # path, so its library directories are added to the run paths.
+  rocmRunPath = {
+    nativeBuildInputs = [ patchelf ];
+    postFixup = ''
+      find $out -name '*.so' -exec patchelf --add-rpath \
+        ${rocm-sdk}/${python.sitePackages}/_rocm_sdk_core/lib:${rocm-sdk}/${python.sitePackages}/_rocm_sdk_libraries/lib {} \;
+    '';
+  };
   jaxlibWheels = {
     cp312 = {
       url = "https://files.pythonhosted.org/packages/51/d2/07c3ea737d65b328b00377462e0e5dc8993a8a88d2a8a89e1c42038a4e53/jaxlib-0.11.2-cp312-cp312-manylinux_2_27_x86_64.whl";
@@ -207,17 +218,27 @@ let
         ml-dtypes
       ];
     };
-    jax-rocm10-pjrt = fromWheel {
-      wheel = jaxRocm;
-      pname = "jax-rocm10-pjrt";
-      wheelName = "jax_rocm10_pjrt-*.whl";
-    };
-    jax-rocm10-plugin = fromWheel {
-      wheel = jaxRocm;
-      pname = "jax-rocm10-plugin";
-      wheelName = "jax_rocm10_plugin-*.whl";
-      dependencies = [ jax-rocm10-pjrt ];
-    };
+    jax-rocm10-pjrt = fromWheel (
+      rocmRunPath
+      // {
+        wheel = jaxRocm;
+        pname = "jax-rocm10-pjrt";
+        wheelName = "jax_rocm10_pjrt-*.whl";
+        dependencies = [ rocm-sdk ];
+      }
+    );
+    jax-rocm10-plugin = fromWheel (
+      rocmRunPath
+      // {
+        wheel = jaxRocm;
+        pname = "jax-rocm10-plugin";
+        wheelName = "jax_rocm10_plugin-*.whl";
+        dependencies = [
+          rocm-sdk
+          jax-rocm10-pjrt
+        ];
+      }
+    );
     jax = final.buildPythonPackage {
       pname = "jax";
       version = "0.11.2";
