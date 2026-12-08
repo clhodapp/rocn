@@ -498,7 +498,7 @@ let
               release
               toolchain
               ;
-            inherit (compilerFiles) wheelEnv;
+            inherit (compilerFiles) wheelEnv tritonPatches;
             rocmSdk = sdkFor python;
             therockSrc = sources.${stageOf artifacts.base.artifact_group};
             sourcesDir = ../sources;

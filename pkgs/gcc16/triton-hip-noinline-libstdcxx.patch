@@ -1,0 +1,21 @@
+Leave __noinline__ undefined in triton's copy of HIP's headers outside
+HIP compiles.
+
+Triton vendors HIP's headers in third_party/amd/backend/include, and
+proton's ROCm profiler includes them in host-only C++ files that g++
+builds. When a host compiler other than clang in HIP mode includes them,
+host_defines.h defines __noinline__ as an empty macro. libstdc++ 14 and
+later spell the attribute [[__gnu__::__noinline__]], which the empty
+macro turns into [[__gnu__::]], a syntax error. TheRock's HIP gets the
+same change in patches-gcc16/compiler-runtime/hip-noinline-libstdcxx.patch.
+
+--- a/third_party/amd/backend/include/hip/amd_detail/host_defines.h
++++ b/third_party/amd/backend/include/hip/amd_detail/host_defines.h
+@@ -250,7 +250,6 @@
+
+ #define __global__
+
+-#define __noinline__
+ #define __forceinline__ inline
+
+ #define __shared__

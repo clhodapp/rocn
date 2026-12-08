@@ -19,8 +19,10 @@
   pip-purifier,
   # therock-toolchain: its stdenv and cmake-purifier scope.
   toolchain,
-  # The environment script of the wheel builds (pkgs/compilers.nix).
+  # The environment script of the wheel builds, and the patches applied to
+  # the source of triton (pkgs/compilers.nix).
   wheelEnv,
+  tritonPatches,
   # A Python of nixpkgs, and TheRock's Python packages of ROCm installed
   # for it (pkgs/rocm-sdk).
   python,
@@ -86,7 +88,18 @@ let
   triton = wheel {
     pname = "triton";
     version = tritonVersion;
-    src = callPackage ./triton-source.nix { };
+    src =
+      let
+        src = callPackage ./triton-source.nix { };
+      in
+      if tritonPatches == [ ] then
+        src
+      else
+        applyPatches {
+          name = "triton-source";
+          inherit src;
+          patches = tritonPatches;
+        };
     script = ./build-triton.sh;
     buildPython = buildEnv "triton";
     # libtriton links zlib with -lz. The prebuilt LLVM and NVIDIA tools
