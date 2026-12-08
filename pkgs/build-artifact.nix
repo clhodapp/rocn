@@ -81,8 +81,59 @@
   extraEnv ? { },
 }:
 let
-  lockFile = lockDir + "/${attr}.json";
-  locked = builtins.pathExists lockFile;
+  ownLockFile = lockDir + "/${attr}.json";
+  # An artifact built per family records the same downloads for every
+  # family: its lockfiles differ in the THEROCK_AMDGPU_FAMILIES flag and in
+  # the contentHash over it. An artifact with no locks/cmake/<attr>.json
+  # takes the lockfile of the same artifact for another family, the one
+  # that records the most downloads, with this family's flag and the
+  # contentHash that cmake-purifier computes (the SHA-256 of the
+  # lockfile's JSON without it). A family whose build needs a download the
+  # other family's lock run did not record fails on the missing file, and
+  # gets a lock run.
+  isFamilyFlag = lib.hasPrefix "-DTHEROCK_AMDGPU_FAMILIES=";
+  familyFlag = lib.findFirst isFamilyFlag null flags;
+  attrBase = lib.concatStringsSep "-" (lib.init (lib.splitString "-" attr));
+  siblingLocks =
+    if familyFlag == null then
+      [ ]
+    else
+      map (n: lib.importJSON (lockDir + "/${n}")) (
+        builtins.filter (
+          n:
+          n != "${attr}.json" && builtins.match "${lib.escapeRegex attrBase}-gfx[0-9A-Za-z]+\\.json" n != null
+        ) (builtins.attrNames (builtins.readDir lockDir))
+      );
+  withFamilyFlag = l: map (f: if isFamilyFlag f then familyFlag else f) l.cmakeFlags;
+  # Only a lockfile written with the flags of this build, but for the
+  # family, serves; an older one records other flags.
+  sibling = lib.findFirst (_: true) null (
+    lib.sort (a: b: builtins.length a.artifacts > builtins.length b.artifacts) (
+      builtins.filter (l: withFamilyFlag l == flags) siblingLocks
+    )
+  );
+  derivedLock =
+    let
+      file = removeAttrs sibling [ "contentHash" ] // {
+        cmakeFlags = withFamilyFlag sibling;
+      };
+    in
+    file // { contentHash = "sha256:" + builtins.hashString "sha256" (builtins.toJSON file); };
+  ownLocked = builtins.pathExists ownLockFile;
+  # The lockfile's content, which the flag check reads.
+  lockData =
+    if ownLocked then
+      lib.importJSON ownLockFile
+    else if sibling != null then
+      derivedLock
+    else
+      null;
+  lockFile =
+    if !ownLocked && sibling != null then
+      builtins.toFile "${attr}.json" (builtins.toJSON derivedLock)
+    else
+      ownLockFile;
+  locked = lockData != null;
   targets = map (a: "artifact-${a}") artifacts;
   pythonList = lib.concatMapStringsSep ";" (p: p.interpreter) distPythons;
 
@@ -240,7 +291,7 @@ let
   # The sandbox build configures with the flags the lockfile records, so a
   # lockfile written with other flags than these would build the artifact
   # as it was configured then.
-  staleFlags = locked && (lib.importJSON lockFile).cmakeFlags != flags;
+  staleFlags = locked && lockData.cmakeFlags != flags;
   stale = runCommand "therock-${name}-${lock.version}-stale" placeholderAttrs ''
     echo "rocn: ${attr} was locked with other configure flags; run rocn-lock ${attr}" >&2
     exit 1
