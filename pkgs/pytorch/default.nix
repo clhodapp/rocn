@@ -17,8 +17,10 @@
   numactl,
   libnl,
   pip-purifier,
-  # therock-toolchain: its GCC 13.3 stdenv and cmake-purifier scope.
+  # therock-toolchain: its stdenv and cmake-purifier scope.
   toolchain,
+  # The environment script of the wheel builds (pkgs/compilers.nix).
+  wheelEnv,
   # A Python of nixpkgs, and TheRock's Python packages of ROCm installed
   # for it (pkgs/rocm-sdk).
   python,
@@ -59,7 +61,7 @@ let
     callPackage ./wheel.nix (
       {
         inherit (toolchain) stdenv mkShell cmake-purifier;
-        inherit rocmSdk rocmArch;
+        inherit rocmSdk rocmArch wheelEnv;
         inherit (python) sitePackages;
         lockDir = locksDir + "/cmake";
         lockName = "${args.pname}-${tag}";

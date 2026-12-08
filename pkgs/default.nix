@@ -498,6 +498,7 @@ let
               release
               toolchain
               ;
+            inherit (compilerFiles) wheelEnv;
             rocmSdk = sdkFor python;
             therockSrc = sources.${stageOf artifacts.base.artifact_group};
             sourcesDir = ../sources;

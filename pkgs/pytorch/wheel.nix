@@ -51,10 +51,13 @@
   autoPatchelfHook,
   lockDir,
   lockName,
+  # The environment script of the build, for the compiler of
+  # pkgs/default.nix (pkgs/compilers.nix).
+  wheelEnv,
 }:
 let
   env = {
-    ROCN_WHEEL_ENV = ./build-wheel-env.sh;
+    ROCN_WHEEL_ENV = wheelEnv;
     ROCN_ROCM_ARCH = lib.concatStringsSep ";" rocmArch;
     PYTHONPATH = lib.concatStringsSep ":" (
       lib.optional (installedWheels != null) "${installedWheels}/${sitePackages}"
