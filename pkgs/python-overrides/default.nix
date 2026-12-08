@@ -82,67 +82,65 @@ let
       inherit release;
     };
 
-  release =
-    built:
-    rec {
-      triton = fromWheel {
-        wheel = built.triton;
-        # Triton compiles a helper module with a C compiler on first use,
-        # and finds one through CC or on PATH; this compiler is the last
-        # it tries.
-        postInstall = ''
-          substituteInPlace $out/${python.sitePackages}/triton/runtime/build.py \
-            --replace-fail 'cc = gcc if gcc is not None else clang' \
-              'cc = gcc if gcc is not None else clang if clang is not None else "${stdenv.cc}/bin/cc"' \
-            --replace-fail 'cxx = gxx if gxx is not None else clangxx' \
-              'cxx = gxx if gxx is not None else clangxx if clangxx is not None else "${stdenv.cc}/bin/c++"'
-        '';
-      };
-      torch = fromWheel {
-        wheel = built.torch;
-        dependencies = with final; [
-          filelock
-          typing-extensions
-          setuptools
-          sympy
-          networkx
-          jinja2
-          fsspec
-          rocm-sdk
-          triton
-        ];
-      };
-      torchvision = fromWheel {
-        wheel = built.torchvision;
-        dependencies = with final; [
-          numpy
-          pillow
-          torch
-        ];
-      };
-      torchaudio = fromWheel {
-        wheel = built.torchaudio;
-        dependencies = [ torch ];
-      };
-      apex = fromWheel {
-        wheel = built.apex;
-        dependencies = with final; [
-          cxxfilt
-          tqdm
-          numpy
-          pyyaml
-          pytest
-          packaging
-          matplotlib
-          pandas
-          py-cpuinfo
-          build
-          ninja
-          wheel
-          torch
-        ];
-      };
+  release = built: rec {
+    triton = fromWheel {
+      wheel = built.triton;
+      # Triton compiles a helper module with a C compiler on first use,
+      # and finds one through CC or on PATH; this compiler is the last
+      # it tries.
+      postInstall = ''
+        substituteInPlace $out/${python.sitePackages}/triton/runtime/build.py \
+          --replace-fail 'cc = gcc if gcc is not None else clang' \
+            'cc = gcc if gcc is not None else clang if clang is not None else "${stdenv.cc}/bin/cc"' \
+          --replace-fail 'cxx = gxx if gxx is not None else clangxx' \
+            'cxx = gxx if gxx is not None else clangxx if clangxx is not None else "${stdenv.cc}/bin/c++"'
+      '';
     };
+    torch = fromWheel {
+      wheel = built.torch;
+      dependencies = with final; [
+        filelock
+        typing-extensions
+        setuptools
+        sympy
+        networkx
+        jinja2
+        fsspec
+        rocm-sdk
+        triton
+      ];
+    };
+    torchvision = fromWheel {
+      wheel = built.torchvision;
+      dependencies = with final; [
+        numpy
+        pillow
+        torch
+      ];
+    };
+    torchaudio = fromWheel {
+      wheel = built.torchaudio;
+      dependencies = [ torch ];
+    };
+    apex = fromWheel {
+      wheel = built.apex;
+      dependencies = with final; [
+        cxxfilt
+        tqdm
+        numpy
+        pyyaml
+        pytest
+        packaging
+        matplotlib
+        pandas
+        py-cpuinfo
+        build
+        ninja
+        wheel
+        torch
+      ];
+    };
+  };
 
   r_2_15 = release (pytorchFor null python);
   releases = {
@@ -151,15 +149,18 @@ let
     "2_13" = release (pytorchFor "2.13" python);
   };
 
-  # UCCL's wheel uses the stable ABI of Python 3.12 and later, so one
-  # build, against the torch of Python 3.14, serves each of them.
-  uccl_2_15 =
+  # UCCL for a torch release (a key of pkgs/pytorch/releases.nix, or null
+  # for its default) and the packages of that release. UCCL's wheel uses
+  # the stable ABI of Python 3.12 and later, so one build, against the
+  # torch of Python 3.14, serves each of them.
+  ucclFor =
+    release: packages:
     if lib.versionAtLeast python.pythonVersion "3.12" then
       fromWheel {
-        wheel = (pytorchFor null python314).uccl;
+        wheel = (pytorchFor release python314).uccl;
         dependencies = [
           final.intervaltree
-          r_2_15.torch
+          packages.torch
         ];
         nativeBuildInputs = [ patchelf ];
         # UCCL opens rdma-core's libibverbs with dlopen, which searches the
@@ -170,6 +171,9 @@ let
       }
     else
       null;
+  uccl_2_15 = ucclFor null r_2_15;
+  uccl_2_14 = ucclFor "2.14" releases."2_14";
+  uccl_2_13 = ucclFor "2.13" releases."2_13";
 
   # The JAX wheels of TheRock 10.2.0, for Python 3.12 and later, which
   # JAX 0.11 supports.
@@ -258,7 +262,12 @@ let
   };
 in
 {
-  inherit rocm-sdk uccl_2_15;
+  inherit
+    rocm-sdk
+    uccl_2_15
+    uccl_2_14
+    uccl_2_13
+    ;
 }
 # The names of an overlay cannot depend on the set it is applied to, so
 # for a Python without JAX the JAX packages are null.

@@ -114,7 +114,7 @@ torchvision built against it, and so on. The packages without a suffix,
 | `torchvision` | 0.29.2 | 0.29.0 | 0.28.0 |
 | `torchaudio` | 2.11.1 | 2.11.0.3 | 2.11.0.2 |
 | `apex` | 1.15.0 | 1.14.0 | 1.13.0 |
-| `uccl` (experimental, `pkgs/pytorch/README.md`) | 0.1.1 | | |
+| `uccl` (experimental, `pkgs/pytorch/README.md`) | 0.1.1 | 0.1.1 | 0.1.1 |
 
 For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 

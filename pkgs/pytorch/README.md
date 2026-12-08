@@ -4,14 +4,14 @@ The wheels of TheRock's `external-builds/pytorch` for one Python of
 nixpkgs, built against TheRock's Python packages of ROCm installed for it
 (`pkgs/rocm-sdk`). `rocm-python-wheels.forPytorch { python; rocmArch;
 release; }` gives them as an attribute set: `triton`, `torch`,
-`torchvision`, `torchaudio` and `apex`, and `uccl` for the default torch
-release. `releases.nix` lists the torch releases of TheRock 10.2.0, 2.15,
+`torchvision`, `torchaudio`, `apex` and `uccl`. `releases.nix` lists the torch releases of TheRock 10.2.0, 2.15,
 2.14 and 2.13, with their sources.
 
 `uccl` is experimental. TheRock's `external-builds/uccl` builds UCCL's
 main branch without a pin, no TheRock CI job builds it, and AMD
 publishes no UCCL wheel. ROCn builds main as of the TheRock 10.2 release
-(`uccl-source.nix`). At that commit, UCCL's TheRock build does not
+(`uccl-source.nix`), against each torch release, since UCCL's EP module
+is a torch extension. At that commit, UCCL's TheRock build does not
 complete, and ROCn patches it:
 
 - `uccl-rccl-quote-host-os-id.patch` quotes the OS name in the configure

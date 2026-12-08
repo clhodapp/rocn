@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "project": {
+    "name": "y18rj7q4ynvxw6r87dlgnak8l36jd8rh-uccl-source",
+    "version": ""
+  },
+  "definitionHash": "09129dfb34d7aa71a6457a316b087a8960534e73ba32320d5d134959c98016ad",
+  "cmakeFlags": [],
+  "artifacts": [],
+  "dependencies": [],
+  "gitCheckouts": [],
+  "hgCheckouts": [],
+  "svnCheckouts": [],
+  "cvsCheckouts": [],
+  "outputs": null,
+  "command": [
+    "bash",
+    "/nix/store/xm02zdx05zlrkfnvm2mlqgidd1sg6m18-build-uccl.sh"
+  ],
+  "contentHash": "sha256:cb68df05804ae11ac87fab348341411db92bf56b083f8d55269a0a9e8acf6ae2"
+}

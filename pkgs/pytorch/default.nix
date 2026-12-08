@@ -184,12 +184,14 @@ in
   torchaudio = companion "torchaudio" { };
   apex = companion "apex" { };
 }
-# UCCL builds at main as of the TheRock release, against the default torch
-# release. Its wheel is for the stable ABI of Python 3.12 and later, so the
-# build for any of those Pythons serves them all.
-// lib.optionalAttrs isDefault {
+# UCCL builds at main as of the TheRock release, against each torch
+# release, since its EP module is a torch extension. Its wheel is for the
+# stable ABI of Python 3.12 and later, so the build for any of those
+# Pythons serves them all.
+// {
   uccl = wheel {
     pname = "uccl";
+    lockName = "uccl${suffix}-${tag}";
     version = "0.1.1+rocm10.2.0";
     src = applyPatches {
       name = "uccl-source";
