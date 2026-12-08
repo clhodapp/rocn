@@ -1,0 +1,28 @@
+Skip the test's std::hash for 128-bit integers where libstdc++ has them.
+
+rocPRIM's test_device_segmented_topk.cpp specializes std::hash for
+rocprim::int128_t and rocprim::uint128_t (__int128 and unsigned __int128).
+libstdc++ 16 defines both in strict modes too (bits/functional_hash.h), so
+with GCC 16's libstdc++ the test fails with "redefinition of
+'hash<__int128>'". The patch defines them only where libstdc++ does not.
+
+--- a/rocm-libraries/projects/rocprim/test/rocprim/test_device_segmented_topk.cpp
++++ b/rocm-libraries/projects/rocprim/test/rocprim/test_device_segmented_topk.cpp
+@@ -91,6 +91,9 @@
+ 
+ namespace std
+ {
++// libstdc++ 16 defines std::hash for __int128 and unsigned __int128 in
++// strict modes too; older libstdc++ leaves them out there.
++#if !defined(_GLIBCXX_RELEASE) || (_GLIBCXX_RELEASE < 16 && defined(__STRICT_ANSI__))
+ template<>
+ struct hash<rocprim::int128_t>
+ {
+@@ -113,6 +116,7 @@
+         return (hash<std::uint64_t>{}(low) * 31) + hash<std::uint64_t>{}(high);
+     }
+ };
++#endif
+ 
+ template<>
+ struct hash<rocprim::half>

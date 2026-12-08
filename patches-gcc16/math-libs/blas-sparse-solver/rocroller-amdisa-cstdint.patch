@@ -1,0 +1,17 @@
+Include <cstdint> in rocRoller's amdisa_structures.h.
+
+The header uses uint32_t and uint64_t without including <cstdint>, and
+libstdc++ 16's <map>, <memory>, <string>, <vector> and <iostream> no
+longer bring it in, so GPUArchitectureGenerator fails with "unknown type
+name 'uint32_t'".
+
+--- a/rocm-libraries/shared/rocroller/GPUArchitectureGenerator/isa_spec_manager/amdisa_structures.h
++++ b/rocm-libraries/shared/rocroller/GPUArchitectureGenerator/isa_spec_manager/amdisa_structures.h
+@@ -4,6 +4,7 @@
+ #ifndef AMDISA_STRUCTURES_H_
+ #define AMDISA_STRUCTURES_H_
+ 
++#include <cstdint>
+ #include <map>
+ #include <memory>
+ #include <string>

@@ -1,0 +1,16 @@
+Include <unistd.h> in rocRoller's SettingsTest.cpp.
+
+The test calls usleep without including <unistd.h>, which GCC 16's
+libstdc++ headers no longer bring in, so it fails with "use of undeclared
+identifier 'usleep'".
+
+--- a/rocm-libraries/shared/rocroller/test/catch/SettingsTest.cpp
++++ b/rocm-libraries/shared/rocroller/test/catch/SettingsTest.cpp
+@@ -5,6 +5,7 @@
+ #include <catch2/matchers/catch_matchers_string.hpp>
+ #include <omp.h>
+ #include <thread>
++#include <unistd.h>
+ 
+ #include "SimpleTest.hpp"
+ #include "common/SourceMatcher.hpp"

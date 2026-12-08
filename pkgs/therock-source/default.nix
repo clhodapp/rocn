@@ -23,8 +23,10 @@
   # The artifact whose patches/<stage>/<artifact>/ also applies, or null.
   artifact ? null,
   submodules,
-  # The patches/ directory of the repository.
-  patchDir,
+  # The patch directories, laid out alike (pkgs/compilers.nix): a patch
+  # at the top applies to every stage, one in <stage>/ to the stage, one
+  # in <stage>/<artifact>/ to that artifact.
+  patchDirs,
   # The Python environment of TheRock's requirements.txt (therock-python).
   python,
   # Perl and CMake 3.31.12 (therock-cmake), which TheRock's CI image has
@@ -42,22 +44,37 @@ let
       or (throw "rocn: source set names submodule '${name}', which TheRock does not have");
   roots = map pathOf submodules;
   under = path: builtins.any (root: path == root || lib.hasPrefix "${root}/" path) roots;
+  # The patches at a path below each patch directory, in the order of
+  # their file names.
   patchesIn =
-    dir:
-    lib.optionals (builtins.pathExists dir) (
-      map (name: dir + "/${name}") (
-        builtins.attrNames (lib.filterAttrs (_: type: type == "regular") (builtins.readDir dir))
+    sub:
+    map (patch: patch.path) (
+      lib.sort (a: b: a.name < b.name) (
+        lib.concatMap (
+          root:
+          let
+            dir = root + sub;
+          in
+          lib.optionals (builtins.pathExists dir) (
+            map (name: {
+              inherit name;
+              path = dir + "/${name}";
+            }) (builtins.attrNames (lib.filterAttrs (_: type: type == "regular") (builtins.readDir dir)))
+          )
+        ) patchDirs
       )
     );
   # The tree of every stage, which therock-graph configures, takes the
   # patches of every stage.
   patches =
     if stage == "all" then
-      lib.optionals (builtins.pathExists patchDir) (lib.filesystem.listFilesRecursive patchDir)
+      lib.concatMap (
+        dir: lib.optionals (builtins.pathExists dir) (lib.filesystem.listFilesRecursive dir)
+      ) patchDirs
     else
-      patchesIn patchDir
-      ++ patchesIn (patchDir + "/${stage}")
-      ++ lib.optionals (artifact != null) (patchesIn (patchDir + "/${stage}/${artifact}"));
+      patchesIn ""
+      ++ patchesIn "/${stage}"
+      ++ lib.optionals (artifact != null) (patchesIn "/${stage}/${artifact}");
   # A parent before the submodules inside it.
   checkouts = lib.sort (a: b: lib.stringLength a.path < lib.stringLength b.path) (
     builtins.filter (e: under e.path) lock.entries
@@ -78,16 +95,16 @@ runCommand
     ];
   }
   ''
-  cp -r ${fetch (entryAt "therock")} $out
-  chmod -R u+w $out
-  ${lib.concatMapStrings (e: ''
-    rm -rf "$out/${e.path}"
-    mkdir -p "$(dirname "$out/${e.path}")"
-    cp -r ${fetch e} "$out/${e.path}"
-    chmod -R u+w "$out/${e.path}"
-  '') checkouts}
-  for p in ${lib.concatMapStringsSep " " (p: "${p}") patches}; do
-    patch -d $out -p1 --no-backup-if-mismatch -i "$p"
-  done
-  patchShebangs --build $out
-''
+    cp -r ${fetch (entryAt "therock")} $out
+    chmod -R u+w $out
+    ${lib.concatMapStrings (e: ''
+      rm -rf "$out/${e.path}"
+      mkdir -p "$(dirname "$out/${e.path}")"
+      cp -r ${fetch e} "$out/${e.path}"
+      chmod -R u+w "$out/${e.path}"
+    '') checkouts}
+    for p in ${lib.concatMapStringsSep " " (p: "${p}") patches}; do
+      patch -d $out -p1 --no-backup-if-mismatch -i "$p"
+    done
+    patchShebangs --build $out
+  ''

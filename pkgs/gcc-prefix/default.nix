@@ -19,7 +19,8 @@
   stdenv,
   symlinkJoin,
   glibc,
-  gcc13,
+  # The GCC of pkgs/default.nix's `compiler`.
+  gcc,
   gcc-unwrapped,
 }:
 let
@@ -28,7 +29,7 @@ let
     name = "rocn-gcc-prefix-headers";
     paths = [
       glibc.dev
-      gcc13.cc.out
+      gcc.cc.out
     ];
     postBuild = ''
       rm -rf $out/{bin,libexec,nix-support,lib64,share,etc}

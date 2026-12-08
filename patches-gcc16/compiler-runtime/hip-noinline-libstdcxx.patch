@@ -1,0 +1,20 @@
+Leave __noinline__ undefined in HIP's headers outside HIP compiles.
+
+When a host compiler other than clang in HIP mode includes HIP's headers,
+host_defines.h defines __noinline__ as an empty macro. libstdc++ 14 and
+later spell the attribute [[__gnu__::__noinline__]], which the empty
+macro turns into [[__gnu__::]], a syntax error, so every host-only file
+that includes a HIP header and a libstdc++ header fails to compile with
+GCC 14 or later. In HIP compiles, clang treats __noinline__ as a keyword
+(cuda_noinline_keyword) and the other branch of the header applies.
+
+--- a/rocm-systems/projects/clr/hipamd/include/hip/amd_detail/host_defines.h
++++ b/rocm-systems/projects/clr/hipamd/include/hip/amd_detail/host_defines.h
+@@ -402,7 +402,6 @@
+
+ #define __global__
+
+-#define __noinline__
+ #define __forceinline__ inline
+
+ #define __shared__

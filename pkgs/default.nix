@@ -24,13 +24,16 @@
   lib,
   callPackage,
   purifier,
-  # The nixpkgs of GCC 13.3 (pkg-overlays/default).
-  gcc13-pkgs,
+  # The host compiler: `name`, a key of ./compilers.nix, and the
+  # nixpkgs packages `gcc` and `gfortran` (pkg-overlays/consumer-nixpkgs).
+  compiler,
   # The Rust release builds (pkg-overlays/default).
   rust-bin,
 }:
 let
   runCommand = callPackage ({ runCommand }: runCommand) { };
+  # The files of this repository that a build with the compiler takes.
+  compilerFiles = (import ./compilers.nix).${compiler.name};
   lock = lib.importJSON ../sources/therock.json;
   topology = builtins.fromTOML (builtins.readFile ../sources/BUILD_TOPOLOGY.toml);
 
@@ -174,7 +177,7 @@ let
       blas = [ gfortranLib ];
       solver = [ gfortranLib ];
     }
-  ) { gfortranLib = lib.getLib gcc13-pkgs.gfortran13.cc; };
+  ) { gfortranLib = lib.getLib compiler.gfortran.cc; };
 
   # Configure flags an artifact needs beyond the shared ones. TheRock
   # appends `<sub-project>_CMAKE_ARGS` to the configure of that
@@ -256,7 +259,7 @@ let
         stage
         artifact
         ;
-      patchDir = ../patches;
+      inherit (compilerFiles) patchDirs;
       python = therock-python;
       cmake = therock-cmake;
       submodules = lib.unique (
@@ -274,7 +277,10 @@ let
   # any.
   sourceFor =
     stage: name:
-    if builtins.pathExists (../patches + "/${stage}/${name}") then sourceOf stage name else sources.${stage};
+    if builtins.any (dir: builtins.pathExists (dir + "/${stage}/${name}")) compilerFiles.patchDirs then
+      sourceOf stage name
+    else
+      sources.${stage};
   # The sub-project graph of TheRock, from a configure of the whole tree.
   therock-graph = callPackage ./therock-graph {
     python = therock-python;
@@ -282,7 +288,7 @@ let
     src = callPackage ./therock-source {
       inherit lock purifier;
       stage = "all";
-      patchDir = ../patches;
+      inherit (compilerFiles) patchDirs;
       python = therock-python;
       cmake = therock-cmake;
       submodules = lib.unique (
@@ -304,7 +310,7 @@ let
     lockFile = ../locks/pip.json;
   };
 
-  gcc-prefix = callPackage ./gcc-prefix { inherit (gcc13-pkgs) gcc13; };
+  gcc-prefix = callPackage ./gcc-prefix { inherit (compiler) gcc; };
 
   therock-cmake = callPackage ./therock-cmake { };
 
@@ -331,6 +337,7 @@ let
   buildArtifact = callPackage ./build-artifact.nix (
     {
       inherit lock gcc-prefix;
+      inherit (compilerFiles) prebuilt;
       lockDir = ../locks/cmake;
       python = therock-python;
       inherit distPythons;
@@ -343,11 +350,11 @@ let
   # The tools of TheRock's CI image: GCC 13.3, CMake, patchelf and Rust.
   toolchain = callPackage ./therock-toolchain {
     inherit therock-cmake therock-patchelf;
-    gcc13-cc = gcc13-pkgs.gcc13.cc;
+    gcc-cc = compiler.gcc.cc;
     # TheRock's CI image installs Rust 1.95.0 with `rustup --profile
     # minimal` (dockerfiles/install_rust.sh).
     rust = rust-bin.stable."1.95.0".minimal;
-    gfortran13-cc = gcc13-pkgs.gfortran13.cc;
+    gfortran-cc = compiler.gfortran.cc;
   };
 
   # The artifacts whose part of TheRock's configure, when enabled, looks
@@ -437,7 +444,12 @@ let
   setBuilds = lib.genAttrs (map toString ([ null ] ++ families)) (
     family:
     lib.listToAttrs (
-      map (set: lib.nameValuePair (lib.concatStringsSep "-" set) (buildSet (if family == "" then null else family) set)) coBuilt
+      map (
+        set:
+        lib.nameValuePair (lib.concatStringsSep "-" set) (
+          buildSet (if family == "" then null else family) set
+        )
+      ) coBuilt
     )
   );
 
@@ -559,8 +571,7 @@ once
   )
 ) byFamily
 // lib.concatMapAttrs (
-  family: sets:
-  lib.mapAttrs' (n: drv: lib.nameValuePair "${n}-${familyAttr family}" drv) sets
+  family: sets: lib.mapAttrs' (n: drv: lib.nameValuePair "${n}-${familyAttr family}" drv) sets
 ) (removeAttrs setBuilds [ "" ])
 // lib.mapAttrs' (stage: drv: lib.nameValuePair "therock-source-${stage}" drv) sources
 // {

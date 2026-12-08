@@ -17,22 +17,45 @@
     "pip-purifier/default"
   ];
 
-  overlay = final: prev: {
-    rocn = final.lib.makeScope final.newScope (
-      self:
-      import ../../pkgs {
-        inherit (final) lib;
-        inherit (self) callPackage;
-        inherit (closure-lib) purifier;
-        # The nixpkgs of GCC 13.3 (the nixpkgs-gcc13 input, a pinned
-        # dependency of the library), for the compiler alone.
-        gcc13-pkgs = import closure-lib.caisson.dependencies.nixpkgs-gcc13 {
-          localSystem = final.stdenv.hostPlatform.system;
+  # The scope `pkgs.rocn` builds with GCC 13.3, the host compiler of
+  # TheRock's CI image. `pkgs.rocn.gcc16` is the same package set built
+  # with GCC 16 (pkgs/compilers.nix), which is experimental.
+  overlay =
+    final: prev:
+    let
+      packageSet =
+        compiler:
+        final.lib.makeScope final.newScope (
+          self:
+          import ../../pkgs {
+            inherit (final) lib;
+            inherit (self) callPackage;
+            inherit (closure-lib) purifier;
+            inherit compiler;
+            # The Rust release builds of the rust-overlay input, a pinned
+            # dependency of the library.
+            rust-bin = (final.extend (import closure-lib.caisson.dependencies.rust-overlay)).rust-bin;
+          }
+        );
+      # GCC 13.3 comes from the nixpkgs-gcc13 input, a pinned dependency
+      # of the library, for the compiler alone.
+      gcc13-pkgs = import closure-lib.caisson.dependencies.nixpkgs-gcc13 {
+        localSystem = final.stdenv.hostPlatform.system;
+      };
+    in
+    {
+      rocn =
+        packageSet {
+          name = "gcc13";
+          gcc = gcc13-pkgs.gcc13;
+          gfortran = gcc13-pkgs.gfortran13;
+        }
+        // {
+          gcc16 = packageSet {
+            name = "gcc16";
+            gcc = final.gcc16;
+            gfortran = final.gfortran16;
+          };
         };
-        # The Rust release builds of the rust-overlay input, a pinned
-        # dependency of the library.
-        rust-bin = (final.extend (import closure-lib.caisson.dependencies.rust-overlay)).rust-bin;
-      }
-    );
-  };
+    };
 }

@@ -34,6 +34,9 @@
   stdenv,
   # The GCC prefix that prebuilt.sh names in clang's config file.
   gcc-prefix,
+  # The script that sets up an artifact build (prebuilt.sh) for the
+  # compiler of pkgs/default.nix (pkgs/compilers.nix).
+  prebuilt,
   # The Python environment of TheRock's requirements.txt
   # (therock-python).
   python,
@@ -195,7 +198,7 @@ let
       ROCN_ATTR = attr;
       ROCN_SRC = src;
       ROCN_TARGETS = lib.concatStringsSep " " targets;
-      ROCN_PREBUILT = ./prebuilt.sh;
+      ROCN_PREBUILT = prebuilt;
       ROCN_DEPS = lib.concatStringsSep " " deps;
       ROCN_FLAGS = builtins.toJSON flags;
       # The generator of the sandbox build, set in the environment, which
@@ -293,7 +296,7 @@ else
         # cargo writes its registry cache under CARGO_HOME, which the
         # sandbox has no home directory for.
         export CARGO_HOME=$TMPDIR/cargo-home
-        bash ${./prebuilt.sh} build ${lib.escapeShellArgs deps}
+        bash ${prebuilt} build ${lib.escapeShellArgs deps}
       '';
       buildPhase = ''
         runHook preBuild
