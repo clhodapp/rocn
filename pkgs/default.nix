@@ -543,30 +543,35 @@ let
     else
       {
         inherit rocm targets;
-        # A ROCm tree of the named artifacts and the artifacts they depend
-        # on, for a program that needs part of ROCm and not the whole
-        # tree in its closure. An artifact of a set of coBuilt brings the
-        # rest of the set, whose libraries it links.
-        rocmOf =
-          names:
+        # A ROCm tree of the artifacts that a function selects from
+        # `rocmPkgs`, and the artifacts they depend on, for a program that
+        # needs part of ROCm and not the whole tree in its closure:
+        # `rocmWithPackages (rocmPkgs: [ rocmPkgs.blas rocmPkgs.rocwmma ])`. Each
+        # field of `rocmPkgs` is the package of an artifact; for an
+        # artifact built per family, the package of the first family of
+        # the scope, and the tree takes the artifact of every family. An
+        # artifact of a set of coBuilt brings the rest of the set, whose
+        # libraries it links.
+        rocmWithPackages =
+          select:
           let
-            unknownArtifacts = builtins.filter (n: !(closureOf ? ${n})) names;
+            rocmPkgs = lib.genAttrs names (
+              n: if perFamily.${n} then byFamily.${builtins.head ordered}.${n} else once.${n}
+            );
+            selectedNames = map (p: p.passthru.name) (select rocmPkgs);
             selected = lib.unique (
-              lib.concatMap (n: setOf n ++ lib.concatMap (m: closureOf.${m}) (setOf n)) names
+              lib.concatMap (n: setOf n ++ lib.concatMap (m: closureOf.${m}) (setOf n)) selectedNames
             );
           in
-          if unknownArtifacts != [ ] then
-            throw "ROCn has no artifacts ${lib.concatStringsSep ", " unknownArtifacts}."
-          else
-            rocmTree {
-              name = "rocm-${lib.concatStringsSep "-" orderedAttrs}-${
-                lib.concatStringsSep "-" (lib.sort (a: b: a < b) names)
-              }-${lock.version}";
-              artifacts = lib.concatMap (
-                n: if perFamily.${n} then map (f: byFamily.${f}.${n}) ordered else [ once.${n} ]
-              ) selected;
-              extraLibraries = distPythons;
-            };
+          rocmTree {
+            name = "rocm-${lib.concatStringsSep "-" orderedAttrs}-${
+              lib.concatStringsSep "-" (lib.sort (a: b: a < b) selectedNames)
+            }-${lock.version}";
+            artifacts = lib.concatMap (
+              n: if perFamily.${n} then map (f: byFamily.${f}.${n}) ordered else [ once.${n} ]
+            ) selected;
+            extraLibraries = distPythons;
+          };
         hipStdenv = callPackage ./hip-stdenv { } { inherit rocm targets; };
         pythonOverrides = callPackage ./python-overrides { } { inherit wheels targets; };
       };
