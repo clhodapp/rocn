@@ -17,9 +17,10 @@
     "pip-purifier/default"
   ];
 
-  # The scope `pkgs.rocn` builds with GCC 13.3, the host compiler of
-  # TheRock's CI image. `pkgs.rocn.gcc16` is the same package set built
-  # with GCC 16 (pkgs/compilers.nix), which is experimental.
+  # The package set for each host compiler of pkgs/compilers.nix:
+  # `pkgs.rocn-gcc13` builds with GCC 13.3, the host compiler of
+  # TheRock's CI image, and `pkgs.rocn-gcc16` with GCC 16, which is
+  # experimental. `pkgs.rocn` is the set of the recommended compiler.
   overlay =
     final: prev:
     let
@@ -44,18 +45,16 @@
       };
     in
     {
-      rocn =
-        packageSet {
-          name = "gcc13";
-          gcc = gcc13-pkgs.gcc13;
-          gfortran = gcc13-pkgs.gfortran13;
-        }
-        // {
-          gcc16 = packageSet {
-            name = "gcc16";
-            gcc = final.gcc16;
-            gfortran = final.gfortran16;
-          };
-        };
+      rocn-gcc13 = packageSet {
+        name = "gcc13";
+        gcc = gcc13-pkgs.gcc13;
+        gfortran = gcc13-pkgs.gfortran13;
+      };
+      rocn-gcc16 = packageSet {
+        name = "gcc16";
+        gcc = final.gcc16;
+        gfortran = final.gfortran16;
+      };
+      rocn = final.rocn-gcc13;
     };
 }
