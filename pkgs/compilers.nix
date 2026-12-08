@@ -11,10 +11,10 @@
     prebuilt = ./prebuilt.sh;
     patchDirs = [ ../patches ];
   };
-  # GCC 16.2, experimental. TheRock 10.2.0 builds with it with the
+  # GCC 16, experimental. TheRock 10.2.0 builds with GCC 16.2 with the
   # patches of patches-gcc16 added to those of patches. gcc16/prebuilt.sh
   # is prebuilt.sh with its version check for GCC 16.
-  gcc16_2 = {
+  gcc16 = {
     prebuilt = ./gcc16/prebuilt.sh;
     patchDirs = [
       ../patches
