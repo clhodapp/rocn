@@ -7,7 +7,7 @@
 # `patchDirs`, the directories of the patches applied to the sources.
 {
   # GCC 13.3, the host compiler of TheRock's CI image.
-  gcc13 = {
+  gcc13_3 = {
     prebuilt = ./prebuilt.sh;
     patchDirs = [ ../patches ];
   };

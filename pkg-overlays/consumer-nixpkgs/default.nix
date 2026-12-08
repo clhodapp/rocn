@@ -18,9 +18,10 @@
   ];
 
   # The package set for each host compiler of pkgs/compilers.nix:
-  # `pkgs.rocn-gcc13` builds with GCC 13.3, the host compiler of
-  # TheRock's CI image, and `pkgs.rocn-gcc16` with GCC 16, which is
-  # experimental. `pkgs.rocn` is the set of the recommended compiler.
+  # `pkgs.rocn-gcc13_3` builds with GCC 13.3, and `pkgs.rocn-gcc16` with
+  # the GCC 16 of nixpkgs, which is experimental. `pkgs.rocn` is the
+  # upstream set, the one built with the host compiler of TheRock's CI
+  # image, GCC 13.3.
   overlay =
     final: prev:
     let
@@ -45,8 +46,8 @@
       };
     in
     {
-      rocn-gcc13 = packageSet {
-        name = "gcc13";
+      rocn-gcc13_3 = packageSet {
+        name = "gcc13_3";
         gcc = gcc13-pkgs.gcc13;
         gfortran = gcc13-pkgs.gfortran13;
       };
@@ -55,6 +56,6 @@
         gcc = final.gcc16;
         gfortran = final.gfortran16;
       };
-      rocn = final.rocn-gcc13;
+      rocn = final.rocn-gcc13_3;
     };
 }

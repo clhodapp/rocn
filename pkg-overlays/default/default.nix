@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #
-# The default package overlay. It sets `pkgs.rocn-gcc13`, `pkgs.rocn-gcc16`
+# The default package overlay. It sets `pkgs.rocn-gcc13_3`, `pkgs.rocn-gcc16`
 # and `pkgs.rocn` to those scopes of ROCn's package set, which is ROCn's
 # nixpkgs pin with the `consumer-nixpkgs` overlay applied. The packages in
 # those scopes are built against ROCn's pin, not against the package set
@@ -23,7 +23,7 @@
           throw "ROCn builds for ${builtins.concatStringsSep ", " (builtins.attrNames sets)}, not ${system}.";
     in
     {
-      rocn-gcc13 = scope "rocn-gcc13";
+      rocn-gcc13_3 = scope "rocn-gcc13_3";
       rocn-gcc16 = scope "rocn-gcc16";
       rocn = scope "rocn";
     };
