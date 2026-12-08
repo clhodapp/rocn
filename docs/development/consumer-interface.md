@@ -55,6 +55,15 @@ With `KPACK_SPLIT_ARTIFACTS`, an artifact keeps its host files in
 The host files are the same for every family, so `forFamilies` merges
 the host files once and the device code of each family.
 
+`<family>.rocmOf [ <artifact> ... ]` is the same kind of tree over the
+named artifacts and the artifacts they depend on (`closureOf` in
+pkgs/default.nix), for a program that needs part of ROCm. Naming an
+artifact of a set that builds together (`blas`, `sparse` and `solver`)
+brings the whole set, since hipBLAS links rocSOLVER. The dependencies
+come from the build graph, so the tree can hold artifacts that a program
+does not load. `rocmOf [ "blas" ]` for gfx120X is 11 GiB, against 19 GiB
+for `rocm`.
+
 ## The HIP stdenv
 
 `<family>.hipStdenv` is nixpkgs' `overrideCC` of the stdenv with

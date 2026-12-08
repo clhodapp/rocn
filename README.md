@@ -86,6 +86,7 @@ A package that builds on ROCn takes the scope of its GPU family, or
 | Attribute | What it is |
 |---|---|
 | `rocn.<family>.rocm` | Every artifact of the family, merged into one ROCm prefix |
+| `rocn.<family>.rocmOf [ "blas" ... ]` | The named artifacts and those they depend on, merged into one ROCm prefix |
 | `rocn.<family>.hipStdenv` | A stdenv that compiles HIP with TheRock's clang for the family's GPUs |
 | `rocn.<family>.pythonOverrides` | A Python package-set overlay with the packages below |
 

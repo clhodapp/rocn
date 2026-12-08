@@ -543,6 +543,30 @@ let
     else
       {
         inherit rocm targets;
+        # A ROCm tree of the named artifacts and the artifacts they depend
+        # on, for a program that needs part of ROCm and not the whole
+        # tree in its closure. An artifact of a set of coBuilt brings the
+        # rest of the set, whose libraries it links.
+        rocmOf =
+          names:
+          let
+            unknownArtifacts = builtins.filter (n: !(closureOf ? ${n})) names;
+            selected = lib.unique (
+              lib.concatMap (n: setOf n ++ lib.concatMap (m: closureOf.${m}) (setOf n)) names
+            );
+          in
+          if unknownArtifacts != [ ] then
+            throw "ROCn has no artifacts ${lib.concatStringsSep ", " unknownArtifacts}."
+          else
+            rocmTree {
+              name = "rocm-${lib.concatStringsSep "-" orderedAttrs}-${
+                lib.concatStringsSep "-" (lib.sort (a: b: a < b) names)
+              }-${lock.version}";
+              artifacts = lib.concatMap (
+                n: if perFamily.${n} then map (f: byFamily.${f}.${n}) ordered else [ once.${n} ]
+              ) selected;
+              extraLibraries = distPythons;
+            };
         hipStdenv = callPackage ./hip-stdenv { } { inherit rocm targets; };
         pythonOverrides = callPackage ./python-overrides { } { inherit wheels targets; };
       };
