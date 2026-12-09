@@ -37,6 +37,12 @@
   # ROCn's sources/ and locks/ directories.
   sourcesDir,
   locksDir,
+  # The GPU families of the packages, joined with "-", such as gfx110X. A
+  # wheel whose downloads depend on the GPU targets, as torch's do, reads
+  # locks/cmake/<lock name>-<lockVariant>.json when that file exists, and
+  # the shared <lock name>.json otherwise. Its lock shell writes the file
+  # for these families.
+  lockVariant ? null,
 }:
 let
   tag = "cp${lib.replaceStrings [ "." ] [ "" ] python.pythonVersion}";
@@ -60,15 +66,23 @@ let
     }).environment;
   wheel =
     args:
+    let
+      shared = args.lockName or "${args.pname}-${tag}";
+      variant = "${shared}-${lockVariant}";
+      hasVariant = lockVariant != null && builtins.pathExists (locksDir + "/cmake/${variant}.json");
+    in
     callPackage ./wheel.nix (
       {
         inherit (toolchain) stdenv mkShell cmake-purifier;
         inherit rocmSdk rocmArch wheelEnv;
         inherit (python) sitePackages;
         lockDir = locksDir + "/cmake";
-        lockName = "${args.pname}-${tag}";
       }
       // args
+      // {
+        lockName = if hasVariant then variant else shared;
+        lockShellName = if lockVariant != null then variant else shared;
+      }
     );
   tritonVersion = "3.9.0+git0a6e13e6.rocm10.2.0";
   # The system libraries that UCCL's container installs with dnf and its

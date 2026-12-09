@@ -499,6 +499,7 @@ let
               toolchain
               ;
             inherit (compilerFiles) wheelEnv tritonPatches;
+            lockVariant = lib.concatStringsSep "-" (map familyAttr wheelFamilies);
             rocmSdk = sdkFor python;
             therockSrc = sources.${stageOf artifacts.base.artifact_group};
             sourcesDir = ../sources;

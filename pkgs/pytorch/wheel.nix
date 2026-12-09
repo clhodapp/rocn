@@ -51,6 +51,8 @@
   autoPatchelfHook,
   lockDir,
   lockName,
+  # The lockfile that passthru.lockShell writes.
+  lockShellName ? lockName,
   # The environment script of the build, for the compiler of
   # pkgs/default.nix (pkgs/compilers.nix).
   wheelEnv,
@@ -123,7 +125,7 @@ stdenv.mkDerivation (
         ];
         ROCN_SRC = src;
         ROCN_BUILD = script;
-        ROCN_LOCK_NAME = lockName;
+        ROCN_LOCK_NAME = lockShellName;
       }
     );
   }
