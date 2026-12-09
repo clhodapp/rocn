@@ -23,16 +23,32 @@ export PYTORCH_BUILD_NUMBER=1
 export PYTORCH_EXTRA_INSTALL_REQUIREMENTS="rocm[libraries]==$(python -m rocm_sdk version)|$ROCN_TRITON_REQUIREMENT"
 python "$ROCN_ROCM_INIT" "$ROCN_THEROCK_WHEELS" >torch/_rocm_init.py
 # Flash attention and memory-efficient attention, through aotriton, when
-# a target is one that aotriton supports and triton is built.
+# a target is one that aotriton supports and triton is built. The targets
+# are the ones the configure of aotriton 0.14.2b accepts. TheRock's
+# build_prod_wheels.py matches them by prefix, gfx11 and gfx12 among them,
+# which takes in gfx1170 and gfx1171; aotriton rejects those, and its
+# configure fails when no other target is left.
 attention=OFF
 IFS=';' read -ra archs <<<"$PYTORCH_ROCM_ARCH"
 for arch in "${archs[@]}"; do
-  case $arch in
-    gfx90a* | gfx942* | gfx950* | gfx11* | gfx12*) attention=ON ;;
+  case ${arch%%:*} in
+    gfx90a | gfx942 | gfx950 | gfx110[0-3] | gfx115[0-3] | gfx120[01] | gfx1250) attention=ON ;;
   esac
 done
 export USE_FLASH_ATTENTION=$attention
 export USE_MEM_EFF_ATTENTION=$attention
+# torch's GEMM and attention kernels from composable_kernel, which torch
+# turns on by default. The copy of composable_kernel in torch's
+# third_party has no buffer resource constant for gfx1170 and gfx1171, so
+# those kernels fail to compile when either is a target.
+for arch in "${archs[@]}"; do
+  case ${arch%%:*} in
+    gfx117[01])
+      export USE_ROCM_CK_GEMM=OFF
+      export USE_ROCM_CK_SDPA=OFF
+      ;;
+  esac
+done
 sysdeps=$rocm_root/lib/rocm_sysdeps
 export CXXFLAGS="$CXXFLAGS-I$sysdeps/include -I$rocm_root/include/roctracer "
 export LDFLAGS="${LDFLAGS:-}-L$sysdeps/lib "
@@ -42,5 +58,11 @@ export PKG_CONFIG_PATH=$sysdeps/lib/pkgconfig
 # wheels load in its system directories, which ROCN_SYSTEM_LIBRARY_PATH
 # names here.
 export LD_LIBRARY_PATH=$sysdeps/lib${ROCN_SYSTEM_LIBRARY_PATH:+:$ROCN_SYSTEM_LIBRARY_PATH}
+# The CMake of composable_kernel's attention kernels, which builds for
+# gfx94X and gfx950, runs scripts that start with #!/bin/bash, a path that
+# the build sandbox does not have.
+for script in aten/src/ATen/native/transformers/hip/flash_attn/ck/*.sh; do
+  if [ -e "$script" ]; then sed -i "1s|^#!/bin/bash|#!$(command -v bash)|" "$script"; fi
+done
 rm -rf dist
 python -m build --wheel --no-isolation
