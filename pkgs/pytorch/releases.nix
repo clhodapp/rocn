@@ -6,6 +6,9 @@
 # <version>+rocm10.2.0 wheels record in torch/version.py. The companions
 # are at the commits that torch's related_commits file names. All three
 # releases build with triton 3.9.0+git0a6e13e6, which their wheels require.
+# `companionVersions` holds the content of each companion's version.txt at
+# its commit, which the wheel's version comes from (pkgs/pytorch), so that
+# evaluating a package does not fetch the sources.
 { fetchFromGitHub }:
 let
   github =
@@ -38,6 +41,11 @@ in
     apex =
       github "ROCm" "apex" "11867be79cb16fe53bd8b1b898ea38b7508721ff"
         "sha256-DZnCk3slSdP3d9Vxtidd/6SFNe7blo4OarXL8dP63b0=";
+    companionVersions = {
+      torchvision = "0.29.2";
+      torchaudio = "2.11.1";
+      apex = "1.15.0";
+    };
   };
 
   "2.14" = {
@@ -54,6 +62,11 @@ in
     apex =
       github "ROCm" "apex" "172d26895969173213b2b4c206ed074103efe602"
         "sha256-25ivb4O9gl3CLpcEwU3Qpy6zItAgHVZBPhMz+sGi44Q=";
+    companionVersions = {
+      torchvision = "0.29.0a0";
+      torchaudio = "2.11.0.3";
+      apex = "1.14.0";
+    };
   };
 
   "2.13" = {
@@ -73,5 +86,10 @@ in
     apex =
       github "ROCm" "apex" "68f9dc9e316c24ab9c974fafd302e8a7a56fdcff"
         "sha256-GfDPuoXCqIUFCtKCA5E+dfs0tprBXs9GhTc/lXXDIHs=";
+    companionVersions = {
+      torchvision = "0.28.0";
+      torchaudio = "2.11.0.2";
+      apex = "1.13.0";
+    };
   };
 }

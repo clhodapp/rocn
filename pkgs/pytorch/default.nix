@@ -159,7 +159,8 @@ let
   };
   # A wheel that TheRock builds after torch, against torch and triton
   # installed, in torch's Python build environment. Its version is the one
-  # in its source's version.txt with TheRock's suffix.
+  # in its source's version.txt (companionVersions in releases.nix) with
+  # TheRock's suffix.
   companion =
     pname: args:
     let
@@ -168,7 +169,7 @@ let
       # On a release branch, TheRock strips the trailing a0 that
       # torchvision's and torchaudio's version.txt can keep
       # (strip_legacy_a0 in build_prod_wheels.py).
-      base = lib.fileContents "${src}/version.txt";
+      base = sources.companionVersions.${pname};
       version = "${if pname == "apex" then base else lib.removeSuffix "a0" base}+rocm10.2.0";
     in
     wheel (
