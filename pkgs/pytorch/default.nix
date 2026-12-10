@@ -44,13 +44,14 @@
   # for these families.
   lockVariant ? null,
 }:
-# In the nixpkgs of ROCn, a Python 3.11 environment with torch cannot be
-# evaluated. torch requires fsspec. The fsspec of nixpkgs depends on
-# aiohttp, and through proxy-py, httpx, pytest-trio and trio on pyopenssl,
-# which builds its documentation with sphinx. nixpkgs marks sphinx 9.1
-# broken on Python 3.11.
-assert lib.assertMsg (lib.versionAtLeast python.pythonVersion "3.12")
-  "ROCn builds its PyTorch packages with Python 3.12 to 3.14; this Python is ${python.pythonVersion}.";
+# The wheels have lockfiles for Python 3.12 to 3.14. In the nixpkgs of
+# ROCn, a Python 3.11 environment with torch cannot be evaluated: torch
+# requires fsspec, the fsspec of nixpkgs depends on aiohttp, and through
+# proxy-py, httpx, pytest-trio and trio on pyopenssl, which builds its
+# documentation with sphinx, and nixpkgs marks sphinx 9.1 broken on
+# Python 3.11.
+assert lib.assertMsg (builtins.elem python.pythonVersion [ "3.12" "3.13" "3.14" ])
+  "ROCn's PyTorch packages exist for Python 3.12, 3.13 and 3.14, not for Python ${python.pythonVersion}.";
 let
   tag = "cp${lib.replaceStrings [ "." ] [ "" ] python.pythonVersion}";
   releases = callPackage ./releases.nix { };
