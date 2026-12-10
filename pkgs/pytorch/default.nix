@@ -45,8 +45,10 @@
   lockVariant ? null,
 }:
 # In the nixpkgs of ROCn, a Python 3.11 environment with torch cannot be
-# evaluated: torch requires fsspec, whose test dependencies reach sphinx,
-# which nixpkgs marks broken on Python 3.11.
+# evaluated. torch requires fsspec. The fsspec of nixpkgs depends on
+# aiohttp, and through proxy-py, httpx, pytest-trio and trio on pyopenssl,
+# which builds its documentation with sphinx. nixpkgs marks sphinx 9.1
+# broken on Python 3.11.
 assert lib.assertMsg (lib.versionAtLeast python.pythonVersion "3.12")
   "ROCn's PyTorch packages are for Python 3.12 to 3.14, not ${python.pythonVersion}.";
 let
