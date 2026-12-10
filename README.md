@@ -6,6 +6,8 @@ sources and settings as upstream TheRock. Each TheRock artifact is a
 separate Nix package, built against the Nix packages of the artifacts it
 depends on.
 
+ROCn is largely built and tested via LLMs.
+
 ## Binary cache
 
 ROCn's builds are published to a binary cache at
