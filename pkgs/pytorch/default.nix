@@ -44,14 +44,6 @@
   # for these families.
   lockVariant ? null,
 }:
-# The wheels have lockfiles for Python 3.12 to 3.14. In the nixpkgs of
-# ROCn, a Python 3.11 environment with torch cannot be evaluated: torch
-# requires fsspec, the fsspec of nixpkgs depends on aiohttp, and through
-# proxy-py, httpx, pytest-trio and trio on pyopenssl, which builds its
-# documentation with sphinx, and nixpkgs marks sphinx 9.1 broken on
-# Python 3.11.
-assert lib.assertMsg (builtins.elem python.pythonVersion [ "3.12" "3.13" "3.14" ])
-  "ROCn's PyTorch packages exist for Python 3.12, 3.13 and 3.14, not for Python ${python.pythonVersion}.";
 let
   tag = "cp${lib.replaceStrings [ "." ] [ "" ] python.pythonVersion}";
   releases = callPackage ./releases.nix { };
@@ -215,7 +207,17 @@ let
       }
       // args
     );
+  torchLock = "locks/cmake/torch${suffix}-${tag}.json";
 in
+# In the nixpkgs of ROCn, a Python 3.11 environment with torch cannot be
+# evaluated: torch requires fsspec, the fsspec of nixpkgs depends on
+# aiohttp, and through proxy-py, httpx, pytest-trio and trio on pyopenssl,
+# which builds its documentation with sphinx, and nixpkgs marks sphinx 9.1
+# broken on Python 3.11.
+assert lib.assertMsg (lib.versionAtLeast python.pythonVersion "3.12")
+  "Cannot build torch ${sources.version} for Python ${python.pythonVersion}: in the nixpkgs of ROCn, torch's dependency fsspec depends, through aiohttp, proxy-py, httpx, pytest-trio, trio and pyopenssl, on sphinx, which nixpkgs marks broken on Python ${python.pythonVersion}.";
+assert lib.assertMsg (builtins.pathExists (locksDir + "/cmake/torch${suffix}-${tag}.json"))
+  "Cannot build torch ${sources.version} for Python ${python.pythonVersion}: its build downloads come from the lockfile ${torchLock}, which ROCn does not have. The lock run of the torch wheel, in its passthru.lockShell, writes it.";
 {
   inherit triton torch;
   torchvision = companion "torchvision" { };
