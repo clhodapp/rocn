@@ -17,8 +17,14 @@
   patchelf,
   # Library directories that files of the packages need and that a system
   # with TheRock's wheels provides: the OpenCL ICD loader for clinfo, and
-  # libpython of each Python a rocgdb-py<version> is built for.
+  # the libpython of `python`.
   systemLibraryDirs ? [ ],
+  # The other Pythons the packages have files for (THEROCK_DIST_PYTHON_EXECUTABLES):
+  # each rocgdb-py<version> and Python binding built for one of them keeps
+  # its libpython unresolved and loses the store paths of that Python that
+  # its build compiled in, as on a system with only `python`.
+  otherPythons ? [ ],
+  removeReferencesTo,
 }:
 # A module of `python`, so that `python.withPackages` puts the packages'
 # console scripts next to the interpreter, where rocm_sdk looks for them.
@@ -37,6 +43,7 @@ python.pkgs.toPythonModule (stdenv.mkDerivation {
   # path, as TheRock's CI image has them installed; autoPatchelf adds a run
   # path to each library a file needs that the packages do not provide.
   buildInputs = wheels.libraries;
+  autoPatchelfIgnoreMissingDeps = map (p: "libpython${p.pythonVersion}.so*") otherPythons;
   # Apart from autoPatchelf, the files keep the run paths and symbols
   # TheRock's packager gave them.
   dontFixup = true;
@@ -59,6 +66,11 @@ python.pkgs.toPythonModule (stdenv.mkDerivation {
       addAutoPatchelfSearchPath "$dir"
     done
     autoPatchelf $out
+    for other in ${lib.escapeShellArgs otherPythons}; do
+      grep -rlF "$other" $out | while read -r f; do
+        ${removeReferencesTo}/bin/remove-references-to -t "$other" "$f"
+      done
+    done
     runHook postInstall
   '';
   passthru = {

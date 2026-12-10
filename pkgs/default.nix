@@ -471,8 +471,9 @@ let
           patchelf = therock-patchelf;
           systemLibraryDirs = [
             "${once.core-ocl-icd}/artifacts/core-ocl-icd_lib_generic/core/ocl-icd/stage/lib"
-          ]
-          ++ map (p: "${p}/lib") distPythons;
+            "${python}/lib"
+          ];
+          otherPythons = builtins.filter (p: p.pythonVersion != python.pythonVersion) distPythons;
         };
     in
     wheels.overrideAttrs (old: {

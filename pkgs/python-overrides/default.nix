@@ -163,10 +163,19 @@ let
           packages.torch
         ];
         nativeBuildInputs = [ patchelf ];
-        # UCCL opens rdma-core's libibverbs with dlopen, which searches the
+        # The build against the torch of Python 3.14 leaves that Python and
+        # its rocm-sdk in the run path, where UCCL finds libamdhip64; the
+        # run path names the rocm-sdk of this Python in their place. UCCL
+        # also opens rdma-core's libibverbs with dlopen, which searches the
         # run path of the library that calls it.
         postFixup = ''
-          find $out -name '*.so' -exec patchelf --add-rpath ${lib.getLib rdma-core}/lib {} \;
+          find $out -name '*.so' | while read -r so; do
+            rpath=$(patchelf --print-rpath "$so" | tr ':' '\n' \
+              | grep -vE '^/nix/store/[a-z0-9]{32}-(python3-3\.[0-9]+\.[0-9]+|rocm-sdk-python3\.[0-9]+-[^/]*)(/|$)' \
+              | paste -sd:)
+            patchelf --set-rpath "$rpath" "$so"
+            patchelf --add-rpath ${rocm-sdk}/${python.sitePackages}/_rocm_sdk_core/lib:${rocm-sdk}/${python.sitePackages}/_rocm_sdk_devel/lib:${lib.getLib rdma-core}/lib "$so"
+          done
         '';
       }
     else
