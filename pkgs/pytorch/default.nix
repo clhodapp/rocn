@@ -50,7 +50,7 @@
 # which builds its documentation with sphinx. nixpkgs marks sphinx 9.1
 # broken on Python 3.11.
 assert lib.assertMsg (lib.versionAtLeast python.pythonVersion "3.12")
-  "ROCn's PyTorch packages are for Python 3.12 to 3.14, not ${python.pythonVersion}.";
+  "ROCn builds its PyTorch packages with Python 3.12 to 3.14; this Python is ${python.pythonVersion}.";
 let
   tag = "cp${lib.replaceStrings [ "." ] [ "" ] python.pythonVersion}";
   releases = callPackage ./releases.nix { };
