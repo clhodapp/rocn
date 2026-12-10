@@ -97,7 +97,7 @@ rocn.gfx120X.hipStdenv.mkDerivation { ... }
 (python314.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.torch ])
 ```
 
-The Python packages, for Python 3.11 to 3.14:
+The Python packages, for Python 3.12 to 3.14:
 
 | Package | What it is |
 |---|---|
