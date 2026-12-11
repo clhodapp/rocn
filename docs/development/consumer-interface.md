@@ -96,9 +96,9 @@ The stdenv also:
 `pythonOverrides` is a function `final: prev: { ... }` for
 `python.override { packageOverrides = ...; }` or for nixpkgs'
 `pythonPackagesExtensions`. Each package is `buildPythonPackage` with
-`format = "wheel"` over the wheel that `rocm-python-wheels.forPytorch`
-builds for that Python, so the wheels themselves keep being built as
-they are now. The packages:
+`format = "wheel"` over the wheel that `pkgs/pytorch` builds for the
+scope's families and that Python, so the wheels themselves keep being
+built as they are now. The packages:
 
 - take their Python dependencies (numpy, filelock, sympy, networkx and
   the others of each wheel's metadata) from the package set they are

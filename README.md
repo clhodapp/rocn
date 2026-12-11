@@ -97,13 +97,13 @@ rocn.gfx120X.hipStdenv.mkDerivation { ... }
 (python314.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.torch ])
 ```
 
-The Python packages, for Python 3.12 to 3.14:
+The Python packages of `rocn.<family>.pythonOverrides`, for Python 3.12
+to 3.14:
 
 | Package | What it is |
 |---|---|
-| `rocm-python-wheels` | TheRock's `rocm` sdist and `rocm-sdk-*` wheels |
-| `rocm-python-wheels.forPython <python>` | those installed for a Python of nixpkgs |
-| `rocm-python-wheels.forPytorch { python = <python>; }` | the wheels of TheRock's `external-builds/pytorch`, below |
+| `rocm-sdk` | TheRock's `rocm` sdist and `rocm-sdk-*` wheels for the family, installed |
+| `torch` and the others below | the wheels of TheRock's `external-builds/pytorch` for the family |
 
 TheRock builds three torch releases. The packages of each carry the
 release as a suffix: `torch_2_14` is torch 2.14, `torchvision_2_14` the
@@ -123,7 +123,7 @@ For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 
 | Package | What it is |
 |---|---|
-| `jax-rocm10-plugin`, `jax-rocm10-pjrt` | the wheels of TheRock's `external-builds/jax` (`rocm-python-wheels.forJax`) |
+| `jax-rocm10-plugin`, `jax-rocm10-pjrt` | the wheels of TheRock's `external-builds/jax` for the family |
 | `jax`, `jaxlib` | JAX's wheels from PyPI |
 
 ```nix

@@ -14,8 +14,10 @@ builds ROCm from source.
   built per GPU family, named `<artifact>-<family>`, for the fourteen
   families of TheRock listed in the README. Every other artifact is built
   once, for every family.
-- TheRock's Python packages of ROCm (`rocm-python-wheels`) and the wheels
-  of its `external-builds/pytorch` (`pkgs/pytorch`).
+- TheRock's Python packages of ROCm and the wheels of its
+  `external-builds/pytorch` (`pkgs/pytorch`) and `external-builds/jax`
+  (`pkgs/jax`), for each GPU family, as the packages of the family's
+  `pythonOverrides`.
 - A package holds the directories of its artifact, laid out as paths of
   TheRock's build tree.
 

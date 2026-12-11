@@ -613,13 +613,6 @@ once
     therock-graph
     therock-cmake
     ;
-  # TheRock's Python packages of ROCm for every family;
-  # passthru.forFamilies builds them for a list of families.
-  rocm-python-wheels = (rocmPythonWheels families).overrideAttrs (old: {
-    passthru = old.passthru // {
-      forFamilies = rocmPythonWheels;
-    };
-  });
   # The HIP runtime and its compiler as one ROCm tree, for building and
   # running HIP programs.
   rocm-hip = rocmTree {
