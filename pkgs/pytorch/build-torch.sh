@@ -44,10 +44,15 @@ export PKG_CONFIG_PATH=$sysdeps/lib/pkgconfig
 export LD_LIBRARY_PATH=$sysdeps/lib${ROCN_SYSTEM_LIBRARY_PATH:+:$ROCN_SYSTEM_LIBRARY_PATH}
 # The copies of composable_kernel in torch's third_party define their
 # buffer resource constant for the targets they know, and leave it
-# undefined for others, such as gfx1170 and gfx1171, whose kernels then
-# fail to compile. The composable_kernel of TheRock defines it as -1 for
-# an unknown device, and so does each copy with this line.
+# undefined for others, whose kernels then fail to compile. The
+# composable_kernel of TheRock gives gfx90c the constant of the other
+# gfx9 targets and -1 to an unknown device, such as gfx1170 and gfx1171,
+# and so does each copy with these lines.
 find third_party -path '*composable_kernel/include/ck/ck.hpp' | while read -r ck; do
+  if ! sed -n '/^\/\/ buffer resource/,/^#endif/p' "$ck" | grep -q '__gfx90c__'; then
+    sed -i '/^\/\/ buffer resource/,/^#endif/s/defined(__gfx900__) ||/defined(__gfx900__) || defined(__gfx90c__) ||/' "$ck"
+    sed -n '/^\/\/ buffer resource/,/^#endif/p' "$ck" | grep -q '__gfx90c__'
+  fi
   if ! grep -q 'CK_BUFFER_RESOURCE_3RD_DWORD -1 // Unknown device' "$ck"; then
     sed -i '/^\/\/ buffer resource/,/^#endif/{/^#endif/i #else\n#define CK_BUFFER_RESOURCE_3RD_DWORD -1 // Unknown device
 }' "$ck"

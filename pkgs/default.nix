@@ -527,19 +527,15 @@ let
   # rocm-sdk-core that the multi-target builds of TheRock's CI build
   # against (external-builds/pytorch/build_prod_wheels.py).
   allWheels = rocmPythonWheels families;
-  # The families TheRock builds torch for: every family but gfx90c
-  # (build_tools/github_actions/configure_pytorch_release_matrix.py).
-  torchFamilies = builtins.filter (f: familyAttr f != "gfx90c") families;
-  torchTargets = lib.concatMap (f: familyTargets.${familyAttr f}) torchFamilies;
   allTargets = lib.concatMap (f: familyTargets.${familyAttr f}) families;
   # TheRock's external-builds/pytorch wheels of a torch release for a
-  # Python, built once for every target of torchFamilies, as TheRock's CI
-  # builds them (.github/workflows/multi_arch_build_portable_linux_pytorch_wheels.yml).
+  # Python, built once for every target, as TheRock's CI builds them for
+  # its families (.github/workflows/multi_arch_build_portable_linux_pytorch_wheels.yml).
   pytorchMultiArch =
     python: release:
     allWheels.forPytorch {
       inherit python release;
-      rocmArch = torchTargets;
+      rocmArch = allTargets;
       lockVariant = "multiarch";
     };
   # The HIP runtime and its compiler as one ROCm tree, for building and
@@ -565,6 +561,24 @@ let
     python: release:
     let
       built = pytorchMultiArch python release;
+      # aotriton's kernel images for a group of targets, which the
+      # torch-fat split puts in a device wheel of that group.
+      aotritonGroup =
+        target:
+        lib.findFirst (g: lib.hasPrefix g.prefix target) null [
+          {
+            prefix = "gfx110";
+            key = "gfx110x";
+          }
+          {
+            prefix = "gfx115";
+            key = "gfx115x";
+          }
+          {
+            prefix = "gfx120";
+            key = "gfx12_0";
+          }
+        ];
     in
     {
       torch = kpackSplit {
@@ -572,11 +586,15 @@ let
         devicePackagePrefix = "amd-torch-device";
         overlayRoot = "torch";
         wheelType = "torch-fat";
+        chains = lib.genAttrs allTargets (
+          t: [ t ] ++ lib.optional (aotritonGroup t != null) (aotritonGroup t).key
+        );
       };
       torchvision = kpackSplit {
         wheel = built.torchvision;
         devicePackagePrefix = "amd-torchvision-device";
         overlayRoot = "torchvision";
+        chains = lib.genAttrs allTargets (t: [ t ]);
       };
     };
   # TheRock's external-builds/jax wheels for a Python, built once for
@@ -666,8 +684,11 @@ let
           };
         hipStdenv = callPackage ./hip-stdenv { } { inherit rocm targets; };
         pythonOverrides = callPackage ./python-overrides { } {
-          inherit wheels targets;
+          inherit targets;
           rocmSdkFor = python: sdkTree python targets;
+          pytorchFor = pytorchMultiArch;
+          pytorchSplitFor = pytorchSplit;
+          jaxFor = jaxMultiArch;
         };
       };
   rocmPythonWheelsOf =
@@ -714,7 +735,7 @@ once
   multiArch = {
     inherit
       allWheels
-      torchTargets
+      allTargets
       pytorchMultiArch
       pytorchSplit
       jaxMultiArch

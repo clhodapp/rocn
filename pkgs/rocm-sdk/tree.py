@@ -26,6 +26,10 @@ unresolved_in_source = set()
 
 def link_tree(source, destination):
     for directory, dirs, files in os.walk(source):
+        # The Nix metadata of the package, such as its propagated inputs,
+        # which the tree's derivation writes for itself.
+        if directory == source and "nix-support" in dirs:
+            dirs.remove("nix-support")
         target_dir = os.path.join(destination, os.path.relpath(directory, source))
         os.makedirs(target_dir, exist_ok=True)
         for name in dirs + files:

@@ -2,11 +2,14 @@
 #
 # A Python package-set overlay, for `python.override { packageOverrides }`
 # or `pythonPackagesExtensions`: TheRock's Python packages of ROCm and the
-# wheels of its external-builds/pytorch and external-builds/jax, as Python
-# packages of the set it is applied to. Each package installs the wheel
-# that rocm-python-wheels.forPytorch or forJax builds for the set's
-# Python, and takes its Python dependencies from the set. jax and jaxlib
-# are the wheels of PyPI, which TheRock installs.
+# wheels of its external-builds/pytorch and external-builds/jax for a set
+# of GPU targets, as Python packages of the set it is applied to. Each
+# package installs wheels that pkgs/default.nix builds once for every
+# target, for the set's Python, and takes its Python dependencies from
+# the set. torch and torchvision are trees (pkgs/rocm-sdk/tree.py) of the
+# host packages of TheRock's split of their wheels and the device
+# packages of the targets. jax and jaxlib are the wheels of PyPI, which
+# TheRock installs.
 #
 # Each torch release is torch_<major>_<minor>, with its triton and
 # companions under the same suffix; the names without a suffix are those
@@ -18,16 +21,22 @@
   autoPatchelfHook,
   patchelf,
   rdma-core,
+  python3,
   python314,
 }:
 {
-  # rocm-python-wheels for the families (pkgs/default.nix).
-  wheels,
   # The GPU targets of the families.
   targets,
   # TheRock's Python packages of ROCm installed for a Python and the
   # targets (pkgs/rocm-sdk/tree.nix).
   rocmSdkFor,
+  # The external-builds/pytorch wheels of a Python and a torch release
+  # (a key of pkgs/pytorch/releases.nix, or null for its default), and
+  # TheRock's split of their torch and torchvision (pkgs/default.nix).
+  pytorchFor,
+  pytorchSplitFor,
+  # The external-builds/jax wheels of a Python.
+  jaxFor,
 }:
 final: prev:
 let
@@ -75,17 +84,64 @@ let
 
   rocm-sdk = rocmSdkFor python;
 
-  # The external-builds/pytorch wheels of a torch release (a key of
-  # pkgs/pytorch/releases.nix, or null for its default) for a Python.
-  pytorchFor =
-    release: py:
-    wheels.forPytorch {
-      python = py;
-      rocmArch = targets;
-      inherit release;
+  # A package of TheRock's split of torch or torchvision
+  # (pkgs/pytorch/kpack-split.nix) for the targets: a tree of the host
+  # wheel's install and the device packages that the targets install.
+  fromSplit =
+    {
+      split,
+      pname,
+      dependencies,
+    }:
+    let
+      # The host wheel installed, with the files that a tree copies in its
+      # kpackLibs output (pkgs/rocm-sdk/split-kpack.py). Its Python
+      # dependencies are those of the tree.
+      host = fromWheel {
+        wheel = split;
+        inherit pname;
+        wheelName = "${pname}-*.whl";
+        outputs = [
+          "out"
+          "kpackLibs"
+        ];
+        dontCheckRuntimeDeps = true;
+        postInstall = ''
+          ${python3.interpreter} ${../rocm-sdk/split-kpack.py} ${patchelf}/bin/patchelf $out $kpackLibs
+        '';
+      };
+      devices = map (key: split.devicePackages.${key}) (
+        lib.unique (lib.concatMap (t: split.chains.${t}) targets)
+      );
+    in
+    final.buildPythonPackage {
+      inherit pname dependencies;
+      inherit (split) version;
+      format = "other";
+      dontUnpack = true;
+      dontStrip = true;
+      dontPatchELF = true;
+      dontWrapPythonPrograms = true;
+      installPhase = ''
+        runHook preInstall
+        ${python3.interpreter} ${../rocm-sdk/tree.py} $out ${host} ${host.kpackLibs} \
+          ${python.sitePackages} ${lib.escapeShellArgs devices}
+        runHook postInstall
+      '';
+      passthru = {
+        inherit host devices split;
+      };
     };
 
-  release = built: rec {
+  # The packages of a torch release (a key of pkgs/pytorch/releases.nix,
+  # or null for its default).
+  release =
+    rel:
+    let
+      built = pytorchFor python rel;
+      split = pytorchSplitFor python rel;
+    in
+    rec {
     triton = fromWheel {
       wheel = built.triton;
       # Triton compiles a helper module with a C compiler on first use,
@@ -99,8 +155,9 @@ let
             'cxx = gxx if gxx is not None else clangxx if clangxx is not None else "${stdenv.cc}/bin/c++"'
       '';
     };
-    torch = fromWheel {
-      wheel = built.torch;
+    torch = fromSplit {
+      split = split.torch;
+      pname = "torch";
       dependencies = with final; [
         filelock
         typing-extensions
@@ -113,8 +170,9 @@ let
         triton
       ];
     };
-    torchvision = fromWheel {
-      wheel = built.torchvision;
+    torchvision = fromSplit {
+      split = split.torchvision;
+      pname = "torchvision";
       dependencies = with final; [
         numpy
         pillow
@@ -145,11 +203,11 @@ let
     };
   };
 
-  r_2_15 = release (pytorchFor null python);
+  r_2_15 = release null;
   releases = {
     "2_15" = r_2_15;
-    "2_14" = release (pytorchFor "2.14" python);
-    "2_13" = release (pytorchFor "2.13" python);
+    "2_14" = release "2.14";
+    "2_13" = release "2.13";
   };
 
   # UCCL for a torch release (a key of pkgs/pytorch/releases.nix, or null
@@ -160,7 +218,7 @@ let
     release: packages:
     if lib.versionAtLeast python.pythonVersion "3.12" then
       fromWheel {
-        wheel = (pytorchFor release python314).uccl;
+        wheel = (pytorchFor python314 release).uccl;
         dependencies = [
           final.intervaltree
           packages.torch
@@ -190,10 +248,7 @@ let
   # The JAX wheels of TheRock 10.2.0, for Python 3.12 and later, which
   # JAX 0.11 supports.
   hasJax = lib.versionAtLeast python.pythonVersion "3.12";
-  jaxRocm = wheels.forJax {
-    inherit python;
-    rocmArch = targets;
-  };
+  jaxRocm = jaxFor python;
   pythonTag = "cp${lib.replaceStrings [ "." ] [ "" ] python.pythonVersion}";
   # The libraries of the JAX ROCm wheels find the ROCm libraries through
   # run paths that expect rocm-sdk's packages in the same site-packages
