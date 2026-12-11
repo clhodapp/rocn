@@ -169,14 +169,6 @@ let
       ROCN_THEROCK_WHEELS = "${therockSrc}/external-builds/pytorch/build_prod_wheels.py";
       ROCN_TORCH_VERSION = version;
       ROCN_TRITON_REQUIREMENT = "triton==${tritonVersion}";
-    }
-    # torch's GEMM and attention kernels from composable_kernel, which
-    # torch's CMake turns on unless these are OFF. The composable_kernel in
-    # the third_party of torch 2.13 has no buffer resource constant for
-    # gfx90c, so those kernels fail to compile for it.
-    // lib.optionalAttrs (release == "2.13" && builtins.elem "gfx90c" rocmArch) {
-      USE_ROCM_CK_GEMM = "OFF";
-      USE_ROCM_CK_SDPA = "OFF";
     };
   };
   # A wheel that TheRock builds after torch, against torch and triton

@@ -491,6 +491,9 @@ let
             # A torch release of pkgs/pytorch/releases.nix; null for its
             # default.
             release ? null,
+            # The suffix of the per-variant lockfiles of the wheels
+            # (pkgs/pytorch).
+            lockVariant ? lib.concatStringsSep "-" (map familyAttr wheelFamilies),
           }:
           callPackage ./pytorch {
             inherit
@@ -498,9 +501,9 @@ let
               rocmArch
               release
               toolchain
+              lockVariant
               ;
             inherit (compilerFiles) wheelEnv tritonPatches;
-            lockVariant = lib.concatStringsSep "-" (map familyAttr wheelFamilies);
             rocmSdk = sdkFor python;
             therockSrc = sources.${stageOf artifacts.base.artifact_group};
             sourcesDir = ../sources;
@@ -519,6 +522,93 @@ let
           };
       };
     });
+  # TheRock's Python packages of ROCm for every family: the host packages
+  # and a rocm-sdk-device-<target> package for each target, the superset
+  # rocm-sdk-core that the multi-target builds of TheRock's CI build
+  # against (external-builds/pytorch/build_prod_wheels.py).
+  allWheels = rocmPythonWheels families;
+  # The families TheRock builds torch for: every family but gfx90c
+  # (build_tools/github_actions/configure_pytorch_release_matrix.py).
+  torchFamilies = builtins.filter (f: familyAttr f != "gfx90c") families;
+  torchTargets = lib.concatMap (f: familyTargets.${familyAttr f}) torchFamilies;
+  allTargets = lib.concatMap (f: familyTargets.${familyAttr f}) families;
+  # TheRock's external-builds/pytorch wheels of a torch release for a
+  # Python, built once for every target of torchFamilies, as TheRock's CI
+  # builds them (.github/workflows/multi_arch_build_portable_linux_pytorch_wheels.yml).
+  pytorchMultiArch =
+    python: release:
+    allWheels.forPytorch {
+      inherit python release;
+      rocmArch = torchTargets;
+      lockVariant = "multiarch";
+    };
+  # The HIP runtime and its compiler as one ROCm tree, for building and
+  # running HIP programs.
+  rocm-hip = rocmTree {
+    name = "rocm-hip-${lock.version}";
+    artifacts = map (n: once.${n}) [
+      "base"
+      "sysdeps"
+      "amd-llvm"
+      "core-runtime"
+      "core-kpack"
+      "core-hip"
+    ];
+  };
+  kpackSplit = callPackage ./pytorch/kpack-split.nix {
+    therockSrc = sources.${stageOf artifacts.base.artifact_group};
+    rocmHip = rocm-hip;
+  };
+  # The torch and torchvision wheels of pytorchMultiArch split into a host
+  # wheel and a device wheel for each target, as TheRock's CI splits them.
+  pytorchSplit =
+    python: release:
+    let
+      built = pytorchMultiArch python release;
+    in
+    {
+      torch = kpackSplit {
+        wheel = built.torch;
+        devicePackagePrefix = "amd-torch-device";
+        overlayRoot = "torch";
+        wheelType = "torch-fat";
+      };
+      torchvision = kpackSplit {
+        wheel = built.torchvision;
+        devicePackagePrefix = "amd-torchvision-device";
+        overlayRoot = "torchvision";
+      };
+    };
+  # TheRock's external-builds/jax wheels for a Python, built once for
+  # every target, as TheRock's CI builds them
+  # (.github/workflows/multi_arch_build_linux_jax_wheels.yml).
+  jaxMultiArch =
+    python:
+    allWheels.forJax {
+      inherit python;
+      rocmArch = allTargets;
+    };
+  # TheRock's Python packages of ROCm for a Python and a set of GPU
+  # targets, as the scopes install them (pkgs/rocm-sdk/tree.nix): the host
+  # packages of allWheels, which TheRock's release pairs with the device
+  # packages of any set of targets, and a device package for each target.
+  sdkHost = python: (allWheels.forPython python).override { hostOnly = true; };
+  sdkDevices = lib.genAttrs allTargets (
+    target:
+    callPackage ./rocm-sdk/device.nix {
+      inherit target;
+      wheels = allWheels;
+      # The layout under site-packages is the same for every Python.
+      host = sdkHost (lib.last distPythons);
+      patchelf = therock-patchelf;
+    }
+  );
+  sdkTree =
+    python: targets:
+    callPackage ./rocm-sdk/tree.nix {
+      host = sdkHost python;
+      devices = map (t: sdkDevices.${t}) targets;
+    };
   # The packages a consumer builds on, for the families named by their
   # attributes (docs/development/consumer-interface.md). The families are
   # taken newest first, whatever order the list has, so each set of
@@ -575,7 +665,10 @@ let
             extraLibraries = distPythons;
           };
         hipStdenv = callPackage ./hip-stdenv { } { inherit rocm targets; };
-        pythonOverrides = callPackage ./python-overrides { } { inherit wheels targets; };
+        pythonOverrides = callPackage ./python-overrides { } {
+          inherit wheels targets;
+          rocmSdkFor = python: sdkTree python targets;
+        };
       };
   rocmPythonWheelsOf =
     wheelFamilies:
@@ -613,20 +706,22 @@ once
     therock-graph
     therock-cmake
     ;
-  # The HIP runtime and its compiler as one ROCm tree, for building and
-  # running HIP programs.
-  rocm-hip = rocmTree {
-    name = "rocm-hip-${lock.version}";
-    artifacts = map (n: once.${n}) [
-      "base"
-      "sysdeps"
-      "amd-llvm"
-      "core-runtime"
-      "core-kpack"
-      "core-hip"
-    ];
-  };
+  inherit rocm-hip;
   # A scope of the consumer packages for a list of families.
   forFamilies = familyScope;
+  # The multi-target Python builds that the scopes install from, for the
+  # tooling of docs/development/commands.md.
+  multiArch = {
+    inherit
+      allWheels
+      torchTargets
+      pytorchMultiArch
+      pytorchSplit
+      jaxMultiArch
+      sdkHost
+      sdkDevices
+      sdkTree
+      ;
+  };
 }
 // lib.genAttrs (map familyAttr families) (attr: familyScope [ attr ])

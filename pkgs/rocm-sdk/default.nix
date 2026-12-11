@@ -25,12 +25,18 @@
   # its build compiled in, as on a system with only `python`.
   otherPythons ? [ ],
   removeReferencesTo,
+  # Whether to install the host packages alone, without the
+  # rocm-sdk-device-<target> wheels, for the trees of tree.nix. The run
+  # paths inside the install are then relative to $ORIGIN, and the files
+  # that a tree copies go to the kpackLibs output (split-kpack.py).
+  hostOnly ? false,
 }:
 # A module of `python`, so that `python.withPackages` puts the packages'
 # console scripts next to the interpreter, where rocm_sdk looks for them.
 python.pkgs.toPythonModule (stdenv.mkDerivation {
-  pname = "rocm-sdk-python${python.pythonVersion}";
+  pname = "rocm-sdk-${lib.optionalString hostOnly "host-"}python${python.pythonVersion}";
   inherit (wheels) version;
+  outputs = [ "out" ] ++ lib.optional hostOnly "kpackLibs";
   dontUnpack = true;
   nativeBuildInputs = [
     patchelf
@@ -57,7 +63,8 @@ python.pkgs.toPythonModule (stdenv.mkDerivation {
     runHook preInstall
     python -m pip install --no-index --no-deps --no-build-isolation \
       --no-cache-dir --no-compile --prefix $out \
-      ${wheels}/rocm-${wheels.version}.tar.gz ${wheels}/*.whl
+      ${wheels}/rocm-${wheels.version}.tar.gz \
+      ${if hostOnly then "$(ls ${wheels}/*.whl | grep -v /rocm_sdk_device_)" else "${wheels}/*.whl"}
     site=$out/${python.sitePackages}
     PYTHONPATH=$site python -c 'from rocm_sdk import _devel; print(_devel.get_devel_root())'
     patch -d $site -p1 -i ${./read-only-devel.patch}
@@ -71,9 +78,22 @@ python.pkgs.toPythonModule (stdenv.mkDerivation {
         ${removeReferencesTo}/bin/remove-references-to -t "$other" "$f"
       done
     done
+  ''
+  + lib.optionalString hostOnly ''
+    # The wheels' directory is named by pip's direct_url.json records and
+    # by a run-path entry that the compiler wrapper of the wheels' build
+    # gave the packager's launcher programs, for a lib directory that the
+    # wheels do not have.
+    grep -rlF ${wheels} $out | while read -r f; do
+      ${removeReferencesTo}/bin/remove-references-to -t ${wheels} "$f"
+    done
+    python ${./relative-runpaths.py} ${patchelf}/bin/patchelf $out $out
+    python ${./split-kpack.py} ${patchelf}/bin/patchelf $out $kpackLibs
+  ''
+  + ''
     runHook postInstall
   '';
   passthru = {
-    inherit wheels;
+    inherit wheels python;
   };
 })

@@ -25,6 +25,9 @@
   wheels,
   # The GPU targets of the families.
   targets,
+  # TheRock's Python packages of ROCm installed for a Python and the
+  # targets (pkgs/rocm-sdk/tree.nix).
+  rocmSdkFor,
 }:
 final: prev:
 let
@@ -70,7 +73,7 @@ let
       }
     );
 
-  rocm-sdk = wheels.forPython python;
+  rocm-sdk = rocmSdkFor python;
 
   # The external-builds/pytorch wheels of a torch release (a key of
   # pkgs/pytorch/releases.nix, or null for its default) for a Python.
