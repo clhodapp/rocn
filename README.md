@@ -98,12 +98,16 @@ rocn.gfx120X.hipStdenv.mkDerivation { ... }
 ```
 
 The Python packages of `rocn.<family>.pythonOverrides`, for Python 3.12
-to 3.14:
+to 3.14, are built once for every GPU target, as TheRock's release
+builds them. TheRock's packages of ROCm, torch and torchvision are split
+into host packages and a device package for each target, and a scope
+installs the device packages of its targets. A scope for several
+families has the device packages of each.
 
 | Package | What it is |
 |---|---|
-| `rocm-sdk` | TheRock's `rocm` sdist and `rocm-sdk-*` wheels for the family, installed |
-| `torch` and the others below | the wheels of TheRock's `external-builds/pytorch` for the family |
+| `rocm-sdk` | TheRock's `rocm` sdist and `rocm-sdk-*` wheels, installed with the `rocm-sdk-device-<target>` wheels of the scope's targets |
+| `torch` and the others below | the wheels of TheRock's `external-builds/pytorch`; `torch` and `torchvision` installed with the `amd-torch-device-*` and `amd-torchvision-device-*` wheels of the scope's targets |
 
 TheRock builds three torch releases. The packages of each carry the
 release as a suffix: `torch_2_14` is torch 2.14, `torchvision_2_14` the
@@ -123,7 +127,7 @@ For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 
 | Package | What it is |
 |---|---|
-| `jax-rocm10-plugin`, `jax-rocm10-pjrt` | the wheels of TheRock's `external-builds/jax` for the family |
+| `jax-rocm10-plugin`, `jax-rocm10-pjrt` | the wheels of TheRock's `external-builds/jax`, with the GPU code of every target |
 | `jax`, `jaxlib` | JAX's wheels from PyPI |
 
 ```nix

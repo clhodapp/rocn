@@ -37,11 +37,11 @@
   # ROCn's sources/ and locks/ directories.
   sourcesDir,
   locksDir,
-  # The GPU families of the packages, joined with "-", such as gfx110X. A
-  # wheel whose downloads depend on the GPU targets, as torch's do, reads
-  # locks/cmake/<lock name>-<lockVariant>.json when that file exists, and
-  # the shared <lock name>.json otherwise. Its lock shell writes the file
-  # for these families.
+  # The name of a set of GPU targets, such as multiarch for every target.
+  # A wheel whose downloads depend on the GPU targets, as torch's do,
+  # reads locks/cmake/<lock name>-<lockVariant>.json when that file
+  # exists, and the shared <lock name>.json otherwise. Its lock shell
+  # writes the file for this set.
   lockVariant ? null,
 }:
 let

@@ -16,8 +16,10 @@ builds ROCm from source.
   once, for every family.
 - TheRock's Python packages of ROCm and the wheels of its
   `external-builds/pytorch` (`pkgs/pytorch`) and `external-builds/jax`
-  (`pkgs/jax`), for each GPU family, as the packages of the family's
-  `pythonOverrides`.
+  (`pkgs/jax`), built once for every GPU target, and the split of the
+  ROCm packages, torch and torchvision into host packages and a device
+  package for each target. A family scope's `pythonOverrides` installs
+  them with the device packages of its targets.
 - A package holds the directories of its artifact, laid out as paths of
   TheRock's build tree.
 

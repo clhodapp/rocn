@@ -95,10 +95,18 @@ The stdenv also:
 
 `pythonOverrides` is a function `final: prev: { ... }` for
 `python.override { packageOverrides = ...; }` or for nixpkgs'
-`pythonPackagesExtensions`. Each package is `buildPythonPackage` with
-`format = "wheel"` over the wheel that `pkgs/pytorch` builds for the
-scope's families and that Python, so the wheels themselves keep being
-built as they are now. The packages:
+`pythonPackagesExtensions`. The wheels are built once for every GPU
+target and Python, as TheRock's release builds them (`multiArch` in
+`pkgs/default.nix`). TheRock's packages of ROCm, torch and torchvision
+are split into host packages and a device package for each target, as
+TheRock's release publishes them, and the scope's `rocm-sdk`, `torch`
+and `torchvision` are trees (`pkgs/rocm-sdk/tree.py`) of the host
+packages and the device packages of the scope's targets. HIP finds a
+library's device archives (kpack files) relative to the library's real
+file, so a tree holds copies of the libraries that refer to them and
+symlinks to everything else. The other packages are
+`buildPythonPackage` with `format = "wheel"` over their wheel. The
+packages:
 
 - take their Python dependencies (numpy, filelock, sympy, networkx and
   the others of each wheel's metadata) from the package set they are

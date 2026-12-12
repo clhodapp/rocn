@@ -6,11 +6,13 @@ and `rocm-sdk-device-<target>` wheels. PyTorch builds against them and
 loads its ROCm libraries through them.
 
 TheRock's `build_tools/build_python_packages.py` builds them from the
-artifacts, as TheRock's release does. The `rocm-python-wheels` package
-covers every GPU family. `rocm-python-wheels.forFamilies` takes a list of
-families, as TheRock names them, and builds the packages from the
-generic artifacts and the artifacts of those families. `forPython` on
-either installs them for a Python of nixpkgs (`pkgs/rocm-sdk`).
+artifacts, as TheRock's release does: `pkgs/default.nix` builds them
+from the generic artifacts and the artifacts of a list of families, as
+TheRock names them. The family scopes install the build for every
+family (`multiArch.allWheels`), with the device packages of their
+targets (`pkgs/rocm-sdk`). `forPython` installs a build with every
+device package for a Python of nixpkgs, and `forPytorch` and `forJax`
+build TheRock's `external-builds` wheels against that install.
 
 `devel-copy-writable.patch` changes the writable copy of TheRock's build
 tools that the packager runs from. With it, the packager gives the files
