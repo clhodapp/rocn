@@ -202,10 +202,15 @@ let
           ];
         };
         script = ./build-${pname}.sh;
-        scriptEnv.ROCN_BUILD_VERSION = version;
         lockName = "${pname}${suffix}-${tag}";
       }
-      // args
+      // removeAttrs args [ "scriptEnv" ]
+      // {
+        scriptEnv = {
+          ROCN_BUILD_VERSION = version;
+        }
+        // args.scriptEnv or { };
+      }
     );
 in
 # In the nixpkgs of ROCn, a Python 3.11 environment with torch cannot be
@@ -219,7 +224,14 @@ assert lib.assertMsg (lib.versionAtLeast python.pythonVersion "3.12")
   inherit triton torch;
   torchvision = companion "torchvision" { };
   torchaudio = companion "torchaudio" { };
-  apex = companion "apex" { };
+  # apex with every C++ and GPU extension compiled (APEX_BUILD_*_OPS);
+  # pkgs/python-overrides installs each extension as a separate package.
+  apex = companion "apex" {
+    scriptEnv = {
+      APEX_BUILD_CPP_OPS = "1";
+      APEX_BUILD_CUDA_OPS = "1";
+    };
+  };
 }
 # UCCL builds at main as of the TheRock release, against each torch
 # release, since its EP module is a torch extension. Its wheel is for the

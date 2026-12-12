@@ -14,8 +14,9 @@ inside `pkgs.rocn`:
 |---|---|
 | `pkgs.rocn.<family>.rocm` | Every artifact of the family and every artifact built once, merged into one ROCm prefix |
 | `pkgs.rocn.<family>.hipStdenv` | A stdenv whose compiler is TheRock's clang, wrapped, that compiles HIP for the family |
-| `pkgs.rocn.<family>.pythonOverrides` | A Python package-set overlay with `rocm-sdk`, `triton`, `torch`, `torchvision`, `torchaudio`, `apex` and `uccl` |
+| `pkgs.rocn.<family>.pythonOverrides` | A Python package-set overlay that adds `rocn`, with `rocm-sdk`, `triton`, `torch`, `torchvision`, `torchaudio`, `apex`, `uccl` and JAX |
 | `pkgs.rocn.forFamilies [ <family> ... ]` | A scope of the same shape for several families |
+| `pkgs.rocn.pythonPolyfill` | A Python package-set overlay, applied after a scope's `pythonOverrides`, that binds nixpkgs' names of those packages to the packages of `rocn` |
 
 `<family>` is a family of the README's table, such as `gfx120X`. The
 artifact packages (`blas-gfx120X` and the others) stay where they are.
@@ -39,7 +40,7 @@ let
     packageOverrides = pkgs.rocn.gfx120X.pythonOverrides;
   };
 in
-python.withPackages (ps: [ ps.torch ps.torchvision ])
+python.withPackages (ps: [ ps.rocn.torch ps.rocn.torchvision ])
 ```
 
 ## The ROCm tree
@@ -95,7 +96,13 @@ The stdenv also:
 
 `pythonOverrides` is a function `final: prev: { ... }` for
 `python.override { packageOverrides = ...; }` or for nixpkgs'
-`pythonPackagesExtensions`. The wheels are built once for every GPU
+`pythonPackagesExtensions`. It adds one attribute, `rocn`, merged with
+the `rocn` of an earlier overlay, and changes no other name of the set.
+`pythonPolyfill` (`pkgs/python-overrides/polyfill.nix`) is the overlay
+that binds nixpkgs' `torch`, `triton`, `torchvision`, `torchaudio`,
+`apex`, `jax` and `jaxlib` to the packages of `rocn`, so that the
+packages of the set that depend on them build against ROCn's builds; a
+set applies it only when it wants those names shadowed. The wheels are built once for every GPU
 target and Python, as TheRock's release builds them (`multiArch` in
 `pkgs/default.nix`). TheRock's packages of ROCm, torch and torchvision
 are split into host packages and a device package for each target, as
@@ -112,7 +119,11 @@ packages:
   the others of each wheel's metadata) from the package set they are
   added to;
 - put `rocm-sdk` in `torch`'s dependencies, which reads the ROCm
-  libraries through it;
+  libraries through it. `rocm-sdk` is `rocm[libraries]`; the
+  `rocm-sdk-devel` wheel of the `rocm[devel]` extra is in
+  `rocm-sdk.optional-dependencies.devel`, a package of the devel files of
+  the host install linked into the scope's `rocm-sdk`, which `rocm_sdk`
+  finds through the `rocm_sdk_devel` module;
 - give `triton` a C compiler at run time, for the helper it compiles on
   first use;
 - give `uccl` rdma-core's `libibverbs`, which it opens with `dlopen`.

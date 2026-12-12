@@ -27,20 +27,31 @@
   removeReferencesTo,
   # Whether to install the host packages alone, without the
   # rocm-sdk-device-<target> wheels, for the trees of tree.nix. The run
-  # paths inside the install are then relative to $ORIGIN, and the files
-  # that a tree copies go to the kpackLibs output (split-kpack.py).
+  # paths inside the install are then relative to $ORIGIN, the files that
+  # a tree copies go to the kpackLibs output (split-kpack.py), and the
+  # files of the rocm-sdk-devel package to the devel output.
   hostOnly ? false,
   # The Python environment of TheRock's build tools (therock-python),
   # which the shebangs of the artifacts' scripts name; with hostOnly,
   # they name `python` instead (rewrite-shebangs.py).
   buildPython ? null,
+  # Store paths that the files name only in their debug information, such
+  # as the compilers of TheRock's build; with hostOnly, the install drops
+  # the references (scrub-references.py).
+  debugInfoPaths ? [ ],
 }:
 # A module of `python`, so that `python.withPackages` puts the packages'
 # console scripts next to the interpreter, where rocm_sdk looks for them.
 python.pkgs.toPythonModule (stdenv.mkDerivation {
   pname = "rocm-sdk-${lib.optionalString hostOnly "host-"}python${python.pythonVersion}";
   inherit (wheels) version;
-  outputs = [ "out" ] ++ lib.optional hostOnly "kpackLibs";
+  outputs = [
+    "out"
+  ]
+  ++ lib.optionals hostOnly [
+    "kpackLibs"
+    "devel"
+  ];
   dontUnpack = true;
   nativeBuildInputs = [
     patchelf
@@ -92,8 +103,17 @@ python.pkgs.toPythonModule (stdenv.mkDerivation {
       ${removeReferencesTo}/bin/remove-references-to -t ${wheels} "$f"
     done
     python ${./rewrite-shebangs.py} $out ${python.interpreter} ${buildPython}
+    python ${./scrub-references.py} ${patchelf}/bin/patchelf ${removeReferencesTo}/bin/remove-references-to \
+      $out ${lib.escapeShellArgs debugInfoPaths}
     python ${./relative-runpaths.py} ${patchelf}/bin/patchelf $out $out
+    python ${./runtime-runpaths.py} ${patchelf}/bin/patchelf $out
     python ${./split-kpack.py} ${patchelf}/bin/patchelf $out $kpackLibs
+    # The files of the rocm-sdk-devel package: the expanded devel tree, the
+    # rocm_sdk_devel module and its dist-info.
+    mkdir -p $devel/${python.sitePackages}
+    for entry in $site/_rocm_sdk_devel $site/rocm_sdk_devel $site/rocm_sdk_devel-*.dist-info; do
+      mv "$entry" $devel/${python.sitePackages}/
+    done
   ''
   + ''
     runHook postInstall

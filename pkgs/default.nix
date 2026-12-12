@@ -613,6 +613,10 @@ let
   sdkHost = python: (allWheels.forPython python).override {
     hostOnly = true;
     buildPython = therock-python;
+    debugInfoPaths = [
+      compiler.gcc.cc
+      compiler.gfortran.cc
+    ];
   };
   sdkDevices = lib.genAttrs allTargets (
     target:
@@ -692,6 +696,10 @@ let
           pytorchFor = pytorchMultiArch;
           pytorchSplitFor = pytorchSplit;
           jaxFor = jaxMultiArch;
+          debugInfoPaths = [
+            compiler.gcc.cc
+            compiler.gfortran.cc
+          ];
         };
       };
   rocmPythonWheelsOf =
@@ -733,6 +741,10 @@ once
   inherit rocm-hip;
   # A scope of the consumer packages for a list of families.
   forFamilies = familyScope;
+  # A polyfill overlay of a Python package set, applied after a scope's
+  # pythonOverrides: binds nixpkgs' names torch, jax and the others to the
+  # packages of `rocn` (pkgs/python-overrides/polyfill.nix).
+  pythonPolyfill = import ./python-overrides/polyfill.nix;
   # The multi-target Python builds that the scopes install from, for the
   # tooling of docs/development/commands.md.
   multiArch = {

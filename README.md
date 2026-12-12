@@ -90,23 +90,37 @@ A package that builds on ROCn takes the scope of its GPU family, or
 | `rocn.<family>.rocm` | Every artifact of the family, merged into one ROCm prefix |
 | `rocn.<family>.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The selected artifacts and those they depend on, merged into one ROCm prefix |
 | `rocn.<family>.hipStdenv` | A stdenv that compiles HIP with TheRock's clang for the family's GPUs |
-| `rocn.<family>.pythonOverrides` | A Python package-set overlay with the packages below |
+| `rocn.<family>.pythonOverrides` | A Python package-set overlay that adds the packages below as `rocn` |
+| `rocn.pythonPolyfill` | A Python package-set overlay, applied after `pythonOverrides`, that binds nixpkgs' `torch`, `triton`, `torchvision`, `torchaudio`, `apex`, `jax` and `jaxlib` to the packages of `rocn` |
 
 ```nix
 rocn.gfx120X.hipStdenv.mkDerivation { ... }
-(python314.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.torch ])
+(python314.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
 ```
 
-The Python packages of `rocn.<family>.pythonOverrides`, for Python 3.12
-to 3.14, are built once for every GPU target, as TheRock's release
-builds them. TheRock's packages of ROCm, torch and torchvision are split
+`pythonOverrides` changes no other name of the package set. Packages of
+nixpkgs that depend on `torch` or `jax`, such as `transformers`, keep
+nixpkgs' builds of them unless `rocn.pythonPolyfill` is applied too,
+which shadows those names:
+
+```nix
+python314.override {
+  packageOverrides = lib.composeManyExtensions [
+    rocn.gfx120X.pythonOverrides
+    rocn.pythonPolyfill
+  ];
+}
+```
+
+The Python packages of `ps.rocn`, for Python 3.12 to 3.14, are built
+once for every GPU target, as TheRock's release builds them. TheRock's packages of ROCm, torch and torchvision are split
 into host packages and a device package for each target, and a scope
 installs the device packages of its targets. A scope for several
 families has the device packages of each.
 
 | Package | What it is |
 |---|---|
-| `rocm-sdk` | TheRock's `rocm` sdist and `rocm-sdk-*` wheels, installed with the `rocm-sdk-device-<target>` wheels of the scope's targets |
+| `rocm-sdk` | TheRock's `rocm` sdist and the wheels of `rocm[libraries]`, installed with the `rocm-sdk-device-<target>` wheels of the scope's targets; `rocm-sdk.optional-dependencies.devel` is the `rocm-sdk-devel` wheel of the `rocm[devel]` extra, for building HIP code from Python, such as with `torch.utils.cpp_extension` |
 | `torch` and the others below | the wheels of TheRock's `external-builds/pytorch`; `torch` and `torchvision` installed with the `amd-torch-device-*` and `amd-torchvision-device-*` wheels of the scope's targets |
 
 TheRock builds three torch releases. The packages of each carry the
@@ -131,7 +145,7 @@ For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 | `jax`, `jaxlib` | JAX's wheels from PyPI |
 
 ```nix
-(python313.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.jax ps.jax-rocm10-plugin ])
+(python313.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.rocn.jax ps.rocn.jax-rocm10-plugin ])
 ```
 
 ### What the `hipStdenv` contains

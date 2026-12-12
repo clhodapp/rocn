@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: MIT
 #
 # A Python package-set overlay, for `python.override { packageOverrides }`
-# or `pythonPackagesExtensions`: TheRock's Python packages of ROCm and the
-# wheels of its external-builds/pytorch and external-builds/jax for a set
-# of GPU targets, as Python packages of the set it is applied to. Each
-# package installs wheels that pkgs/default.nix builds once for every
-# target, for the set's Python, and takes its Python dependencies from
-# the set. torch and torchvision are trees (pkgs/rocm-sdk/tree.py) of the
-# host packages of TheRock's split of their wheels and the device
-# packages of the targets. jax and jaxlib are the wheels of PyPI, which
-# TheRock installs.
+# or `pythonPackagesExtensions`, that adds `rocn`: TheRock's Python
+# packages of ROCm and the wheels of its external-builds/pytorch and
+# external-builds/jax for a set of GPU targets. It changes no other name
+# of the set; polyfill.nix rebinds nixpkgs' torch, jax and the others to
+# these. Each package installs wheels that pkgs/default.nix builds once
+# for every target, for the set's Python, and takes its Python
+# dependencies from the set. rocm-sdk, torch and torchvision are trees
+# (pkgs/rocm-sdk/tree.py) of host packages and the device packages of the
+# targets. jax and jaxlib are the wheels of PyPI, which TheRock installs.
 #
 # Each torch release is torch_<major>_<minor>, with its triton and
 # companions under the same suffix; the names without a suffix are those
@@ -20,6 +20,7 @@
   fetchurl,
   autoPatchelfHook,
   patchelf,
+  removeReferencesTo,
   rdma-core,
   python3,
   python314,
@@ -37,10 +38,24 @@
   pytorchSplitFor,
   # The external-builds/jax wheels of a Python.
   jaxFor,
+  # Store paths that the wheels' libraries name only in their debug
+  # information, such as the compilers of their build
+  # (pkgs/rocm-sdk/scrub-references.py).
+  debugInfoPaths ? [ ],
 }:
 final: prev:
 let
   inherit (final) python;
+
+  # Commands that drop the references of an install that nothing loads:
+  # run-path entries for directories that do not exist, such as the lib
+  # directory of the wheel a library was built in, and the paths of
+  # debugInfoPaths.
+  dropUnusedReferences = ''
+    ${python3.interpreter} ${../rocm-sdk/relative-runpaths.py} ${patchelf}/bin/patchelf $out
+    ${python3.interpreter} ${../rocm-sdk/scrub-references.py} ${patchelf}/bin/patchelf \
+      ${removeReferencesTo}/bin/remove-references-to $out ${lib.escapeShellArgs debugInfoPaths}
+  '';
 
   # A package of a wheel that `wheel` (pkgs/pytorch/wheel.nix) holds.
   fromWheel =
@@ -69,6 +84,7 @@ let
           runHook postUnpack
         '';
         sourceRoot = ".";
+        postInstall = dropUnusedReferences + (args.postInstall or "");
         # The libraries hold GPU code, and the wheel build stripped them as
         # TheRock strips them; they are installed as built.
         dontStrip = true;
@@ -124,8 +140,8 @@ let
       dontWrapPythonPrograms = true;
       installPhase = ''
         runHook preInstall
-        ${python3.interpreter} ${../rocm-sdk/tree.py} $out ${host} ${host.kpackLibs} \
-          ${python.sitePackages} ${lib.escapeShellArgs devices}
+        ${python3.interpreter} ${../rocm-sdk/tree.py} all $out ${host} ${host.kpackLibs} \
+          ${python.sitePackages} - ${lib.escapeShellArgs devices}
         runHook postInstall
       '';
       passthru = {
@@ -142,66 +158,66 @@ let
       split = pytorchSplitFor python rel;
     in
     rec {
-    triton = fromWheel {
-      wheel = built.triton;
-      # Triton compiles a helper module with a C compiler on first use,
-      # and finds one through CC or on PATH; this compiler is the last
-      # it tries.
-      postInstall = ''
-        substituteInPlace $out/${python.sitePackages}/triton/runtime/build.py \
-          --replace-fail 'cc = gcc if gcc is not None else clang' \
-            'cc = gcc if gcc is not None else clang if clang is not None else "${stdenv.cc}/bin/cc"' \
-          --replace-fail 'cxx = gxx if gxx is not None else clangxx' \
-            'cxx = gxx if gxx is not None else clangxx if clangxx is not None else "${stdenv.cc}/bin/c++"'
-      '';
+      triton = fromWheel {
+        wheel = built.triton;
+        # Triton compiles a helper module with a C compiler on first use,
+        # and finds one through CC or on PATH; this compiler is the last
+        # it tries.
+        postInstall = ''
+          substituteInPlace $out/${python.sitePackages}/triton/runtime/build.py \
+            --replace-fail 'cc = gcc if gcc is not None else clang' \
+              'cc = gcc if gcc is not None else clang if clang is not None else "${stdenv.cc}/bin/cc"' \
+            --replace-fail 'cxx = gxx if gxx is not None else clangxx' \
+              'cxx = gxx if gxx is not None else clangxx if clangxx is not None else "${stdenv.cc}/bin/c++"'
+        '';
+      };
+      torch = fromSplit {
+        split = split.torch;
+        pname = "torch";
+        dependencies = with final; [
+          filelock
+          typing-extensions
+          setuptools
+          sympy
+          networkx
+          jinja2
+          fsspec
+          rocm-sdk
+          triton
+        ];
+      };
+      torchvision = fromSplit {
+        split = split.torchvision;
+        pname = "torchvision";
+        dependencies = with final; [
+          numpy
+          pillow
+          torch
+        ];
+      };
+      torchaudio = fromWheel {
+        wheel = built.torchaudio;
+        dependencies = [ torch ];
+      };
+      apex = fromWheel {
+        wheel = built.apex;
+        dependencies = with final; [
+          cxxfilt
+          tqdm
+          numpy
+          pyyaml
+          pytest
+          packaging
+          matplotlib
+          pandas
+          py-cpuinfo
+          build
+          ninja
+          wheel
+          torch
+        ];
+      };
     };
-    torch = fromSplit {
-      split = split.torch;
-      pname = "torch";
-      dependencies = with final; [
-        filelock
-        typing-extensions
-        setuptools
-        sympy
-        networkx
-        jinja2
-        fsspec
-        rocm-sdk
-        triton
-      ];
-    };
-    torchvision = fromSplit {
-      split = split.torchvision;
-      pname = "torchvision";
-      dependencies = with final; [
-        numpy
-        pillow
-        torch
-      ];
-    };
-    torchaudio = fromWheel {
-      wheel = built.torchaudio;
-      dependencies = [ torch ];
-    };
-    apex = fromWheel {
-      wheel = built.apex;
-      dependencies = with final; [
-        cxxfilt
-        tqdm
-        numpy
-        pyyaml
-        pytest
-        packaging
-        matplotlib
-        pandas
-        py-cpuinfo
-        build
-        ninja
-        wheel
-        torch
-      ];
-    };
-  };
 
   r_2_15 = release null;
   releases = {
@@ -235,7 +251,7 @@ let
               | grep -vE '^/nix/store/[a-z0-9]{32}-(python3-3\.[0-9]+\.[0-9]+|rocm-sdk-python3\.[0-9]+-[^/]*)(/|$)' \
               | paste -sd:)
             patchelf --set-rpath "$rpath" "$so"
-            patchelf --add-rpath ${rocm-sdk}/${python.sitePackages}/_rocm_sdk_core/lib:${rocm-sdk}/${python.sitePackages}/_rocm_sdk_devel/lib:${lib.getLib rdma-core}/lib "$so"
+            patchelf --add-rpath ${rocm-sdk}/${python.sitePackages}/_rocm_sdk_core/lib:${rocm-sdk}/${python.sitePackages}/_rocm_sdk_libraries/lib:${lib.getLib rdma-core}/lib "$so"
           done
         '';
       }
@@ -327,28 +343,33 @@ let
       ];
     };
   };
+
+  packages =
+    {
+      inherit
+        rocm-sdk
+        uccl_2_15
+        uccl_2_14
+        uccl_2_13
+        ;
+    }
+    # The names of an overlay cannot depend on the set it is applied to,
+    # so for a Python without JAX the JAX packages are null.
+    // lib.mapAttrs (_: package: if hasJax then package else null) jax
+    // lib.concatMapAttrs (
+      suffix: set: lib.mapAttrs' (name: lib.nameValuePair "${name}_${suffix}") set
+    ) releases
+    // {
+      inherit (r_2_15)
+        triton
+        torch
+        torchvision
+        torchaudio
+        apex
+        ;
+      uccl = uccl_2_15;
+    };
 in
 {
-  inherit
-    rocm-sdk
-    uccl_2_15
-    uccl_2_14
-    uccl_2_13
-    ;
-}
-# The names of an overlay cannot depend on the set it is applied to, so
-# for a Python without JAX the JAX packages are null.
-// lib.mapAttrs (_: package: if hasJax then package else null) jax
-// lib.concatMapAttrs (
-  suffix: packages: lib.mapAttrs' (name: lib.nameValuePair "${name}_${suffix}") packages
-) releases
-// {
-  inherit (r_2_15)
-    triton
-    torch
-    torchvision
-    torchaudio
-    apex
-    ;
-  uccl = uccl_2_15;
+  rocn = (prev.rocn or { }) // packages;
 }
