@@ -491,9 +491,9 @@ let
             # A torch release of pkgs/pytorch/releases.nix; null for its
             # default.
             release ? null,
-            # The suffix of the per-variant lockfiles of the wheels
-            # (pkgs/pytorch).
-            lockVariant ? lib.concatStringsSep "-" (map familyAttr wheelFamilies),
+            # The name of the set of targets in the wheels' lockfiles
+            # (pkgs/pytorch); null for the shared lockfiles.
+            lockVariant ? null,
           }:
           callPackage ./pytorch {
             inherit
@@ -610,7 +610,10 @@ let
   # targets, as the scopes install them (pkgs/rocm-sdk/tree.nix): the host
   # packages of allWheels, which TheRock's release pairs with the device
   # packages of any set of targets, and a device package for each target.
-  sdkHost = python: (allWheels.forPython python).override { hostOnly = true; };
+  sdkHost = python: (allWheels.forPython python).override {
+    hostOnly = true;
+    buildPython = therock-python;
+  };
   sdkDevices = lib.genAttrs allTargets (
     target:
     callPackage ./rocm-sdk/device.nix {

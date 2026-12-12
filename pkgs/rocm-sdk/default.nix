@@ -30,6 +30,10 @@
   # paths inside the install are then relative to $ORIGIN, and the files
   # that a tree copies go to the kpackLibs output (split-kpack.py).
   hostOnly ? false,
+  # The Python environment of TheRock's build tools (therock-python),
+  # which the shebangs of the artifacts' scripts name; with hostOnly,
+  # they name `python` instead (rewrite-shebangs.py).
+  buildPython ? null,
 }:
 # A module of `python`, so that `python.withPackages` puts the packages'
 # console scripts next to the interpreter, where rocm_sdk looks for them.
@@ -87,6 +91,7 @@ python.pkgs.toPythonModule (stdenv.mkDerivation {
     grep -rlF ${wheels} $out | while read -r f; do
       ${removeReferencesTo}/bin/remove-references-to -t ${wheels} "$f"
     done
+    python ${./rewrite-shebangs.py} $out ${python.interpreter} ${buildPython}
     python ${./relative-runpaths.py} ${patchelf}/bin/patchelf $out $out
     python ${./split-kpack.py} ${patchelf}/bin/patchelf $out $kpackLibs
   ''

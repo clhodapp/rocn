@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 """relative-runpaths.py <patchelf> <root> <prefix>...: in each ELF file
 under <root>, replaces each run-path entry that is inside one of the
-prefixes with a path relative to $ORIGIN, as if the prefix were <root>.
+prefixes with a path relative to $ORIGIN, as if the prefix were <root>,
+and drops each absolute entry for a directory that does not exist.
 
 A file opened through a symlink tree finds its libraries in that tree,
 since glibc takes $ORIGIN from the path a library was opened by. The
@@ -27,6 +28,11 @@ for directory, _, files in os.walk(root):
             continue
         entries = []
         for entry in result.stdout.strip().split(":"):
+            # An entry for a directory that does not exist, such as the
+            # lib directory of the artifact a library was built in, which
+            # the compiler wrapper of its build named.
+            if entry.startswith("/") and not os.path.isdir(entry):
+                continue
             for prefix in prefixes:
                 if entry == prefix or entry.startswith(prefix + "/"):
                     target = os.path.join(root, os.path.relpath(entry, prefix))
