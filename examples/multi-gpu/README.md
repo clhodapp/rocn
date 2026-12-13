@@ -26,16 +26,16 @@ packages from these parts:
 
 | Part | What it is |
 |---|---|
-| `scope = pkgs.rocn.forFamilies [ "gfx115X" "gfx120X" ]` | The ROCn packages for the GPUs of the two families |
-| `python = pkgs.python314.override { packageOverrides = scope.pythonOverrides; }` | A Python package set with the scope's packages under `rocn` |
+| `rocnForGfx115XAndGfx120X = pkgs.rocn.forFamilies [ "gfx115X" "gfx120X" ]` | The ROCn packages for the GPUs of the two families |
+| `python = pkgs.python314.override { packageOverrides = rocnForGfx115XAndGfx120X.pythonOverrides; }` | A Python package set with the packages of `rocnForGfx115XAndGfx120X` under `rocn` |
 | `python.withPackages (ps: [ ps.rocn.torch ps.transformers ])` | ROCn's torch, with nixpkgs' transformers, which lists torch as an optional dependency and imports the torch of the environment |
 | `model` | The model's files, downloaded with `fetchurl` from a fixed revision of its Hugging Face repository |
 | `packages.default` | A script that runs `run.py` with the environment's Python and the model directory, with the Hugging Face client set to offline |
 
-The torch of the scope installs the device code of gfx1150, gfx1151,
-gfx1152, gfx1153, gfx1200 and gfx1201. ROCn's binary cache has the
-host and device packages of torch, so a build of the flake downloads
-those and assembles the torch for the scope's targets locally. For other
+The torch of `rocnForGfx115XAndGfx120X` installs the device code of
+gfx1150, gfx1151, gfx1152, gfx1153, gfx1200 and gfx1201. ROCn's binary
+cache has the host and device packages of torch, so a build of the flake
+downloads those and assembles the torch for those targets locally. For other
 GPUs, replace the families in `forFamilies` with those from the table
 in ROCn's README.
 

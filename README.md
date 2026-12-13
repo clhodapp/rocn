@@ -173,17 +173,18 @@ and `gfx103X`:
 
 ```nix
 let
-  scope = rocn.forFamilies [ "gfx120X" "gfx103X" ];
+  rocnForGfx120XAndGfx103X = rocn.forFamilies [ "gfx120X" "gfx103X" ];
 in
-(python314.override { packageOverrides = scope.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
+(python314.override { packageOverrides = rocnForGfx120XAndGfx103X.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
 ```
 
-In that scope, `rocm` merges the gfx120X and gfx103X artifacts,
-`hipStdenv` compiles for the gfx120X and gfx103X targets, and the Python
-packages install the device packages for those targets. The binary cache
-has the per-family artifacts and the multi-target Python wheels that the
-scope is assembled from, so a build of the scope downloads those and
-assembles the merged trees and installs locally.
+In `rocnForGfx120XAndGfx103X`, `rocm` merges the gfx120X and gfx103X
+artifacts, `hipStdenv` compiles for the gfx120X and gfx103X targets, and
+the Python packages install the device packages for those targets. The
+binary cache has the per-family artifacts and the multi-target Python
+wheels that `rocnForGfx120XAndGfx103X` is assembled from, so a build of
+its packages downloads those and assembles the merged trees and installs
+locally.
 
 `examples/multi-gpu` is a flake that uses such a scope to run a small
 language model with ROCn's torch on GPUs of the gfx115X and gfx120X

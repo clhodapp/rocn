@@ -26,16 +26,16 @@
       };
       inherit (pkgs) lib;
 
-      # The packages of ROCn for the GPUs of both families: the Python
-      # packages of this scope install the device code of gfx1150, gfx1151,
-      # gfx1152, gfx1153, gfx1200 and gfx1201.
-      scope = pkgs.rocn.forFamilies [
+      # The packages of ROCn for the GPUs of the gfx115X and gfx120X
+      # families. Its Python packages install the device code of gfx1150,
+      # gfx1151, gfx1152, gfx1153, gfx1200 and gfx1201.
+      rocnForGfx115XAndGfx120X = pkgs.rocn.forFamilies [
         "gfx115X"
         "gfx120X"
       ];
 
       # A Python package set with ROCn's packages under `rocn`.
-      python = pkgs.python314.override { packageOverrides = scope.pythonOverrides; };
+      python = pkgs.python314.override { packageOverrides = rocnForGfx115XAndGfx120X.pythonOverrides; };
 
       # ROCn's torch, and transformers from nixpkgs, which lists torch as
       # an optional dependency and imports the torch of the environment.
