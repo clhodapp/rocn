@@ -89,8 +89,8 @@ its GPU family, or of `rocn.forFamilies [ ... ]` for several families
 
 | Attribute | What it is |
 |---|---|
-| `rocn.<family>.rocm` | The family's artifacts and the artifacts shared by the families, merged into a ROCm prefix |
-| `rocn.<family>.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The selected artifacts and those they depend on, merged into a ROCm prefix |
+| `rocn.<family>.rocm` | The family's artifacts and the artifacts shared by the families, copied into a single ROCm prefix |
+| `rocn.<family>.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The selected artifacts and those they depend on, copied into a single ROCm prefix |
 | `rocn.<family>.hipStdenv` | A stdenv that compiles HIP with TheRock's clang for the family's GPUs, with `rocn.<family>.rocm` in the build inputs |
 | `rocn.<family>.hipStdenvWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The same stdenv with a ROCm tree of the selected artifacts in the build inputs, so that the programs it builds keep that smaller tree in their closure |
 | `rocn.<family>.pythonOverrides` | A Python package-set overlay that adds the packages below under `rocn` |
@@ -179,13 +179,13 @@ in
 (python314.override { packageOverrides = rocnForGfx120XAndGfx103X.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
 ```
 
-In `rocnForGfx120XAndGfx103X`, `rocm` merges the gfx120X and gfx103X
+In `rocnForGfx120XAndGfx103X`, `rocm` has the gfx120X and gfx103X
 artifacts, `hipStdenv` compiles for the gfx120X and gfx103X targets, and
 the Python packages install the device packages for those targets. The
 binary cache has the per-family artifacts and the multi-target Python
 wheels that `rocnForGfx120XAndGfx103X` is assembled from, so a build of
-its packages downloads those and assembles the merged trees and installs
-locally.
+its packages downloads those and assembles the ROCm trees and Python
+installs locally.
 
 `examples/multi-gpu` is a flake that uses `forFamilies` to run a small
 language model with ROCn's torch on GPUs of the gfx115X and gfx120X
@@ -308,9 +308,11 @@ TheRock's in the ways below.
   `pkgs/prebuilt.sh` copies the artifacts it depends on into the build
   tree, as TheRock's CI does with the artifacts of earlier stages.
 - In a TheRock build, sub-projects find the ROCm components built before
-  them in `build/dist/rocm`, a merged copy of the artifacts built so
-  far. `prebuilt.sh` creates that directory from the dependencies with
-  `fileset_tool.py`, the tool that TheRock merges artifacts with.
+  them in `build/dist/rocm`, a single install prefix into which the
+  files of the artifacts built so far are copied. `prebuilt.sh` creates
+  that directory from the dependencies with `fileset_tool.py
+  artifact-flatten`, the TheRock command that copies artifact files into
+  a prefix.
 - Within a stage, a TheRock sub-project can use files that an earlier
   sub-project of the stage left in the build tree, including files that
   the earlier sub-project's artifact leaves out. ROCn gives the
@@ -348,9 +350,9 @@ TheRock's in the ways below.
 - As in other nixpkgs builds, the `/usr` and `/opt` paths in the
   installed CMake files are rewritten to `/var/empty`, so the fallbacks
   that look for a ROCm installed on the host find an empty directory. In
-  a merged ROCm tree such as `rocn.<family>.rocm`
-  (`pkgs/rocm-tree.nix`), those fallbacks point to the tree itself, and
-  `hipcc` and `hipconfig` default `ROCM_PATH` to the tree.
+  a ROCm tree such as `rocn.<family>.rocm` (`pkgs/rocm-tree.nix`), those
+  fallbacks point to the tree itself, and `hipcc` and `hipconfig`
+  default `ROCM_PATH` to the tree.
 - The `#!` lines of the installed scripts point to interpreters in the
   Nix store, as in other nixpkgs packages.
 
