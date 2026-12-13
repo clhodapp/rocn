@@ -118,7 +118,10 @@ The Python packages under `ps.rocn`, for Python 3.12 to 3.14, are built
 for TheRock's GPU targets together, as TheRock's release builds them.
 TheRock splits its packages of ROCm, torch, torchvision and apex into
 host packages and per-target device packages, and a scope installs the
-device packages of its targets.
+device packages of its targets. `rocm-sdk` is also built for Python
+3.11. On a package set of another Python, evaluating a package of
+`ps.rocn` stops with an error that lists the Python versions ROCn builds
+it for.
 
 | Package | What it is |
 |---|---|

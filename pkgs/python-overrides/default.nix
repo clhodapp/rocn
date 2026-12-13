@@ -38,6 +38,11 @@
   pytorchSplitFor,
   # The external-builds/jax wheels of a Python.
   jaxFor,
+  # The Python versions that ROCn builds rocm-sdk for, and those that it
+  # builds the wheels of external-builds for. On a set of another
+  # Python, a package of `rocn` throws when it is evaluated.
+  sdkPythonVersions,
+  wheelPythonVersions,
   # Store paths that the wheels' libraries name only in their debug
   # information, such as the compilers of their build
   # (pkgs/rocm-sdk/scrub-references.py).
@@ -307,48 +312,44 @@ let
 
   # UCCL for a torch release (a key of pkgs/pytorch/releases.nix, or null
   # for its default) and the packages of that release. UCCL's wheel uses
-  # the stable ABI of Python 3.12 and later, so one build, against the
-  # torch of Python 3.14, serves each of them.
+  # the stable ABI of Python 3.12 and later, so the build against the
+  # torch of Python 3.14 is installed for the other Pythons too.
   ucclFor =
     release: packages:
-    if lib.versionAtLeast python.pythonVersion "3.12" then
-      fromWheel {
-        wheel = (pytorchFor python314 release).uccl;
-        dependencies = [
-          final.intervaltree
-          packages.torch
-        ];
-        nativeBuildInputs = [ patchelf ];
-        # The build against the torch of Python 3.14 leaves that Python and
-        # its rocm-sdk in the run path, where UCCL finds libamdhip64; the
-        # run path names the rocm-sdk of this Python in their place. UCCL
-        # also opens rdma-core's libibverbs with dlopen, which searches the
-        # run path of the library that calls it.
-        postFixup = ''
-          find $out -name '*.so' | while read -r so; do
-            rpath=$(patchelf --print-rpath "$so" | tr ':' '\n' \
-              | grep -vE '^/nix/store/[a-z0-9]{32}-(python3-3\.[0-9]+\.[0-9]+|rocm-sdk-python3\.[0-9]+-[^/]*)(/|$)' \
-              | paste -sd:)
-            patchelf --set-rpath "$rpath" "$so"
-            patchelf --add-rpath ${rocm-sdk}/${python.sitePackages}/_rocm_sdk_core/lib:${rocm-sdk}/${python.sitePackages}/_rocm_sdk_libraries/lib:${lib.getLib rdma-core}/lib "$so"
-          done
-        ''
-        # The libraries name the headers of the Python they were built with
-        # in their debug information.
-        + lib.optionalString (python.pythonVersion != python314.pythonVersion) ''
-          ${python3.interpreter} ${../rocm-sdk/scrub-references.py} ${patchelf}/bin/patchelf \
-            ${removeReferencesTo}/bin/remove-references-to $out ${python314}
-        '';
-      }
-    else
-      null;
+    fromWheel {
+      wheel = (pytorchFor python314 release).uccl;
+      dependencies = [
+        final.intervaltree
+        packages.torch
+      ];
+      nativeBuildInputs = [ patchelf ];
+      # The build against the torch of Python 3.14 leaves that Python and
+      # its rocm-sdk in the run path, where UCCL finds libamdhip64; the
+      # run path names the rocm-sdk of this Python in their place. UCCL
+      # also opens rdma-core's libibverbs with dlopen, which searches the
+      # run path of the library that calls it.
+      postFixup = ''
+        find $out -name '*.so' | while read -r so; do
+          rpath=$(patchelf --print-rpath "$so" | tr ':' '\n' \
+            | grep -vE '^/nix/store/[a-z0-9]{32}-(python3-3\.[0-9]+\.[0-9]+|rocm-sdk-python3\.[0-9]+-[^/]*)(/|$)' \
+            | paste -sd:)
+          patchelf --set-rpath "$rpath" "$so"
+          patchelf --add-rpath ${rocm-sdk}/${python.sitePackages}/_rocm_sdk_core/lib:${rocm-sdk}/${python.sitePackages}/_rocm_sdk_libraries/lib:${lib.getLib rdma-core}/lib "$so"
+        done
+      ''
+      # The libraries name the headers of the Python they were built with
+      # in their debug information.
+      + lib.optionalString (python.pythonVersion != python314.pythonVersion) ''
+        ${python3.interpreter} ${../rocm-sdk/scrub-references.py} ${patchelf}/bin/patchelf \
+          ${removeReferencesTo}/bin/remove-references-to $out ${python314}
+      '';
+    };
   uccl_2_15 = ucclFor null r_2_15;
   uccl_2_14 = ucclFor "2.14" releases."2_14";
   uccl_2_13 = ucclFor "2.13" releases."2_13";
 
   # The JAX wheels of TheRock 10.2.0, for Python 3.12 and later, which
   # JAX 0.11 supports.
-  hasJax = lib.versionAtLeast python.pythonVersion "3.12";
   jaxRocm = jaxFor python;
   pythonTag = "cp${lib.replaceStrings [ "." ] [ "" ] python.pythonVersion}";
   # The libraries of the JAX ROCm wheels find the ROCm libraries through
@@ -438,9 +439,7 @@ let
         uccl_2_13
         ;
     }
-    # The names of an overlay cannot depend on the set it is applied to,
-    # so for a Python without JAX the JAX packages are null.
-    // lib.mapAttrs (_: package: if hasJax then package else null) jax
+    // jax
     // lib.concatMapAttrs (
       suffix: set: lib.mapAttrs' (name: lib.nameValuePair "${name}_${suffix}") set
     ) releases
@@ -454,7 +453,20 @@ let
         ;
       uccl = uccl_2_15;
     };
+  # The names of an overlay cannot depend on the set it is applied to, so
+  # the packages are defined for any Python, and a package for a Python
+  # that ROCn lacks a build for throws when it is evaluated.
+  supported =
+    name:
+    let
+      versions = if name == "rocm-sdk" then sdkPythonVersions else wheelPythonVersions;
+    in
+    package:
+    if lib.elem python.pythonVersion versions then
+      package
+    else
+      throw "ROCn builds ${name} for Python ${lib.concatStringsSep ", " versions}; this package set has Python ${python.pythonVersion}";
 in
 {
-  rocn = (prev.rocn or { }) // packages;
+  rocn = (prev.rocn or { }) // lib.mapAttrs supported packages;
 }

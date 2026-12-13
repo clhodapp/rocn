@@ -136,8 +136,14 @@ Each torch release of TheRock is `torch_<major>_<minor>`: `torch_2_15`,
 (`torchvision_2_15` and the others). `torch` and the companions without a
 suffix are `torch_2_15` and its companions.
 
-For Python 3.12 and later, the overlay has `jax-rocm10-plugin` and
-`jax-rocm10-pjrt`, the wheels of TheRock's `external-builds/jax`, with
-`jax` and `jaxlib` from PyPI at the version they build against. For an
-older Python the four attributes are null, since an overlay's attribute
-names cannot depend on the set it is applied to.
+The overlay also has `jax-rocm10-plugin` and `jax-rocm10-pjrt`, the
+wheels of TheRock's `external-builds/jax`, with `jax` and `jaxlib` from
+PyPI in the version those wheels build against.
+
+`rocm-sdk` is built for Python 3.11 to 3.14 (`distPythons` in
+`pkgs/default.nix`), and the other packages for Python 3.12 to 3.14
+(`wheelPythonVersions`). An overlay's attribute names cannot depend on
+the set it is applied to, so the names exist on a set of any Python. On
+a set of another Python, a package's value is a `throw` with the
+versions ROCn builds it for, and `pythonPolyfill` binds nixpkgs' names
+to those values.

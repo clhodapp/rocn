@@ -712,6 +712,12 @@ let
           pytorchFor = pytorchMultiArch;
           pytorchSplitFor = pytorchSplit;
           jaxFor = jaxMultiArch;
+          sdkPythonVersions = map (p: p.pythonVersion) distPythons;
+          wheelPythonVersions = [
+            "3.12"
+            "3.13"
+            "3.14"
+          ];
           debugInfoPaths = [
             compiler.gcc.cc
             compiler.gfortran.cc
