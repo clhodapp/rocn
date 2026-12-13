@@ -1,4 +1,4 @@
-# Running a small model with ROCn
+# Running a small model with ROCn on GPUs of several families
 
 This flake runs SmolLM2-135M-Instruct, a small chat model, with ROCn's
 torch on GPUs of the gfx115X and gfx120X families: Strix Point, Strix
@@ -6,8 +6,8 @@ Halo and Krackan integrated GPUs, and the RX 9060, RX 9070 and Radeon AI
 PRO R9700.
 
 ```zsh
-nix run 'github:clhodapp/rocn?dir=examples/small-model'
-nix run 'github:clhodapp/rocn?dir=examples/small-model' -- 'Name three uses of a GPU.'
+nix run 'github:clhodapp/rocn?dir=examples/multi-gpu'
+nix run 'github:clhodapp/rocn?dir=examples/multi-gpu' -- 'Name three uses of a GPU.'
 ```
 
 The script prints the GPU it runs on to standard error, then the model's

@@ -100,6 +100,9 @@ rocn.gfx120X.hipStdenv.mkDerivation { ... }
 (python314.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
 ```
 
+`examples/simple` is a flake that runs a small language model with the
+torch of the gfx120X scope.
+
 `pythonOverrides` leaves the other attributes of the package set
 unchanged. Packages of nixpkgs that depend on `torch` or `jax`, such as
 `transformers`, keep nixpkgs' builds of them unless `rocn.pythonPolyfill`
@@ -182,7 +185,7 @@ has the per-family artifacts and the multi-target Python wheels that the
 scope is assembled from, so a build of the scope downloads those and
 assembles the merged trees and installs locally.
 
-`examples/small-model` is a flake that uses such a scope to run a small
+`examples/multi-gpu` is a flake that uses such a scope to run a small
 language model with ROCn's torch on GPUs of the gfx115X and gfx120X
 families.
 
