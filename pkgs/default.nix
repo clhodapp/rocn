@@ -668,6 +668,39 @@ let
         # The debug tools build rocgdb for each of these Pythons.
         extraLibraries = distPythons;
       };
+    # A ROCm tree of the artifacts that a function selects from
+    # `rocmPkgs`, and the artifacts they depend on, for a program that
+    # needs part of ROCm and not the whole tree in its closure:
+    # `rocmWithPackages (rocmPkgs: [ rocmPkgs.blas rocmPkgs.rocwmma ])`. Each
+    # field of `rocmPkgs` is the package of an artifact; for an
+    # artifact built per family, the package of the first family of
+    # the scope, and the tree takes the artifact of every family. An
+    # artifact of a set of coBuilt brings the rest of the set, whose
+    # libraries it links.
+    rocmWithPackages = selectionTree null;
+    # The tree of `rocmWithPackages select`, with the given components of
+    # the artifacts (pkgs/rocm-tree.nix), or all of them for null.
+    selectionTree =
+      components: select:
+      let
+        rocmPkgs = lib.genAttrs names (
+          n: if perFamily.${n} then byFamily.${builtins.head ordered}.${n} else once.${n}
+        );
+        selectedNames = map (p: p.passthru.name) (select rocmPkgs);
+        selected = lib.unique (
+          lib.concatMap (n: setOf n ++ lib.concatMap (m: closureOf.${m}) (setOf n)) selectedNames
+        );
+      in
+      rocmTree {
+        name = "rocm-${lib.concatStringsSep "-" orderedAttrs}-${
+          lib.concatStringsSep "-" (lib.sort (a: b: a < b) selectedNames)
+        }${lib.optionalString (components != null) "-${lib.concatStringsSep "-" components}"}-${lock.version}";
+        artifacts = lib.concatMap (
+          n: if perFamily.${n} then map (f: byFamily.${f}.${n}) ordered else [ once.${n} ]
+        ) selected;
+        extraLibraries = distPythons;
+        inherit components;
+      };
     in
     if unknown != [ ] then
       throw "ROCn has no GPU families ${lib.concatStringsSep ", " unknown}."
@@ -676,36 +709,27 @@ let
     else
       {
         inherit rocm targets;
-        # A ROCm tree of the artifacts that a function selects from
-        # `rocmPkgs`, and the artifacts they depend on, for a program that
-        # needs part of ROCm and not the whole tree in its closure:
-        # `rocmWithPackages (rocmPkgs: [ rocmPkgs.blas rocmPkgs.rocwmma ])`. Each
-        # field of `rocmPkgs` is the package of an artifact; for an
-        # artifact built per family, the package of the first family of
-        # the scope, and the tree takes the artifact of every family. An
-        # artifact of a set of coBuilt brings the rest of the set, whose
-        # libraries it links.
-        rocmWithPackages =
-          select:
-          let
-            rocmPkgs = lib.genAttrs names (
-              n: if perFamily.${n} then byFamily.${builtins.head ordered}.${n} else once.${n}
-            );
-            selectedNames = map (p: p.passthru.name) (select rocmPkgs);
-            selected = lib.unique (
-              lib.concatMap (n: setOf n ++ lib.concatMap (m: closureOf.${m}) (setOf n)) selectedNames
-            );
-          in
-          rocmTree {
-            name = "rocm-${lib.concatStringsSep "-" orderedAttrs}-${
-              lib.concatStringsSep "-" (lib.sort (a: b: a < b) selectedNames)
-            }-${lock.version}";
-            artifacts = lib.concatMap (
-              n: if perFamily.${n} then map (f: byFamily.${f}.${n}) ordered else [ once.${n} ]
-            ) selected;
-            extraLibraries = distPythons;
-          };
+        inherit rocmWithPackages;
         hipStdenv = callPackage ./hip-stdenv { } { inherit rocm targets; };
+        # A hipStdenv over the tree of `rocmWithPackages select`, with the
+        # clang and HIP artifacts that the stdenv compiles with added to
+        # the selection and the lib, run and dev components of the
+        # artifacts, so that the programs it builds have that tree in
+        # their closure in place of `rocm`:
+        # `hipStdenvWithPackages (rocmPkgs: [ rocmPkgs.blas ])`.
+        hipStdenvWithPackages =
+          select:
+          callPackage ./hip-stdenv { } {
+            rocm = selectionTree [ "lib" "run" "dev" ] (
+              rocmPkgs:
+              select rocmPkgs
+              ++ [
+                rocmPkgs.amd-llvm
+                rocmPkgs.core-hip
+              ]
+            );
+            inherit targets;
+          };
         pythonOverrides = callPackage ./python-overrides { } {
           inherit targets;
           rocmSdkFor = python: sdkTree python targets;

@@ -91,7 +91,8 @@ its GPU family, or of `rocn.forFamilies [ ... ]` for several families
 |---|---|
 | `rocn.<family>.rocm` | The family's artifacts and the artifacts shared by the families, merged into a ROCm prefix |
 | `rocn.<family>.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The selected artifacts and those they depend on, merged into a ROCm prefix |
-| `rocn.<family>.hipStdenv` | A stdenv that compiles HIP with TheRock's clang for the family's GPUs |
+| `rocn.<family>.hipStdenv` | A stdenv that compiles HIP with TheRock's clang for the family's GPUs, with `rocn.<family>.rocm` in the build inputs |
+| `rocn.<family>.hipStdenvWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The same stdenv with a ROCm tree of the selected artifacts in the build inputs, so that the programs it builds keep that smaller tree in their closure |
 | `rocn.<family>.pythonOverrides` | A Python package-set overlay that adds the packages below under `rocn` |
 | `rocn.pythonPolyfill` | A Python package-set overlay, applied after `pythonOverrides`, that binds nixpkgs' `torch`, `triton`, `torchvision`, `torchaudio`, `apex`, `jax` and `jaxlib` to the packages under `rocn` |
 
@@ -215,8 +216,19 @@ nixpkgs, take the inputs from ROCn's pin (`rocn.inputs.nixpkgs`), whose
 packages cache.nixos.org serves, or apply `overlays.consumer-nixpkgs`,
 which builds ROCn from source on your nixpkgs.
 
+`rocn.<family>.hipStdenvWithPackages` takes a function that selects
+artifacts from `rocmPkgs`, as `rocmWithPackages` does. Its ROCm tree has
+the selected artifacts, the artifacts they depend on, and the clang and
+HIP artifacts that the stdenv compiles with. The tree has the `lib`,
+`run` and `dev` components of those artifacts, and leaves out their
+tests, documentation and debug information. A program built with
+`hipStdenv` keeps the whole `rocn.<family>.rocm` tree in its closure,
+since its run paths point into that tree.
+
 `examples/hip` is a flake that builds a CMake project with a HIP kernel
-and a rocBLAS call with `rocn.gfx120X.hipStdenv`.
+and a rocBLAS call with `rocn.gfx120X.hipStdenvWithPackages (rocmPkgs: [
+rocmPkgs.blas ])`. The closure of its program is 5.6 GiB, and 26.2 GiB
+with `rocn.gfx120X.hipStdenv`.
 
 ## ROCn build details
 

@@ -13,6 +13,7 @@ inside `pkgs.rocn`:
 | Attribute | What it is |
 |---|---|
 | `pkgs.rocn.<family>.rocm` | Every artifact of the family and every artifact built once, merged into one ROCm prefix |
+| `pkgs.rocn.<family>.hipStdenvWithPackages (rocmPkgs: [ ... ])` | The HIP stdenv over a ROCm tree of the selected artifacts |
 | `pkgs.rocn.<family>.hipStdenv` | A stdenv whose compiler is TheRock's clang, wrapped, that compiles HIP for the family |
 | `pkgs.rocn.<family>.pythonOverrides` | A Python package-set overlay that adds `rocn`, with `rocm-sdk`, `triton`, `torch`, `torchvision`, `torchaudio`, `apex`, `uccl` and JAX |
 | `pkgs.rocn.forFamilies [ <family> ... ]` | A scope of the same shape for several families |
@@ -92,6 +93,14 @@ The stdenv also:
 - sets the default offload targets to the GPUs of the family
   (`--offload-arch` for each, and `GPU_TARGETS` and `AMDGPU_TARGETS` for
   CMake projects).
+
+`<family>.hipStdenvWithPackages select` is the same stdenv over the tree
+of `rocmWithPackages select` with `amd-llvm` and `core-hip` added to the
+selection, from the `lib`, `run` and `dev` components of the artifacts
+(`components` in `pkgs/rocm-tree.nix`). A program's run paths point into
+the stdenv's tree, so the program keeps that tree in its closure:
+`<family>.rocm` for `hipStdenv`, and the smaller tree for
+`hipStdenvWithPackages`.
 
 ## The Python packages
 

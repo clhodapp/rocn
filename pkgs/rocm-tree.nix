@@ -21,6 +21,10 @@
   # Libraries the artifacts link against beyond their build inputs, such
   # as the libpython of each rocgdb-py3.x.
   extraLibraries ? [ ],
+  # The components of the artifacts to merge, such as "lib" and "dev",
+  # from the directory names `<artifact>_<component>_<target>`; null
+  # merges them all.
+  components ? null,
 }:
 stdenv.mkDerivation {
   inherit name;
@@ -43,7 +47,16 @@ stdenv.mkDerivation {
     for artifact in ${lib.escapeShellArgs artifacts}; do
       for dir in "$artifact"/artifacts/*; do
         [ -d "$dir" ] || continue
-        name=$(basename "$dir")
+        name=$(basename "$dir")${
+          lib.optionalString (components != null) ''
+
+            component=''${name#*_}
+            component=''${component%%_*}
+            case " ${lib.concatStringsSep " " components} " in
+              *" $component "*) ;;
+              *) continue ;;
+            esac''
+        }
         if [[ $name == *_generic ]]; then
           [ -z "''${generic[$name]:-}" ] || continue
           generic[$name]=1

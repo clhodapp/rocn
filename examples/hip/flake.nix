@@ -24,12 +24,16 @@
         inherit system;
         overlays = [ rocn.overlays.default ];
       };
+
+      # A stdenv that compiles HIP with TheRock's clang for gfx1200 and
+      # gfx1201, with a ROCm tree of rocBLAS, the artifacts it depends on,
+      # and the clang and HIP artifacts in the build inputs. CMake finds
+      # the hip and rocblas packages in that tree, and saxpy keeps that
+      # tree in its closure, in place of rocn.gfx120X.rocm.
+      hipStdenv = pkgs.rocn.gfx120X.hipStdenvWithPackages (rocmPkgs: [ rocmPkgs.blas ]);
     in
     {
-      # hipStdenv compiles HIP with TheRock's clang for gfx1200 and
-      # gfx1201, and puts rocn.gfx120X.rocm in the build inputs, where
-      # CMake finds the hip and rocblas packages.
-      packages.${system}.default = pkgs.rocn.gfx120X.hipStdenv.mkDerivation {
+      packages.${system}.default = hipStdenv.mkDerivation {
         name = "saxpy";
         src = pkgs.lib.fileset.toSource {
           root = ./.;
@@ -41,12 +45,12 @@
         nativeBuildInputs = [ pkgs.cmake ];
       };
 
-      # A shell with the compiler and ROCm of hipStdenv, for building the
-      # project by hand. Its cmakeFlags variable has the CMake flags that
-      # hipStdenv passes to the configure of a derivation: the wrapped
+      # A shell with the compiler and ROCm tree of hipStdenv, for building
+      # the project by hand. Its cmakeFlags variable has the CMake flags
+      # that hipStdenv passes to the configure of a derivation: the wrapped
       # clang as the HIP compiler, and gfx1200 and gfx1201 as the GPU
       # targets.
-      devShells.${system}.default = pkgs.mkShell.override { stdenv = pkgs.rocn.gfx120X.hipStdenv; } {
+      devShells.${system}.default = pkgs.mkShell.override { stdenv = hipStdenv; } {
         packages = [ pkgs.cmake ];
       };
     };
