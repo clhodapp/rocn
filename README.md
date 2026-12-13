@@ -29,9 +29,11 @@ nix.settings = {
 };
 ```
 
-The cache holds the artifacts built once for every family, and the
-`gfx120X`, `gfx115X` and `gfx103X` families. The other families are built
-from source until they are published.
+The cache holds every package of the Packages section for each of the
+fourteen GPU families: the artifacts, `rocm`, `hipStdenv` and the Python
+packages of `pythonOverrides` for Python 3.12 to 3.14. A scope for several
+families (`forFamilies`) builds only the trees and installs that combine
+those packages.
 
 ## Overlays
 
@@ -113,10 +115,11 @@ python314.override {
 ```
 
 The Python packages of `ps.rocn`, for Python 3.12 to 3.14, are built
-once for every GPU target, as TheRock's release builds them. TheRock's packages of ROCm, torch and torchvision are split
-into host packages and a device package for each target, and a scope
-installs the device packages of its targets. A scope for several
-families has the device packages of each.
+once for every GPU target, as TheRock's release builds them. TheRock's
+packages of ROCm, torch, torchvision and apex are split into host
+packages and a device package for each target, and a scope installs the
+device packages of its targets. A scope for several families has the
+device packages of each.
 
 | Package | What it is |
 |---|---|
@@ -124,7 +127,7 @@ families has the device packages of each.
 | `torch` and the others below | the wheels of TheRock's `external-builds/pytorch`; `torch` and `torchvision` installed with the `amd-torch-device-*` and `amd-torchvision-device-*` wheels of the scope's targets |
 
 TheRock builds three torch releases. The packages of each carry the
-release as a suffix: `torch_2_14` is torch 2.14, `torchvision_2_14` the
+release as a suffix in `ps.rocn`: `torch_2_14` is torch 2.14, `torchvision_2_14` the
 torchvision built against it, and so on. The packages without a suffix,
 `torch`, `torchvision` and the others, are the torch 2.15 set.
 

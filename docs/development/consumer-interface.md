@@ -111,9 +111,12 @@ and `torchvision` are trees (`pkgs/rocm-sdk/tree.py`) of the host
 packages and the device packages of the scope's targets. HIP finds a
 library's device archives (kpack files) relative to the library's real
 file, so a tree holds copies of the libraries that refer to them and
-symlinks to everything else. The other packages are
-`buildPythonPackage` with `format = "wheel"` over their wheel. The
-packages:
+symlinks to everything else. apex is split the same way. The scope's
+`apex` is the host install without its compiled extension modules, and
+each module is a package in `apex.optional-dependencies.<module name>`:
+a copy of the module with the archives of the scope's targets next to
+it. The other packages are `buildPythonPackage` with `format = "wheel"`
+over their wheel. The packages:
 
 - take their Python dependencies (numpy, filelock, sympy, networkx and
   the others of each wheel's metadata) from the package set they are
