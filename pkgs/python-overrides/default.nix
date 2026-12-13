@@ -156,6 +156,31 @@ let
     let
       built = pytorchFor python rel;
       split = pytorchSplitFor python rel;
+      # The compiled extension modules of the apex host wheel, which the
+      # packages of apex.optional-dependencies copy. The build fails if
+      # they are not the modules of split.apex.apexExtensions.
+      apexModules = stdenv.mkDerivation {
+        pname = "apex-modules";
+        inherit (split.apex) version;
+        nativeBuildInputs = [ python3 ];
+        buildCommand = ''
+          site=$out/${python.sitePackages}
+          mkdir -p $site
+          python3 -c '
+          import sys, zipfile
+          wheel, site = sys.argv[1:3]
+          names = set(sys.argv[3:])
+          z = zipfile.ZipFile(wheel)
+          modules = [n for n in z.namelist() if n.startswith("apex/") and n.count("/") == 1 and ".so" in n]
+          found = {n[len("apex/"):].split(".")[0] for n in modules}
+          if found != names:
+              sys.exit(f"apex-modules: the wheel has {sorted(found - names)} beyond apexExtensions and lacks {sorted(names - found)}")
+          for n in modules:
+              z.extract(n, site)
+          ' ${split.apex}/apex-*.whl $site ${lib.escapeShellArgs split.apex.apexExtensions}
+          ${dropUnusedReferences}
+        '';
+      };
     in
     rec {
       triton = fromWheel {
@@ -199,24 +224,77 @@ let
         wheel = built.torchaudio;
         dependencies = [ torch ];
       };
-      apex = fromWheel {
-        wheel = built.apex;
-        dependencies = with final; [
-          cxxfilt
-          tqdm
-          numpy
-          pyyaml
-          pytest
-          packaging
-          matplotlib
-          pandas
-          py-cpuinfo
-          build
-          ninja
-          wheel
-          torch
-        ];
-      };
+      # apex from the host wheel of TheRock's split of the build with every
+      # extension compiled, without the extension modules, which
+      # apex.optional-dependencies.<module name> installs one by one.
+      apex =
+        let
+          base = fromWheel {
+            wheel = split.apex;
+            pname = "apex";
+            wheelName = "apex-*.whl";
+            postInstall = ''
+              rm $out/${python.sitePackages}/apex/*.so
+              ${python3.interpreter} ${./apex-opt-in.py} $out/${python.sitePackages}
+            '';
+            optional-dependencies = lib.genAttrs split.apex.apexExtensions (name: [ (extension name) ]);
+            dependencies = apexDependencies;
+            # The host wheel requires rocm-bootstrap, for pip's choice of
+            # device wheels, which nothing imports; apexDependencies holds
+            # its other requirements. Its RECORD has a hash that does not
+            # match _apex_nccl_allocator.py, which the unpacking of
+            # pythonRemoveDeps rejects and pip does not check.
+            dontCheckRuntimeDeps = true;
+          };
+          devices = map (key: split.apex.devicePackages.${key}) (
+            lib.unique (lib.concatMap (t: split.apex.chains.${t}) targets)
+          );
+          # The module of one extension, copied from apexModules, with the
+          # archives of its GPU code for the targets next to it, where HIP
+          # looks for them relative to the module's real file.
+          extension =
+            name:
+            final.buildPythonPackage {
+              pname = "apex-${name}";
+              inherit (base) version;
+              format = "other";
+              dontUnpack = true;
+              dontStrip = true;
+              dontPatchELF = true;
+              # The setup hook of the Python ninja package that apex depends
+              # on would run ninja in place of these phases.
+              dontUseNinjaBuild = true;
+              dontUseNinjaInstall = true;
+              dontUseNinjaCheck = true;
+              dependencies = [ base ];
+              installPhase = ''
+                runHook preInstall
+                apex=$out/${python.sitePackages}/apex
+                mkdir -p $apex/.kpack
+                cp --reflink=auto ${apexModules}/${python.sitePackages}/apex/${name}.cpython-*.so $apex/
+                for device in ${lib.escapeShellArgs devices}; do
+                  ln -s $device/apex/.kpack/* $apex/.kpack/
+                done
+                runHook postInstall
+              '';
+            };
+          apexDependencies = with final; [
+            cxxfilt
+            tqdm
+            numpy
+            pyyaml
+            pytest
+            packaging
+            matplotlib
+            pandas
+            py-cpuinfo
+            build
+            ninja
+            wheel
+            torch
+          ];
+        in
+        base;
     };
 
   r_2_15 = release null;

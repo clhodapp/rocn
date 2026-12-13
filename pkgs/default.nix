@@ -596,7 +596,23 @@ let
         overlayRoot = "torchvision";
         chains = lib.genAttrs allTargets (t: [ t ]);
       };
+      # apex with its extensions compiled (pkgs/pytorch), which TheRock's
+      # CI leaves to compile on first use and does not split.
+      apex =
+        kpackSplit {
+          wheel = built.apex;
+          devicePackagePrefix = "amd-apex-device";
+          overlayRoot = "apex";
+          chains = lib.genAttrs allTargets (t: [ t ]);
+        }
+        // {
+          # The module names of its extensions (pkgs/pytorch/releases.nix).
+          inherit (torchReleases.${if release == null then torchReleases.default else release})
+            apexExtensions
+            ;
+        };
     };
+  torchReleases = callPackage ./pytorch/releases.nix { };
   # TheRock's external-builds/jax wheels for a Python, built once for
   # every target, as TheRock's CI builds them
   # (.github/workflows/multi_arch_build_linux_jax_wheels.yml).

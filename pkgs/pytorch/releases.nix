@@ -8,9 +8,43 @@
 # releases build with triton 3.9.0+git0a6e13e6, which their wheels require.
 # `companionVersions` holds the content of each companion's version.txt at
 # its commit, which the wheel's version comes from (pkgs/pytorch), so that
-# evaluating a package does not fetch the sources.
+# evaluating a package does not fetch the sources. `apexExtensions` holds
+# the module names of the extensions that apex's op_builder/all_ops.py
+# lists at its commit, which pkgs/python-overrides installs as separate
+# packages, for the same reason.
 { fetchFromGitHub }:
 let
+  # The three releases' apex commits list the same extensions.
+  apexExtensions = [
+    "_apex_nccl_allocator"
+    "amp_C"
+    "apex_C"
+    "bnp"
+    "distributed_adam_cuda"
+    "distributed_lamb_cuda"
+    "fast_multihead_attn"
+    "focal_loss_cuda"
+    "fused_adam_cuda"
+    "fused_bias_swiglu"
+    "fused_conv_bias_relu"
+    "fused_dense_cuda"
+    "fused_index_mul_2d"
+    "fused_lamb_cuda"
+    "fused_layer_norm_cuda"
+    "fused_rotary_positional_embedding"
+    "fused_weight_gradient_mlp_cuda"
+    "generic_scaled_masked_softmax_cuda"
+    "mlp_cuda"
+    "nccl_p2p_cuda"
+    "peer_memory_cuda"
+    "scaled_masked_softmax_cuda"
+    "scaled_softmax_cuda"
+    "scaled_upper_triang_masked_softmax_cuda"
+    "syncbn"
+    "transducer_joint_cuda"
+    "transducer_loss_cuda"
+    "xentropy_cuda"
+  ];
   github =
     owner: repo: rev: hash:
     fetchFromGitHub {
@@ -46,6 +80,7 @@ in
       torchaudio = "2.11.1";
       apex = "1.15.0";
     };
+    inherit apexExtensions;
   };
 
   "2.14" = {
@@ -67,6 +102,7 @@ in
       torchaudio = "2.11.0.3";
       apex = "1.14.0";
     };
+    inherit apexExtensions;
   };
 
   "2.13" = {
@@ -91,5 +127,6 @@ in
       torchaudio = "2.11.0.2";
       apex = "1.13.0";
     };
+    inherit apexExtensions;
   };
 }

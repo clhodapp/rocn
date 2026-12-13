@@ -137,6 +137,13 @@ torchvision built against it, and so on. The packages without a suffix,
 | `apex` | 1.15.0 | 1.14.0 | 1.13.0 |
 | `uccl` (experimental, `pkgs/pytorch/README.md`) | 0.1.1 | 0.1.1 | 0.1.1 |
 
+apex's extensions are compiled for every target and installed one by
+one: `apex.optional-dependencies.<module>` holds the package of each,
+such as `apex.optional-dependencies.amp_C` for the multi-tensor kernels
+of `FusedAdam`. apex compiles an extension it does not find on first use,
+which needs `rocm-sdk.optional-dependencies.devel`, a C++ compiler and
+ninja.
+
 For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 
 | Package | What it is |
