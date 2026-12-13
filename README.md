@@ -182,6 +182,10 @@ has the per-family artifacts and the multi-target Python wheels that the
 scope is assembled from, so a build of the scope downloads those and
 assembles the merged trees and installs locally.
 
+`examples/small-model` is a flake that uses such a scope to run a small
+language model with ROCn's torch on GPUs of the gfx115X and gfx120X
+families.
+
 ### What the `hipStdenv` contains
 
 With `overlays.default`, `rocn.<family>.hipStdenv` is the stdenv of ROCn's
