@@ -46,8 +46,10 @@ those packages are built against.
   to. These are the derivations of the flake's `packages` output, so the
   binary cache has them.
 - `overlays.consumer-nixpkgs` builds the ROCn packages against the
-  nixpkgs you apply it to. The cache lacks these builds, so they build
-  from source, and a change to your nixpkgs rebuilds them.
+  nixpkgs you apply it to, so their derivations follow that nixpkgs.
+  Applied to the nixpkgs that ROCn pins, they are the derivations of
+  the binary cache. Applied to another nixpkgs, they build from source,
+  and a change to that nixpkgs rebuilds them.
 
 ### Without flakes
 
