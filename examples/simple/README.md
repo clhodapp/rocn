@@ -26,7 +26,7 @@ packages from these parts:
 | Part | What it is |
 |---|---|
 | `python = pkgs.python314.override { packageOverrides = pkgs.rocn.gfx120X.pythonOverrides; }` | A Python package set with ROCn's packages for gfx120X under `rocn` |
-| `python.withPackages (ps: [ ps.rocn.torch ps.transformers ])` | ROCn's torch, with nixpkgs' transformers. transformers lists torch as an optional dependency rather than a required one, so the environment gets torch from `ps.rocn.torch`, and transformers imports that torch when it runs |
+| `python.withPackages (ps: [ ps.rocn.torch ps.transformers ])` | ROCn's torch, with nixpkgs' transformers. transformers lists torch as an optional dependency, so the environment gets torch from `ps.rocn.torch`, and transformers imports that torch when it runs |
 | `model` | The model's files, downloaded with `fetchurl` from a fixed revision of its Hugging Face repository |
 | `packages.default` | A script that runs `run.py` with the environment's Python and the model directory, with the Hugging Face client set to offline |
 
