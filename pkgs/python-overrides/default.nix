@@ -22,6 +22,8 @@
   patchelf,
   removeReferencesTo,
   rdma-core,
+  ninja,
+  openssl,
   python3,
   python314,
 }:
@@ -113,6 +115,8 @@ let
       split,
       pname,
       dependencies,
+      # Commands that change the host install, run before the split.
+      hostPostInstall ? "",
     }:
     let
       # The host wheel installed, with the files that a tree copies in its
@@ -127,7 +131,7 @@ let
           "kpackLibs"
         ];
         dontCheckRuntimeDeps = true;
-        postInstall = ''
+        postInstall = hostPostInstall + ''
           ${python3.interpreter} ${../rocm-sdk/split-kpack.py} ${patchelf}/bin/patchelf $out $kpackLibs
         '';
       };
@@ -204,6 +208,24 @@ let
       torch = fromSplit {
         split = split.torch;
         pname = "torch";
+        # torch.compile compiles the C++ of its CPU kernels with the
+        # compiler of torch._inductor.config.cpp.cxx, and
+        # torch.utils.cpp_extension builds extensions with a C++ compiler
+        # and ninja; each finds them through CXX or on PATH, and these are
+        # the defaults, as in nixpkgs' torch. The inductor code cache
+        # hashes files with openssl.
+        hostPostInstall = ''
+          torch=$out/${python.sitePackages}/torch
+          substituteInPlace $torch/_inductor/config.py \
+            --replace-fail '"clang++" if sys.platform == "darwin" else "g++"' '"${stdenv.cc}/bin/c++"'
+          substituteInPlace $torch/_inductor/codecache.py \
+            --replace-fail '"openssl"' '"${lib.getExe openssl}"'
+          substituteInPlace $torch/utils/cpp_extension.py \
+            --replace-fail "compiler = os.environ.get('CXX', 'c++')" \
+              "compiler = os.environ.get('CXX', '${stdenv.cc}/bin/c++')" \
+            --replace-fail "['ninja', '--version']" "['${lib.getExe ninja}', '--version']" \
+            --replace-fail "['ninja', '-v']" "['${lib.getExe ninja}', '-v']"
+        '';
         dependencies = with final; [
           filelock
           typing-extensions
