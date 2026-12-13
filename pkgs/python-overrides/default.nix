@@ -239,6 +239,7 @@ let
             '';
             optional-dependencies = lib.genAttrs split.apex.apexExtensions (name: [ (extension name) ]);
             dependencies = apexDependencies;
+            passthru.modules = apexModules;
             # The host wheel requires rocm-bootstrap, for pip's choice of
             # device wheels, which nothing imports; apexDependencies holds
             # its other requirements. Its RECORD has a hash that does not
@@ -331,6 +332,12 @@ let
             patchelf --set-rpath "$rpath" "$so"
             patchelf --add-rpath ${rocm-sdk}/${python.sitePackages}/_rocm_sdk_core/lib:${rocm-sdk}/${python.sitePackages}/_rocm_sdk_libraries/lib:${lib.getLib rdma-core}/lib "$so"
           done
+        ''
+        # The libraries name the headers of the Python they were built with
+        # in their debug information.
+        + lib.optionalString (python.pythonVersion != python314.pythonVersion) ''
+          ${python3.interpreter} ${../rocm-sdk/scrub-references.py} ${patchelf}/bin/patchelf \
+            ${removeReferencesTo}/bin/remove-references-to $out ${python314}
         '';
       }
     else
