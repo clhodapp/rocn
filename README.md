@@ -158,11 +158,11 @@ For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 (python313.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.rocn.jax ps.rocn.jax-rocm10-plugin ])
 ```
 
-### Using GPUs of more than one family
+### Packages for several GPU families at once
 
-For a machine with GPUs of more than one family, `forFamilies` makes one
-scope for all of them. It has the same attributes as the scope of a
-single family:
+`forFamilies` assembles one scope whose packages cover several GPU
+families, such as for a machine with GPUs of more than one family. It
+has the same attributes as the scope of a single family:
 
 ```nix
 let
