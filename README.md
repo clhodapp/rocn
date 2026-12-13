@@ -100,26 +100,6 @@ rocn.gfx120X.hipStdenv.mkDerivation { ... }
 (python314.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
 ```
 
-### Several GPU families
-
-For a machine with GPUs of more than one family, `forFamilies` makes one
-scope for all of them. It has the same attributes as the scope of a
-single family:
-
-```nix
-let
-  scope = rocn.forFamilies [ "gfx120X" "gfx103X" ];
-in
-(python314.override { packageOverrides = scope.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
-```
-
-Its `rocm` holds the artifacts of each family, its `hipStdenv` compiles
-for the targets of each, and its Python packages install the device
-packages of each family's targets. Every package it combines is built
-once, for one family or for every target, and the binary cache has it.
-A scope for several families therefore compiles nothing: it builds only
-the trees and installs that put those packages together.
-
 `pythonOverrides` changes no other name of the package set. Packages of
 nixpkgs that depend on `torch` or `jax`, such as `transformers`, keep
 nixpkgs' builds of them unless `rocn.pythonPolyfill` is applied too,
@@ -177,6 +157,26 @@ For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 ```nix
 (python313.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.rocn.jax ps.rocn.jax-rocm10-plugin ])
 ```
+
+### Using GPUs of more than one family
+
+For a machine with GPUs of more than one family, `forFamilies` makes one
+scope for all of them. It has the same attributes as the scope of a
+single family:
+
+```nix
+let
+  scope = rocn.forFamilies [ "gfx120X" "gfx103X" ];
+in
+(python314.override { packageOverrides = scope.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
+```
+
+Its `rocm` holds the artifacts of each family, its `hipStdenv` compiles
+for the targets of each, and its Python packages install the device
+packages of each family's targets. Every package it combines is built
+once, for one family or for every target, and the binary cache has it.
+A scope for several families therefore compiles nothing: it builds only
+the trees and installs that put those packages together.
 
 ### What the `hipStdenv` contains
 
