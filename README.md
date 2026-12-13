@@ -49,6 +49,26 @@ those packages are built against.
   nixpkgs you apply it to. The cache lacks these builds, so they build
   from source, and a change to your nixpkgs rebuilds them.
 
+### Without flakes
+
+`default.nix` gives the flake's outputs to Nix without the flakes
+feature. It loads them with
+[flake-compat](https://github.com/nix-community/flake-compat), which
+fetches the inputs that `flake.lock` pins, so the packages are the same
+derivations that the binary cache has:
+
+```nix
+let
+  rocn = import (fetchTarball "https://github.com/clhodapp/rocn/archive/main.tar.gz");
+  pkgs = import <nixpkgs> { overlays = [ rocn.overlays.default ]; };
+in
+pkgs.rocn.gfx120X.rocm
+```
+
+Replace `main` with a commit to pin ROCn. Without a flake, Nix reads
+the cache from your settings, such as the NixOS configuration in the
+Binary cache section.
+
 ## Packages
 
 A TheRock artifact, as listed in TheRock's `BUILD_TOPOLOGY.toml`, is a

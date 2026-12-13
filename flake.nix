@@ -49,6 +49,12 @@
     # take nixpkgs.
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    # Read by default.nix, which loads this flake's outputs for Nix
+    # without the flakes feature.
+    flake-compat = {
+      url = "github:nix-community/flake-compat";
+      flake = false;
+    };
   };
 
   outputs =
