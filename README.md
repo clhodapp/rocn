@@ -299,7 +299,7 @@ TheRock's in the ways below.
   from Microsoft's Windows SDK.
 - TheRock's CI builds the Python bindings of ROCm for CPython 3.10 to
   3.14. ROCn builds them for 3.11 to 3.14, the versions of that range
-  that nixos-26.11, ROCn's nixpkgs pin, has.
+  that nixos-26.11 has.
 
 ### How the artifacts are built
 
