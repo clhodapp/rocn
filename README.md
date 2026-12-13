@@ -298,8 +298,8 @@ TheRock's in the ways below.
   WSL on Windows. TheRock builds that artifact on Windows, with headers
   from Microsoft's Windows SDK.
 - TheRock's CI builds the Python bindings of ROCm for CPython 3.10 to
-  3.14. ROCn builds them for 3.11 to 3.14, the versions that nixpkgs
-  has.
+  3.14. ROCn builds them for 3.11 to 3.14, the versions of that range
+  that nixos-26.11, ROCn's nixpkgs pin, has.
 
 ### How the artifacts are built
 
