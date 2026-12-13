@@ -215,6 +215,9 @@ nixpkgs, take the inputs from ROCn's pin (`rocn.inputs.nixpkgs`), whose
 packages cache.nixos.org serves, or apply `overlays.consumer-nixpkgs`,
 which builds ROCn from source on your nixpkgs.
 
+`examples/hip` is a flake that builds a CMake project with a HIP kernel
+and a rocBLAS call with `rocn.gfx120X.hipStdenv`.
+
 ## ROCn build details
 
 - `sources/therock.json` pins TheRock and the submodules it builds from,
