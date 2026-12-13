@@ -1314,11 +1314,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797150743,
-        "narHash": "sha256-9kkwky75vzZNhe1O0ExkwNoxKKMAgHeaghG8Dpb2KGQ=",
+        "lastModified": 1797151563,
+        "narHash": "sha256-kBD51N3wObzDSJT2GlMUK8AOEHrhLlTZqja2HGerWTg=",
         "owner": "clhodapp",
         "repo": "rocn",
-        "rev": "6d6c3f71d172a1a516d814b85929efdec46b8557",
+        "rev": "6554e7b22f18da6f36636c5f162269483ea3efb8",
         "type": "github"
       },
       "original": {
