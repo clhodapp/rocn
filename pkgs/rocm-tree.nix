@@ -14,6 +14,7 @@
   autoPatchelfHook,
   makeWrapper,
   writeText,
+  binutils-unwrapped,
 }:
 {
   name,
@@ -25,8 +26,35 @@
   # from the directory names `<artifact>_<component>_<target>`; null
   # merges them all.
   components ? null,
+  # The patchelf that rewrites the run paths of the copied files, in
+  # autoPatchelf and in the --shrink-rpath of the fixup phase; null keeps
+  # the patchelf of the stdenv. nixpkgs' patchelf 0.15 can leave a
+  # library's PHDR segment outside every LOAD segment when it rewrites a
+  # file a second time after a rewrite that made the file larger. With a
+  # patchelf, a phase after the fixup fails the build on any ELF file
+  # that readelf rejects.
+  patchelf ? null,
 }:
-stdenv.mkDerivation {
+stdenv.mkDerivation (
+  lib.optionalAttrs (patchelf != null) {
+    preFixup = ''
+      export PATH=${patchelf}/bin:$PATH
+    '';
+    postPhases = [ "checkElfPhase" ];
+    checkElfPhase = ''
+      bad=0
+      while IFS= read -r -d "" file; do
+        [ "$(head -c 4 "$file")" = "$(printf '\177ELF')" ] || continue
+        if ${binutils-unwrapped}/bin/readelf -lW "$file" 2>&1 >/dev/null | grep -q .; then
+          echo "readelf rejects $file:"
+          ${binutils-unwrapped}/bin/readelf -lW "$file" 2>&1 >/dev/null | head -3
+          bad=1
+        fi
+      done < <(find $out -type f -print0)
+      [ "$bad" = 0 ]
+    '';
+  }
+  // {
   inherit name;
   dontUnpack = true;
   nativeBuildInputs = [
@@ -105,4 +133,5 @@ stdenv.mkDerivation {
   # The symbolic links between the slices of the artifacts resolve in the
   # merged tree. The stage directories are stripped as TheRock strips them.
   dontStrip = true;
-}
+  }
+)

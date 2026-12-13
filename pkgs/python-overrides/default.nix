@@ -40,6 +40,8 @@
   pytorchSplitFor,
   # The external-builds/jax wheels of a Python.
   jaxFor,
+  # The source of TheRock's rocm-bootstrap (pkgs/default.nix).
+  rocmBootstrapSrc,
   # The Python versions that ROCn builds rocm-sdk for, and those that it
   # builds the wheels of external-builds for. On a set of another
   # Python, a package of `rocn` throws when it is evaluated.
@@ -106,6 +108,18 @@ let
     );
 
   rocm-sdk = rocmSdkFor python;
+
+  # TheRock's GPU detection and target groupings, which torch's metadata
+  # requires; torch runs without it, but a build that has torch in its
+  # build-system checks torch's requirements.
+  rocm-bootstrap = final.buildPythonPackage {
+    pname = "rocm-bootstrap";
+    version = "0.3.0";
+    pyproject = true;
+    src = rocmBootstrapSrc;
+    build-system = [ final.setuptools ];
+    pythonImportsCheck = [ "rocm_bootstrap" ];
+  };
 
   # A package of TheRock's split of torch or torchvision
   # (pkgs/pytorch/kpack-split.nix) for the targets: a tree of the host
@@ -235,6 +249,7 @@ let
           jinja2
           fsspec
           rocm-sdk
+          rocm-bootstrap
           triton
         ];
       };
@@ -456,6 +471,7 @@ let
     {
       inherit
         rocm-sdk
+        rocm-bootstrap
         uccl_2_15
         uccl_2_14
         uccl_2_13

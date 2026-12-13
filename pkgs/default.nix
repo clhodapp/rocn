@@ -551,8 +551,21 @@ let
       "core-hip"
     ];
   };
+  # The source of TheRock's rocm-bootstrap, which the wheel splitter runs
+  # and torch's metadata requires. Its target table names no gfx1170 or
+  # gfx1171, which TheRock's release does not build for; the patch adds
+  # them as LLVM defines them.
+  rocmBootstrapSrc = callPackage (
+    { applyPatches }:
+    applyPatches {
+      name = "rocm-bootstrap-source";
+      src = "${sources.${stageOf artifacts.base.artifact_group}}/rocm-systems/python/rocm-bootstrap";
+      patches = [ ./pytorch/rocm-bootstrap-gfx117x.patch ];
+    }
+  ) { };
   kpackSplit = callPackage ./pytorch/kpack-split.nix {
     therockSrc = sources.${stageOf artifacts.base.artifact_group};
+    rocmBootstrap = rocmBootstrapSrc;
     rocmHip = rocm-hip;
   };
   # The torch and torchvision wheels of pytorchMultiArch split into a host
@@ -700,6 +713,7 @@ let
         ) selected;
         extraLibraries = distPythons;
         inherit components;
+        patchelf = therock-patchelf;
       };
     in
     if unknown != [ ] then
@@ -736,6 +750,7 @@ let
           pytorchFor = pytorchMultiArch;
           pytorchSplitFor = pytorchSplit;
           jaxFor = jaxMultiArch;
+          inherit rocmBootstrapSrc;
           sdkPythonVersions = map (p: p.pythonVersion) distPythons;
           wheelPythonVersions = [
             "3.12"

@@ -11,12 +11,12 @@
 {
   lib,
   stdenvNoCC,
-  applyPatches,
   python3,
   binutils-unwrapped,
-  # A TheRock source tree, for rocm-systems/shared/kpack and
-  # rocm-systems/python/rocm-bootstrap.
+  # A TheRock source tree, for rocm-systems/shared/kpack.
   therockSrc,
+  # The source of rocm-bootstrap (rocmBootstrapSrc in pkgs/default.nix).
+  rocmBootstrap,
   # A ROCm tree with TheRock's clang-offload-bundler (rocm-hip).
   rocmHip,
 }:
@@ -27,14 +27,6 @@ let
     ps.msgpack
     ps.zstandard
   ]);
-  # The target table of rocm_bootstrap names no gfx1170 or gfx1171, which
-  # TheRock's release does not build for; the patch adds them as LLVM
-  # defines them.
-  rocmBootstrap = applyPatches {
-    name = "rocm-bootstrap-source";
-    src = "${therockSrc}/rocm-systems/python/rocm-bootstrap";
-    patches = [ ./rocm-bootstrap-gfx117x.patch ];
-  };
   pythonPath = "${therockSrc}/rocm-systems/shared/kpack/python:${rocmBootstrap}/python";
 in
 {
