@@ -32,7 +32,7 @@ packages from these parts:
 
 For a GPU of another family, replace `gfx120X` with its family from the
 table in ROCn's README. For GPUs of several families in a machine,
-`examples/multi-gpu` takes a scope from `forFamilies`.
+`examples/multi-gpu` uses `rocn.forFamilies`.
 
 `nix develop` opens a shell with the same Python environment, for
 running other scripts against that torch.

@@ -59,8 +59,8 @@ the host files once and the device code of each family.
 `<family>.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` is the
 same kind of tree over the artifacts that the function selects from
 `rocmPkgs` and the artifacts they depend on (`closureOf` in
-pkgs/default.nix), for a program that needs part of ROCm. `rocmPkgs`
-has a field for each artifact, its package; for an artifact built per
+pkgs/default.nix), for a program that needs part of ROCm. `rocmPkgs` has
+a field for each artifact, its package; for an artifact built per
 family, that is the package of the first family of the scope, and the
 tree takes the artifact of every family. Selecting an artifact of a set
 that builds together (`blas`, `sparse` and `solver`) brings the whole
@@ -89,8 +89,9 @@ The stdenv also:
 
 - puts `<family>.rocm` in the build inputs, so CMake finds `hip`,
   `rocblas` and the other packages by their config files;
-- sets the default offload targets to the GPUs of the family (`--offload-arch`
-  for each, and `GPU_TARGETS` and `AMDGPU_TARGETS` for CMake projects).
+- sets the default offload targets to the GPUs of the family
+  (`--offload-arch` for each, and `GPU_TARGETS` and `AMDGPU_TARGETS` for
+  CMake projects).
 
 ## The Python packages
 
@@ -102,21 +103,22 @@ the `rocn` of an earlier overlay, and changes no other name of the set.
 that binds nixpkgs' `torch`, `triton`, `torchvision`, `torchaudio`,
 `apex`, `jax` and `jaxlib` to the packages of `rocn`, so that the
 packages of the set that depend on them build against ROCn's builds; a
-set applies it only when it wants those names shadowed. The wheels are built once for every GPU
-target and Python, as TheRock's release builds them (`multiArch` in
-`pkgs/default.nix`). TheRock's packages of ROCm, torch and torchvision
-are split into host packages and a device package for each target, as
-TheRock's release publishes them, and the scope's `rocm-sdk`, `torch`
-and `torchvision` are trees (`pkgs/rocm-sdk/tree.py`) of the host
-packages and the device packages of the scope's targets. HIP finds a
-library's device archives (kpack files) relative to the library's real
-file, so a tree holds copies of the libraries that refer to them and
-symlinks to everything else. apex is split the same way. The scope's
-`apex` is the host install without its compiled extension modules, and
-each module is a package in `apex.optional-dependencies.<module name>`:
-a copy of the module with the archives of the scope's targets next to
-it. The other packages are `buildPythonPackage` with `format = "wheel"`
-over their wheel. The packages:
+set applies it only when it wants those names shadowed. The wheels are
+built once for every GPU target and Python, as TheRock's release builds
+them (`multiArch` in `pkgs/default.nix`). TheRock's packages of ROCm,
+torch and torchvision are split into host packages and a device package
+for each target, as TheRock's release publishes them, and the scope's
+`rocm-sdk`, `torch` and `torchvision` are trees
+(`pkgs/rocm-sdk/tree.py`) of the host packages and the device packages
+of the scope's targets. HIP finds a library's device archives (kpack
+files) relative to the library's real file, so a tree holds copies of
+the libraries that refer to them and symlinks to everything else. apex
+is split the same way. The scope's `apex` is the host install without
+its compiled extension modules, and each module is a package in
+`apex.optional-dependencies.<module name>`: a copy of the module with
+the archives of the scope's targets next to it. The other packages are
+`buildPythonPackage` with `format = "wheel"` over their wheel. The
+packages:
 
 - take their Python dependencies (numpy, filelock, sympy, networkx and
   the others of each wheel's metadata) from the package set they are
@@ -124,17 +126,17 @@ over their wheel. The packages:
 - put `rocm-sdk` in `torch`'s dependencies, which reads the ROCm
   libraries through it. `rocm-sdk` is `rocm[libraries]`; the
   `rocm-sdk-devel` wheel of the `rocm[devel]` extra is in
-  `rocm-sdk.optional-dependencies.devel`, a package of the devel files of
-  the host install linked into the scope's `rocm-sdk`, which `rocm_sdk`
-  finds through the `rocm_sdk_devel` module;
+  `rocm-sdk.optional-dependencies.devel`, a package of the devel files
+  of the host install linked into the scope's `rocm-sdk`, which
+  `rocm_sdk` finds through the `rocm_sdk_devel` module;
 - give `triton` a C compiler at run time, for the helper it compiles on
   first use;
 - give `uccl` rdma-core's `libibverbs`, which it opens with `dlopen`.
 
 Each torch release of TheRock is `torch_<major>_<minor>`: `torch_2_15`,
 `torch_2_14` and `torch_2_13`, each with its triton and companions
-(`torchvision_2_15` and the others). `torch` and the companions without a
-suffix are `torch_2_15` and its companions.
+(`torchvision_2_15` and the others). `torch` and the companions without
+a suffix are `torch_2_15` and its companions.
 
 The overlay also has `jax-rocm10-plugin` and `jax-rocm10-pjrt`, the
 wheels of TheRock's `external-builds/jax`, with `jax` and `jaxlib` from

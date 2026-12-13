@@ -35,9 +35,9 @@ packages from these parts:
 The torch of `rocnForGfx115XAndGfx120X` installs the device code of
 gfx1150, gfx1151, gfx1152, gfx1153, gfx1200 and gfx1201. ROCn's binary
 cache has the host and device packages of torch, so a build of the flake
-downloads those and assembles the torch for those targets locally. For other
-GPUs, replace the families in `forFamilies` with those from the table
-in ROCn's README.
+downloads those and assembles the torch for those targets locally. For
+other GPUs, replace the families in `forFamilies` with those from the
+table in ROCn's README.
 
 `nix develop` opens a shell with the same Python environment, for
 running other scripts against that torch.

@@ -17,8 +17,8 @@ ROCn's builds are published to a binary cache at
 nix-cache.clhodapp.dev-1:XV9+Oon4syQ1T63EtZgjcF+FcAQkOLr78BuY88n9pDM=
 ```
 
-The flake's `nixConfig` lists the cache, so Nix offers to use it when you
-build from the flake. To use it from a NixOS configuration instead:
+The flake's `nixConfig` lists the cache, so Nix offers to use it when
+you build from the flake. To use it from a NixOS configuration instead:
 
 ```nix
 nix.settings = {
@@ -30,9 +30,9 @@ nix.settings = {
 ```
 
 The cache has the packages of the Packages section for the GPU families
-listed there: the artifacts, `rocm`, `hipStdenv`, and the Python packages
-of `pythonOverrides` for Python 3.12 to 3.14. A scope for several
-families, from `forFamilies`, is assembled locally from those cached
+listed there: the artifacts, `rocm`, `hipStdenv`, and the Python
+packages of `pythonOverrides` for Python 3.12 to 3.14. `forFamilies`
+assembles its packages for several families locally from those cached
 packages.
 
 ## Overlays
@@ -45,9 +45,9 @@ those packages are built against.
   ROCn pins (nixos-26.11), rather than the nixpkgs you apply the overlay
   to. These are the derivations of the flake's `packages` output, so the
   binary cache has them.
-- `overlays.consumer-nixpkgs` builds the ROCn packages against the nixpkgs
-  you apply it to. The cache lacks these builds, so they build from
-  source, and a change to your nixpkgs rebuilds them.
+- `overlays.consumer-nixpkgs` builds the ROCn packages against the
+  nixpkgs you apply it to. The cache lacks these builds, so they build
+  from source, and a change to your nixpkgs rebuilds them.
 
 ## Packages
 
@@ -83,8 +83,8 @@ the GPU families of TheRock, which divide its GPU targets between them:
 The output of a package is the directories of its artifact, laid out as
 in the `build/artifacts` directory of a TheRock build.
 
-A package that builds on ROCn takes the scope of its GPU family, or a
-scope from `forFamilies [ ... ]` for several families
+A package that builds on ROCn uses the attributes of `rocn.<family>` for
+its GPU family, or of `rocn.forFamilies [ ... ]` for several families
 (`docs/development/consumer-interface.md`):
 
 | Attribute | What it is |
@@ -101,12 +101,12 @@ rocn.gfx120X.hipStdenv.mkDerivation { ... }
 ```
 
 `examples/simple` is a flake that runs a small language model with the
-torch of the gfx120X scope.
+torch of `rocn.gfx120X.pythonOverrides`.
 
 `pythonOverrides` leaves the other attributes of the package set
 unchanged. Packages of nixpkgs that depend on `torch` or `jax`, such as
-`transformers`, keep nixpkgs' builds of them unless `rocn.pythonPolyfill`
-is applied too, which shadows those attributes:
+`transformers`, keep nixpkgs' builds of them unless
+`rocn.pythonPolyfill` is applied too, which shadows those attributes:
 
 ```nix
 python314.override {
@@ -120,16 +120,16 @@ python314.override {
 The Python packages under `ps.rocn`, for Python 3.12 to 3.14, are built
 for TheRock's GPU targets together, as TheRock's release builds them.
 TheRock splits its packages of ROCm, torch, torchvision and apex into
-host packages and per-target device packages, and a scope installs the
-device packages of its targets. `rocm-sdk` is also built for Python
-3.11. On a package set of another Python, evaluating a package of
-`ps.rocn` stops with an error that lists the Python versions ROCn builds
-it for.
+host packages and per-target device packages, and the `pythonOverrides`
+of `rocn.<family>` installs the device packages of the family's targets.
+`rocm-sdk` is also built for Python 3.11. On a package set of another
+Python, evaluating a package of `ps.rocn` stops with an error that lists
+the Python versions ROCn builds it for.
 
 | Package | What it is |
 |---|---|
-| `rocm-sdk` | TheRock's `rocm` sdist and the wheels of `rocm[libraries]`, installed with the `rocm-sdk-device-<target>` wheels of the scope's targets. `rocm-sdk.optional-dependencies.devel` is the `rocm-sdk-devel` wheel of the `rocm[devel]` extra, for building HIP code from Python, such as with `torch.utils.cpp_extension` |
-| `torch` and the packages below | The wheels of TheRock's `external-builds/pytorch`. `torch` and `torchvision` are installed with the `amd-torch-device-*` and `amd-torchvision-device-*` wheels of the scope's targets |
+| `rocm-sdk` | TheRock's `rocm` sdist and the wheels of `rocm[libraries]`, installed with the `rocm-sdk-device-<target>` wheels of the family's targets. `rocm-sdk.optional-dependencies.devel` is the `rocm-sdk-devel` wheel of the `rocm[devel]` extra, for building HIP code from Python, such as with `torch.utils.cpp_extension` |
+| `torch` and the packages below | The wheels of TheRock's `external-builds/pytorch`. `torch` and `torchvision` are installed with the `amd-torch-device-*` and `amd-torchvision-device-*` wheels of the family's targets |
 
 TheRock builds three torch releases. Under `ps.rocn`, the packages of a
 release carry it as a suffix: `torch_2_14` is torch 2.14,
@@ -166,10 +166,10 @@ For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 
 ### Assembling packages for several GPU families
 
-`forFamilies` takes a list of GPU families and returns a scope with the
-same attributes as a family's scope, built for the GPUs of the listed
-families. A machine with an RX 9070 and an RX 6800 would use `gfx120X`
-and `gfx103X`:
+`forFamilies` takes a list of GPU families and returns an attribute set
+with the same attributes as `rocn.<family>`, built for the GPUs of the
+listed families. A machine with an RX 9070 and an RX 6800 would use
+`gfx120X` and `gfx103X`:
 
 ```nix
 let
@@ -186,15 +186,15 @@ wheels that `rocnForGfx120XAndGfx103X` is assembled from, so a build of
 its packages downloads those and assembles the merged trees and installs
 locally.
 
-`examples/multi-gpu` is a flake that uses such a scope to run a small
+`examples/multi-gpu` is a flake that uses `forFamilies` to run a small
 language model with ROCn's torch on GPUs of the gfx115X and gfx120X
 families.
 
 ### What the `hipStdenv` contains
 
-With `overlays.default`, `rocn.<family>.hipStdenv` is the stdenv of ROCn's
-pinned nixpkgs with TheRock's clang in place of the compiler. The rest of
-what a build gets from the stdenv also comes from the pin: bash,
+With `overlays.default`, `rocn.<family>.hipStdenv` is the stdenv of
+ROCn's pinned nixpkgs with TheRock's clang in place of the compiler. The
+rest of what a build gets from the stdenv also comes from the pin: bash,
 coreutils, make, patchelf, the compiler and linker wrappers, and glibc,
 which builds link against and whose dynamic linker they use. The inputs
 you add to a derivation come from the nixpkgs you take them from:
@@ -206,20 +206,20 @@ you add to a derivation come from the nixpkgs you take them from:
 | The C++ headers, startup files and libgcc | GCC 13.3, from ROCn's `nixpkgs-gcc13` input (nixos-24.11) |
 | The `buildInputs` you list | The nixpkgs you take them from |
 
-In `rocn.gfx120X.hipStdenv.mkDerivation { buildInputs = [ pkgs.zlib ]; }`,
-`zlib` comes from your `pkgs`. That works when your nixpkgs has the glibc
-of nixos-26.11 or an older glibc. With a newer glibc, a library from your
-nixpkgs can need glibc symbols that the pinned glibc lacks, and the link
-or the program's start fails. To build against a single nixpkgs, take
-the inputs from ROCn's pin (`rocn.inputs.nixpkgs`), whose packages
-cache.nixos.org serves, or apply `overlays.consumer-nixpkgs`, which
-builds ROCn from source on your nixpkgs.
+In `rocn.gfx120X.hipStdenv.mkDerivation { buildInputs = [ pkgs.zlib ];
+}`, `zlib` comes from your `pkgs`. That works when your nixpkgs has the
+glibc of nixos-26.11 or an older glibc. With a newer glibc, a library
+from your nixpkgs can need glibc symbols that the pinned glibc lacks,
+and the link or the program's start fails. To build against a single
+nixpkgs, take the inputs from ROCn's pin (`rocn.inputs.nixpkgs`), whose
+packages cache.nixos.org serves, or apply `overlays.consumer-nixpkgs`,
+which builds ROCn from source on your nixpkgs.
 
 ## ROCn build details
 
 - `sources/therock.json` pins TheRock and the submodules it builds from,
-  nested submodules included, as git entries of the
-  [nix-purifiers library](https://github.com/nix-purifiers/purifier).
+  nested submodules included, as git entries of the [nix-purifiers
+  library](https://github.com/nix-purifiers/purifier).
 - `locks/pip.json` locks TheRock's `requirements.txt` with
   [pip-purifier](https://github.com/nix-purifiers/pip-purifier), which
   builds the Python environment the TheRock build tools run in.
@@ -227,7 +227,8 @@ builds ROCn from source on your nixpkgs.
   wheel of `external-builds`, from `sources/<project>`, for a Python
   version.
 - `locks/cmake/<artifact>.json` records what building the artifact
-  downloads, with [cmake-purifier](https://github.com/nix-purifiers/cmake-purifier),
+  downloads, with
+  [cmake-purifier](https://github.com/nix-purifiers/cmake-purifier),
   which builds the artifact in the sandbox and replays those downloads.
 - `sources/artifact-deps.json` lists the artifacts that an artifact
   builds against, from the sub-project graph of a full configure of
@@ -262,9 +263,9 @@ those of TheRock's CI image
 | Rust | 1.95.0 | the Rust project's release builds, through the `rust-overlay` input |
 
 As TheRock does by default, the build compiles the system libraries that
-ROCm uses (libdrm, numactl, elfutils and others) from the sources TheRock
-specifies, into `lib/rocm_sysdeps`. The package version is the version
-of the release, as TheRock's CI sets it.
+ROCm uses (libdrm, numactl, elfutils and others) from the sources
+TheRock specifies, into `lib/rocm_sysdeps`. The package version is the
+version of the release, as TheRock's CI sets it.
 
 ## Notable differences from TheRock's build
 
@@ -284,8 +285,8 @@ of the release, as TheRock's CI sets it.
   the `stage` output that `pkgs/stage-rest.py` writes.
 - A patch in `patches/<stage>/<artifact>/` changes the source of that
   artifact alone.
-- TheRock's CI builds the Python bindings for CPython 3.10 to 3.14.
-  ROCn builds them for 3.11 to 3.14, the versions that nixpkgs packages.
+- TheRock's CI builds the Python bindings for CPython 3.10 to 3.14. ROCn
+  builds them for 3.11 to 3.14, the versions that nixpkgs packages.
 - TheRock's clang runs outside the Nix compiler wrapper. ROCn writes
   configuration files beside clang, under the target names that clang
   looks them up by. The files point clang to the glibc and the GCC 13
@@ -300,8 +301,8 @@ of the release, as TheRock's CI sets it.
   store.
 - The `/usr` and `/opt` paths in the CMake files read `/var/empty`, as
   in other nixpkgs builds. The build's fallback paths for a ROCm or a
-  library installed on the host therefore lead to an empty directory.
-  In a merged ROCm tree such as the `rocm-hip` package
+  library installed on the host therefore lead to an empty directory. In
+  a merged ROCm tree such as the `rocm-hip` package
   (`pkgs/rocm-tree.nix`), the CMake fallbacks point to the tree itself.
   `hipcc` and `hipconfig` in that tree default `ROCM_PATH` to it.
 - The `#!` lines of the installed scripts point to interpreters in the
