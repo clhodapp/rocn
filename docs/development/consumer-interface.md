@@ -1,14 +1,14 @@
 # Consumer interface
 
 What a package built on ROCn uses: a ROCm tree, a stdenv that compiles
-HIP, and Python packages. `familyScope` in `pkgs/default.nix` makes each
-scope, from `pkgs/rocm-tree.nix`, `pkgs/hip-stdenv` and
-`pkgs/python-overrides`.
+HIP, and Python packages. `familyScope` in `pkgs/default.nix` makes the
+attribute set of these for a GPU family, from `pkgs/rocm-tree.nix`,
+`pkgs/hip-stdenv` and `pkgs/python-overrides`.
 
 ## Shape
 
-Everything that depends on the GPU family lives in one scope per family,
-inside `pkgs.rocn`:
+The attributes that depend on the GPU family are in an attribute set per
+family, `pkgs.rocn.<family>`:
 
 | Attribute | What it is |
 |---|---|
@@ -16,8 +16,8 @@ inside `pkgs.rocn`:
 | `pkgs.rocn.<family>.hipStdenvWithPackages (rocmPkgs: [ ... ])` | The HIP stdenv over a ROCm tree of the selected artifacts |
 | `pkgs.rocn.<family>.hipStdenv` | A stdenv whose compiler is TheRock's clang, wrapped, that compiles HIP for the family |
 | `pkgs.rocn.<family>.pythonOverrides` | A Python package-set overlay that adds `rocn`, with `rocm-sdk`, `triton`, `torch`, `torchvision`, `torchaudio`, `apex`, `uccl` and JAX |
-| `pkgs.rocn.forFamilies [ <family> ... ]` | A scope of the same shape for several families |
-| `pkgs.rocn.pythonPolyfill` | A Python package-set overlay, applied after a scope's `pythonOverrides`, that binds nixpkgs' names of those packages to the packages of `rocn` |
+| `pkgs.rocn.forFamilies [ <family> ... ]` | An attribute set of the same shape for several families |
+| `pkgs.rocn.pythonPolyfill` | A Python package-set overlay, applied after the `pythonOverrides` of `rocn.<family>` or `forFamilies`, that binds nixpkgs' names of those packages to the packages of `rocn` |
 
 `<family>` is a family of the README's table, such as `gfx120X`. The
 artifact packages (`blas-gfx120X` and the others) stay where they are.
@@ -62,13 +62,13 @@ same kind of tree over the artifacts that the function selects from
 `rocmPkgs` and the artifacts they depend on (`closureOf` in
 pkgs/default.nix), for a program that needs part of ROCm. `rocmPkgs` has
 a field for each artifact, its package; for an artifact built per
-family, that is the package of the first family of the scope, and the
-tree takes the artifact of every family. Selecting an artifact of a set
-that builds together (`blas`, `sparse` and `solver`) brings the whole
-set, since hipBLAS links rocSOLVER. The dependencies come from the build
-graph, so the tree can hold artifacts that a program does not load.
-`rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ])` for gfx120X is 11 GiB,
-against 19 GiB for `rocm`.
+family, that is the package of the first family of the attribute set,
+and the tree takes the artifact of every family. Selecting an artifact
+of a set that builds together (`blas`, `sparse` and `solver`) brings the
+whole set, since hipBLAS links rocSOLVER. The dependencies come from the
+build graph, so the tree can hold artifacts that a program does not
+load. `rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ])` for gfx120X is 11
+GiB, against 19 GiB for `rocm`.
 
 ## The HIP stdenv
 
@@ -116,18 +116,18 @@ set applies it only when it wants those names shadowed. The wheels are
 built once for every GPU target and Python, as TheRock's release builds
 them (`multiArch` in `pkgs/default.nix`). TheRock's packages of ROCm,
 torch and torchvision are split into host packages and a device package
-for each target, as TheRock's release publishes them, and the scope's
-`rocm-sdk`, `torch` and `torchvision` are trees
+for each target, as TheRock's release publishes them, and the
+`rocm-sdk`, `torch` and `torchvision` of `pythonOverrides` are trees
 (`pkgs/rocm-sdk/tree.py`) of the host packages and the device packages
-of the scope's targets. HIP finds a library's device archives (kpack
+of the family's targets. HIP finds a library's device archives (kpack
 files) relative to the library's real file, so a tree holds copies of
 the libraries that refer to them and symlinks to everything else. apex
-is split the same way. The scope's `apex` is the host install without
-its compiled extension modules, and each module is a package in
-`apex.optional-dependencies.<module name>`: a copy of the module with
-the archives of the scope's targets next to it. The other packages are
-`buildPythonPackage` with `format = "wheel"` over their wheel. The
-packages:
+is split the same way. The `apex` of `pythonOverrides` is the host
+install without its compiled extension modules, and each module is a
+package in `apex.optional-dependencies.<module name>`: a copy of the
+module with the archives of the family's targets next to it. The other
+packages are `buildPythonPackage` with `format = "wheel"` over their
+wheel. The packages:
 
 - take their Python dependencies (numpy, filelock, sympy, networkx and
   the others of each wheel's metadata) from the package set they are
@@ -136,8 +136,8 @@ packages:
   libraries through it. `rocm-sdk` is `rocm[libraries]`; the
   `rocm-sdk-devel` wheel of the `rocm[devel]` extra is in
   `rocm-sdk.optional-dependencies.devel`, a package of the devel files
-  of the host install linked into the scope's `rocm-sdk`, which
-  `rocm_sdk` finds through the `rocm_sdk_devel` module;
+  of the host install linked into the `rocm-sdk` of `pythonOverrides`,
+  which `rocm_sdk` finds through the `rocm_sdk_devel` module;
 - give `triton` a C compiler at run time, for the helper it compiles on
   first use;
 - give `uccl` rdma-core's `libibverbs`, which it opens with `dlopen`.

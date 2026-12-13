@@ -1,16 +1,16 @@
 # rocm-sdk
 
-TheRock's Python packages of ROCm (`rocm-python-wheels`) installed for one
-Python of nixpkgs, as `pip install rocm[libraries,devel]` installs them
-with the device extras of a set of GPU targets: the `rocm` package,
+TheRock's Python packages of ROCm (`rocm-python-wheels`) installed for
+one Python of nixpkgs, as `pip install rocm[libraries,devel]` installs
+them with the device extras of a set of GPU targets: the `rocm` package,
 `rocm-sdk-core`, `rocm-sdk-libraries`, `rocm-sdk-devel`, `rocm-profiler`
 and the `rocm-sdk-device-<target>` wheel of each target.
 `python.withPackages` takes the install as a module.
 
 `default.nix` installs the packages for a Python. With every device
-wheel, it is the install that the multi-target builds of
-`pkgs/pytorch` and `pkgs/jax` build against. With `hostOnly`, it
-installs the host packages alone, for the trees below.
+wheel, it is the install that the multi-target builds of `pkgs/pytorch`
+and `pkgs/jax` build against. With `hostOnly`, it installs the host
+packages alone, for the trees below.
 
 The install differs from a pip install in four ways, each because the
 Nix store is read-only or because a Nix system has no system libraries:
@@ -29,12 +29,13 @@ Nix store is read-only or because a Nix system has no system libraries:
 
 ## Installs for a set of targets
 
-A family scope's `rocm-sdk` is a tree (`tree.nix`, `tree.py`) of three
-kinds of packages, so that every piece is built once and cached:
+The `rocm-sdk` of `rocn.<family>.pythonOverrides` is a tree (`tree.nix`,
+`tree.py`) of three kinds of packages, so that every piece is built once
+and cached:
 
 - The host install (`hostOnly`), one per Python. `relative-runpaths.py`
-  makes its run paths into the install relative to `$ORIGIN`, which glibc
-  takes from the path a library was opened by, so a library opened
+  makes its run paths into the install relative to `$ORIGIN`, which
+  glibc takes from the path a library was opened by, so a library opened
   through a tree finds its dependencies in the tree. `split-kpack.py`
   moves to the `kpackLibs` output the libraries that embed kpack search
   paths, and the executables that load them.
@@ -49,5 +50,6 @@ kinds of packages, so that every piece is built once and cached:
   does not refer to `kpackLibs`, which a garbage collection can delete
   once the tree is built.
 
-`pkgs/python-overrides` builds the scope's `torch` and `torchvision` the
-same way, from TheRock's split of their wheels (`pkgs/pytorch/kpack-split.nix`).
+`pkgs/python-overrides` builds the `torch` and `torchvision` of
+`pythonOverrides` the same way, from TheRock's split of their wheels
+(`pkgs/pytorch/kpack-split.nix`).

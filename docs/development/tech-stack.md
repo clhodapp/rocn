@@ -1,10 +1,10 @@
 # Tech stack
 
 - **caisson** composes the flake (`flake.nix`, `configs/`). The package
-  overlay `pkg-overlays/consumer-nixpkgs` adds the scope `pkgs.rocn`,
-  which `pkgs/default.nix` builds from `sources/therock.json` and
-  `sources/BUILD_TOPOLOGY.toml` at evaluation time, on the package set
-  the overlay is applied to. The package config
+  overlay `pkg-overlays/consumer-nixpkgs` adds the attribute set
+  `pkgs.rocn`, which `pkgs/default.nix` builds from
+  `sources/therock.json` and `sources/BUILD_TOPOLOGY.toml` at evaluation
+  time, on the package set the overlay is applied to. The package config
   `configs/nixpkgs/default` applies it on the nixpkgs pin. The package
   overlay `pkg-overlays/default` takes `pkgs.rocn` from that package
   config's sets (`closure-lib.caisson.nixpkgs.pkgSets.default`), so a
@@ -12,13 +12,13 @@
 - **The nix-purifiers library** (`purifier`) fetches the git entries of
   `sources/therock.json` (`fetchEntry`).
 - **cmake-purifier** builds each artifact with `buildCMakeProject` from
-  `locks/cmake/<attribute>.json`, which `cmake-purifier lock` writes with
-  `--pre-configure`, `--target` and `--no-install`.
+  `locks/cmake/<attribute>.json`, which `cmake-purifier lock` writes
+  with `--pre-configure`, `--target` and `--no-install`.
 - **pip-purifier** builds the Python environment of the TheRock
   `requirements.txt` with `buildPipProject` from `locks/pip.json`.
 - **nixpkgs** (nixos-26.11) supplies the toolchain, Python and the
-  libraries of the build environment; the GCC 13.3 of the toolchain comes
-  from nixos-24.11 (the `nixpkgs-gcc13` input).
+  libraries of the build environment; the GCC 13.3 of the toolchain
+  comes from nixos-24.11 (the `nixpkgs-gcc13` input).
 - **Python** runs `src/rocn-update`, with `git` and `nix-prefetch-git`;
   **bash** runs `src/rocn-lock` and `pkgs/prebuilt.sh`.
 
