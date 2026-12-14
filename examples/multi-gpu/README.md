@@ -28,7 +28,7 @@ packages from these parts:
 |---|---|
 | `rocnForGfx115XAndGfx120X = pkgs.rocn.forFamilies [ "gfx115X" "gfx120X" ]` | The ROCn packages for the GPUs of the two families |
 | `python = pkgs.python314.override { packageOverrides = rocnForGfx115XAndGfx120X.pythonOverrides; }` | A Python package set with the packages of `rocnForGfx115XAndGfx120X` under `rocn` |
-| `python.withPackages (ps: [ ps.rocn.torch ps.transformers ])` | ROCn's torch, with nixpkgs' transformers. transformers lists torch as an optional dependency, so the environment gets torch from `ps.rocn.torch`, and transformers imports that torch when it runs |
+| `python.withPackages (ps: [ ps.rocn.torch ps.transformers ])` | ROCn's torch, with nixpkgs' transformers, which lists torch as an optional dependency and so uses `ps.rocn.torch` |
 | `model` | The model's files, downloaded with `fetchurl` from a fixed revision of its Hugging Face repository |
 | `packages.default` | A script that runs `run.py` with the environment's Python and the model directory, with the Hugging Face client set to offline |
 
@@ -40,4 +40,4 @@ other GPUs, replace the families in `forFamilies` with those from the
 table in ROCn's README.
 
 `nix develop` opens a shell with the same Python environment, for
-running other scripts against that torch.
+running other scripts with `ps.rocn.torch`.

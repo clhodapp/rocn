@@ -37,9 +37,8 @@
       # A Python package set with ROCn's packages under `rocn`.
       python = pkgs.python314.override { packageOverrides = rocnForGfx115XAndGfx120X.pythonOverrides; };
 
-      # ROCn's torch, and transformers from nixpkgs. transformers lists
-      # torch as an optional dependency, so the environment gets torch from
-      # ps.rocn.torch, and transformers imports that torch when it runs.
+      # ROCn's torch, and transformers from nixpkgs, which lists torch as an
+      # optional dependency and so uses ps.rocn.torch.
       env = python.withPackages (ps: [
         ps.rocn.torch
         ps.transformers
