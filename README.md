@@ -127,9 +127,12 @@ rocn.gfx120X.hipStdenv.mkDerivation { ... }
 torch of `rocn.gfx120X.pythonOverrides`.
 
 `pythonOverrides` leaves the other attributes of the package set
-unchanged. Packages of nixpkgs that depend on `torch` or `jax`, such as
-`transformers`, keep nixpkgs' builds of them unless
-`rocn.pythonPolyfill` is applied too, which shadows those attributes:
+unchanged. A package of nixpkgs that lists `torch` only as an optional
+dependency, such as `transformers`, works with `ps.rocn.torch` in the
+same environment, as in `examples/simple`. Packages of nixpkgs that
+require `torch` or `jax`, such as `accelerate` and `flax`, keep nixpkgs'
+builds of them unless `rocn.pythonPolyfill` is applied too, which
+shadows those attributes:
 
 ```nix
 python314.override {
