@@ -316,7 +316,9 @@ let
 
   therock-patchelf = callPackage ./therock-patchelf { };
 
-  rocmTree = callPackage ./rocm-tree.nix { };
+  # A ROCm tree (pkgs/rocm-tree.nix) whose run paths are rewritten with
+  # the patchelf of TheRock.
+  rocmTree = args: callPackage ./rocm-tree.nix { } ({ patchelf = therock-patchelf; } // args);
 
   # The Pythons of THEROCK_DIST_PYTHON_EXECUTABLES (build-artifact.nix).
   distPythons = callPackage (
@@ -713,7 +715,6 @@ let
         ) selected;
         extraLibraries = distPythons;
         inherit components;
-        patchelf = therock-patchelf;
       };
     in
     if unknown != [ ] then

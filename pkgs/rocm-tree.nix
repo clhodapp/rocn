@@ -27,16 +27,16 @@
   # merges them all.
   components ? null,
   # The patchelf that rewrites the run paths of the copied files, in
-  # autoPatchelf and in the --shrink-rpath of the fixup phase; null keeps
-  # the patchelf of the stdenv. nixpkgs' patchelf 0.15 can leave a
-  # library's PHDR segment outside every LOAD segment when it rewrites a
-  # file a second time after a rewrite that made the file larger. With a
-  # patchelf, a phase after the fixup fails the build on any ELF file
-  # that readelf rejects.
-  patchelf ? null,
+  # autoPatchelf and in the --shrink-rpath of the fixup phase, which is
+  # the patchelf of TheRock (pkgs/therock-patchelf). nixpkgs' patchelf
+  # 0.15 can leave the PHDR segment of a library outside every LOAD
+  # segment when it rewrites a file a second time after a rewrite that
+  # made the file larger. A phase after the fixup fails the build on any
+  # ELF file that readelf rejects.
+  patchelf,
 }:
 stdenv.mkDerivation (
-  lib.optionalAttrs (patchelf != null) {
+  {
     preFixup = ''
       export PATH=${patchelf}/bin:$PATH
     '';
