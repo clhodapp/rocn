@@ -29,12 +29,6 @@ nix.settings = {
 };
 ```
 
-The cache has the packages of the Packages section for the GPU families
-listed there: the artifacts, `rocm`, `hipStdenv`, and the Python
-packages of `pythonOverrides` for Python 3.12 to 3.14. `forFamilies`
-assembles its packages for several families locally from those cached
-packages.
-
 ## Overlays
 
 The flake has two overlays. They add the attribute `pkgs.rocn`, with the
