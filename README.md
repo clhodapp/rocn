@@ -47,9 +47,9 @@ those packages are built against.
   binary cache has them.
 - `overlays.consumer-nixpkgs` builds the ROCn packages against the
   nixpkgs you apply it to, so their derivations follow that nixpkgs.
-  Applied to the nixpkgs that ROCn pins, they are the derivations of
-  the binary cache. Applied to another nixpkgs, they build from source,
-  and a change to that nixpkgs rebuilds them.
+  Applied to the nixpkgs that ROCn pins, they are the derivations of the
+  binary cache. Applied to another nixpkgs, they build from source, and
+  a change to that nixpkgs rebuilds them.
 
 ### Without flakes
 
@@ -67,9 +67,9 @@ in
 pkgs.rocn.gfx120X.rocm
 ```
 
-Replace `main` with a commit to pin ROCn. Without a flake, Nix reads
-the cache from your settings, such as the NixOS configuration in the
-Binary cache section.
+Replace `main` with a commit to pin ROCn. Without a flake, Nix reads the
+cache from your settings, such as the NixOS configuration in the Binary
+cache section.
 
 ## Packages
 
@@ -249,8 +249,7 @@ since its run paths point into that tree.
 
 `examples/hip` is a flake that builds a CMake project with a HIP kernel
 and a rocBLAS call with `rocn.gfx120X.hipStdenvWithPackages (rocmPkgs: [
-rocmPkgs.blas ])`. The closure of its program is 5.6 GiB, and 26.2 GiB
-with `rocn.gfx120X.hipStdenv`.
+rocmPkgs.blas ])`.
 
 ## ROCn build details
 

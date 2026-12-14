@@ -36,10 +36,9 @@ nixpkgs stdenv of ROCn's pin with these changes:
   `CMAKE_HIP_ARCHITECTURES`, `GPU_TARGETS` and `AMDGPU_TARGETS`.
 
 The program's run paths point into that tree, so the program keeps it in
-its closure, 5.6 GiB in all. With `rocn.gfx120X.hipStdenv`, the tree is
-`rocn.gfx120X.rocm`, with every gfx120X artifact, and the closure is
-26.2 GiB. To use other ROCm libraries, add their artifacts to the
-selection.
+its closure. With `rocn.gfx120X.hipStdenv`, the tree is
+`rocn.gfx120X.rocm`, with every gfx120X artifact. To use other ROCm
+libraries, add their artifacts to the selection.
 
 The binary cache has the artifacts, so a build of the flake downloads
 them, assembles the tree, and compiles `saxpy.hip` locally. For a GPU of
