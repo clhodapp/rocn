@@ -60,15 +60,18 @@ the host files once and the device code of each family.
 `<family>.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` is the
 same kind of tree over the artifacts that the function selects from
 `rocmPkgs` and the artifacts they depend on (`closureOf` in
-pkgs/default.nix), for a program that needs part of ROCm. `rocmPkgs` has
-a field for each artifact, its package; for an artifact built per
-family, that is the package of the first family of the attribute set,
-and the tree takes the artifact of every family. Selecting an artifact
-of a set that builds together (`blas`, `sparse` and `solver`) brings the
+pkgs/default.nix), for a program that needs part of ROCm. It has the
+`lib`, `run` and `dev` components of those artifacts (`components` in
+`pkgs/rocm-tree.nix`). `rocmPkgs` has a field for each artifact, its
+package; for an artifact built per family, that is the package of the
+first family of the attribute set, and the tree takes the artifact of
+every family. The field's `test` and `doc` attributes, such as
+`rocmPkgs.blas.test`, select that component of the artifact as well
+(`extraComponents` in `pkgs/rocm-tree.nix`). Selecting an artifact of a
+set that builds together (`blas`, `sparse` and `solver`) brings the
 whole set, since hipBLAS links rocSOLVER. The dependencies come from the
 build graph, so the tree can hold artifacts that a program does not
-load. `rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ])` for gfx120X is 11
-GiB, against 19 GiB for `rocm`.
+load.
 
 ## The HIP stdenv
 
@@ -96,11 +99,9 @@ The stdenv also:
 
 `<family>.hipStdenvWithPackages select` is the same stdenv over the tree
 of `rocmWithPackages select` with `amd-llvm` and `core-hip` added to the
-selection, from the `lib`, `run` and `dev` components of the artifacts
-(`components` in `pkgs/rocm-tree.nix`). A program's run paths point into
-the stdenv's tree, so the program keeps that tree in its closure:
-`<family>.rocm` for `hipStdenv`, and the smaller tree for
-`hipStdenvWithPackages`.
+selection. A program's run paths point into the stdenv's tree, so the
+program keeps that tree in its closure: `<family>.rocm` for `hipStdenv`,
+and the smaller tree for `hipStdenvWithPackages`.
 
 ## The Python packages
 

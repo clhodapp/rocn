@@ -692,16 +692,35 @@ let
     # the scope, and the tree takes the artifact of every family. An
     # artifact of a set of coBuilt brings the rest of the set, whose
     # libraries it links.
-    rocmWithPackages = selectionTree null;
+    rocmWithPackages = selectionTree [
+      "lib"
+      "run"
+      "dev"
+    ];
     # The tree of `rocmWithPackages select`, with the given components of
     # the artifacts (pkgs/rocm-tree.nix), or all of them for null.
     selectionTree =
       components: select:
       let
+        # Each field is the package of an artifact, with `test` and `doc`,
+        # which select those components of the artifact as well.
         rocmPkgs = lib.genAttrs names (
-          n: if perFamily.${n} then byFamily.${builtins.head ordered}.${n} else once.${n}
+          n:
+          (if perFamily.${n} then byFamily.${builtins.head ordered}.${n} else once.${n})
+          // lib.genAttrs [ "test" "doc" ] (component: {
+            rocnComponent = component;
+            artifact = n;
+          })
         );
-        selectedNames = map (p: p.passthru.name) (select rocmPkgs);
+        chosen = select rocmPkgs;
+        markers = builtins.filter (x: x ? rocnComponent) chosen;
+        selectedNames = lib.unique (
+          map (p: p.passthru.name) (builtins.filter (x: !(x ? rocnComponent)) chosen)
+          ++ map (m: m.artifact) markers
+        );
+        extraComponents = lib.foldl' (
+          acc: m: acc // { ${m.artifact} = lib.unique ((acc.${m.artifact} or [ ]) ++ [ m.rocnComponent ]); }
+        ) { } markers;
         selected = lib.unique (
           lib.concatMap (n: setOf n ++ lib.concatMap (m: closureOf.${m}) (setOf n)) selectedNames
         );
@@ -709,12 +728,16 @@ let
       rocmTree {
         name = "rocm-${lib.concatStringsSep "-" orderedAttrs}-${
           lib.concatStringsSep "-" (lib.sort (a: b: a < b) selectedNames)
-        }${lib.optionalString (components != null) "-${lib.concatStringsSep "-" components}"}-${lock.version}";
+        }${lib.optionalString (components != null) "-${lib.concatStringsSep "-" components}"}${
+          lib.concatStrings (
+            lib.mapAttrsToList (a: cs: lib.concatMapStrings (c: "-${a}.${c}") cs) extraComponents
+          )
+        }-${lock.version}";
         artifacts = lib.concatMap (
           n: if perFamily.${n} then map (f: byFamily.${f}.${n}) ordered else [ once.${n} ]
         ) selected;
         extraLibraries = distPythons;
-        inherit components;
+        inherit components extraComponents;
       };
     in
     if unknown != [ ] then

@@ -26,6 +26,9 @@
   # from the directory names `<artifact>_<component>_<target>`; null
   # merges them all.
   components ? null,
+  # Components to merge beyond `components` for some artifacts, by the
+  # artifact's name, such as { blas = [ "test" ]; }.
+  extraComponents ? { },
   # The patchelf that autoPatchelf rewrites the run paths of the copied
   # files with, which is the patchelf of TheRock (pkgs/therock-patchelf).
   # Each file is rewritten once: a second rewrite, such as the
@@ -83,7 +86,20 @@ stdenv.mkDerivation (
             component=''${component%%_*}
             case " ${lib.concatStringsSep " " components} " in
               *" $component "*) ;;
-              *) continue ;;
+              *) ${
+                if extraComponents == { } then
+                  "continue"
+                else
+                  ''
+                    case ''${name%%_*} in
+                    ${lib.concatStrings (
+                      lib.mapAttrsToList (artifact: extra: ''
+                        ${artifact}) case " ${lib.concatStringsSep " " extra} " in *" $component "*) ;; *) continue ;; esac ;;
+                      '') extraComponents
+                    )}
+                      *) continue ;;
+                    esac''
+              } ;;
             esac''
         }
         if [[ $name == *_generic ]]; then

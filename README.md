@@ -112,7 +112,7 @@ its GPU family, or of `rocn.forFamilies [ ... ]` for several families
 | Attribute | What it is |
 |---|---|
 | `rocn.<family>.rocm` | The family's artifacts and the artifacts shared by the families, copied into a single ROCm prefix |
-| `rocn.<family>.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The selected artifacts and those they depend on, copied into a single ROCm prefix |
+| `rocn.<family>.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The libraries, programs and development files of the selected artifacts and those they depend on, copied into a single ROCm prefix; `rocmPkgs.blas.test` and `rocmPkgs.blas.doc` add the tests and benchmarks, or the documentation, of an artifact |
 | `rocn.<family>.hipStdenv` | A stdenv that compiles HIP with TheRock's clang for the family's GPUs, with `rocn.<family>.rocm` in the build inputs |
 | `rocn.<family>.hipStdenvWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The same stdenv with a ROCm tree of the selected artifacts in the build inputs, so that the programs it builds keep that smaller tree in their closure |
 | `rocn.<family>.pythonOverrides` | A Python package-set overlay that adds the packages below under `rocn` |
@@ -241,14 +241,27 @@ nixpkgs, take the inputs from ROCn's pin (`rocn.inputs.nixpkgs`), whose
 packages cache.nixos.org serves, or apply `overlays.consumer-nixpkgs`,
 which builds ROCn from source on your nixpkgs.
 
-`rocn.<family>.hipStdenvWithPackages` takes a function that selects
-artifacts from `rocmPkgs`, as `rocmWithPackages` does. Its ROCm tree has
-the selected artifacts, the artifacts they depend on, and the clang and
-HIP artifacts that the stdenv compiles with. The tree has the `lib`,
-`run` and `dev` components of those artifacts, and leaves out their
-tests, documentation and debug information. A program built with
-`hipStdenv` keeps the whole `rocn.<family>.rocm` tree in its closure,
-since its run paths point into that tree.
+`rocn.<family>.rocmWithPackages` takes a function that selects artifacts
+from `rocmPkgs`. Its tree has the `lib`, `run` and `dev` components of
+the selected artifacts and the artifacts they depend on: their
+libraries, programs, headers, CMake files and compiler. An artifact's
+`test` component holds its test programs, benchmarks and their data,
+such as `rocblas-test` and `rocblas-bench`, and its `doc` component its
+documentation; `rocmPkgs.blas.test` and `rocmPkgs.blas.doc` add them for
+`blas`:
+
+```nix
+rocn.gfx120X.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas rocmPkgs.blas.test ])
+```
+
+`rocn.<family>.rocm` has every component of every artifact of the
+family.
+
+`rocn.<family>.hipStdenvWithPackages` takes the same function. Its ROCm
+tree is that of `rocmWithPackages`, with the clang and HIP artifacts
+that the stdenv compiles with added to the selection. A program built
+with `hipStdenv` keeps the whole `rocn.<family>.rocm` tree in its
+closure, since its run paths point into that tree.
 
 `examples/hip` is a flake that builds a CMake project with a HIP kernel
 and a rocBLAS call with `rocn.gfx120X.hipStdenvWithPackages (rocmPkgs: [
