@@ -61,6 +61,9 @@ let
         root = sourcesDir + "/${name}";
         fileset = sourcesDir + "/${name}";
       };
+      # The staleness check of the lock reads its inputs from the
+      # directory rather than from the filtered copy.
+      inputsSrc = sourcesDir + "/${name}";
       lockFile = locksDir + "/pip-${name}-${tag}.json";
       inherit python;
     }).environment;

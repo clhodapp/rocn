@@ -270,6 +270,17 @@ let
 
   passthru = {
     inherit name families lockShell;
+    # For an artifact with no locks/cmake/<attribute>.json, the lockfile
+    # derived from that of another family, as that file would hold it;
+    # null otherwise.
+    derivedLockFile =
+      if !ownLocked && sibling != null then
+        {
+          name = "${attr}.json";
+          text = builtins.toJSON derivedLock;
+        }
+      else
+        null;
     # The libraries the artifact links against, for rocm-tree.nix.
     libraries = buildInputs;
   };
