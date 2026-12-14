@@ -365,7 +365,7 @@ TheRock's in the ways below.
   host and default target stay `x86_64-unknown-linux-gnu`, as in
   TheRock's builds.
 
-### Paths outside the Nix store
+### Eliminating paths outside the Nix store
 
 - ROCn's CMake has the nixpkgs patches that keep CMake's package
   searches inside the Nix store, away from `/usr` and `/opt`.
