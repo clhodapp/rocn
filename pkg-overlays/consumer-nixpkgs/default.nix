@@ -20,9 +20,8 @@
   # The package set for each host compiler of pkgs/compilers.nix:
   # `pkgs.rocn-gcc13_3` builds with GCC 13.3, and `pkgs.rocn-gcc13` is
   # the set of the newest GCC 13 release that ROCn builds with.
-  # `pkgs.rocn-gcc16` builds with the gcc16 of the nixpkgs this overlay is
-  # applied to, which is experimental. `pkgs.rocn` is the upstream set,
-  # the one built with the host compiler of TheRock's CI image, GCC 13.3.
+  # `pkgs.rocn` is the upstream set, the one built with the host compiler
+  # of TheRock's CI image, GCC 13.3.
   overlay =
     final: prev:
     let
@@ -51,11 +50,6 @@
         name = "gcc13_3";
         gcc = gcc13-pkgs.gcc13;
         gfortran = gcc13-pkgs.gfortran13;
-      };
-      rocn-gcc16 = packageSet {
-        name = "gcc16";
-        gcc = final.gcc16;
-        gfortran = final.gfortran16;
       };
       rocn-gcc13 = final.rocn-gcc13_3;
       rocn = final.rocn-gcc13_3;
