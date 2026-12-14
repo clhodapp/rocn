@@ -19,6 +19,9 @@
     root = dirOf requirements;
     fileset = requirements;
   };
+  # The lockfile names requirements.txt, which the staleness check reads
+  # from the directory of the file rather than from the filtered copy.
+  inputsSrc = dirOf requirements;
   inherit lockFile;
   python = python312;
 }).environment
