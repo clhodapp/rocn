@@ -26,13 +26,13 @@
   # from the directory names `<artifact>_<component>_<target>`; null
   # merges them all.
   components ? null,
-  # The patchelf that rewrites the run paths of the copied files, in
-  # autoPatchelf and in the --shrink-rpath of the fixup phase, which is
-  # the patchelf of TheRock (pkgs/therock-patchelf). nixpkgs' patchelf
-  # 0.15 can leave the PHDR segment of a library outside every LOAD
-  # segment when it rewrites a file a second time after a rewrite that
-  # made the file larger. A phase after the fixup fails the build on any
-  # ELF file that readelf rejects.
+  # The patchelf that autoPatchelf rewrites the run paths of the copied
+  # files with, which is the patchelf of TheRock (pkgs/therock-patchelf).
+  # Each file is rewritten once: a second rewrite, such as the
+  # --shrink-rpath of the fixup phase, can leave the PHDR segment of a
+  # file that the first rewrite made larger outside every LOAD segment,
+  # with the patchelf of nixpkgs and with the patchelf of TheRock. A phase
+  # after the fixup fails the build on any ELF file that readelf rejects.
   patchelf,
 }:
 stdenv.mkDerivation (
@@ -40,6 +40,7 @@ stdenv.mkDerivation (
     preFixup = ''
       export PATH=${patchelf}/bin:$PATH
     '';
+    dontPatchELF = true;
     postPhases = [ "checkElfPhase" ];
     checkElfPhase = ''
       bad=0
