@@ -1218,11 +1218,11 @@
         "purifier": "purifier_3"
       },
       "locked": {
-        "lastModified": 1795716537,
-        "narHash": "sha256-LhDHj0VOS4JBv05zkxpk+b9/uHi1rC3LjzwMEV9XHU4=",
+        "lastModified": 1797211474,
+        "narHash": "sha256-2KFSUDOs5FeOlWMa6V1MEcpJ+sK5cnwkUqf2lKrAOF8=",
         "owner": "nix-purifiers",
         "repo": "pip-purifier",
-        "rev": "1668f14e5b6c74eac2518757f01c994a5156e6a3",
+        "rev": "4fa7f3421111a7fcdd65099c36f285335558c049",
         "type": "github"
       },
       "original": {
@@ -1331,11 +1331,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797197229,
-        "narHash": "sha256-xR6yWCvKrSmZBkR+3n83age4bo18mopi3lQ8af5pA/A=",
+        "lastModified": 1797212398,
+        "narHash": "sha256-xdgEzWt5GPciPf043Lcpgptq9xZIYyZcxXsiVZm3V/E=",
         "owner": "clhodapp",
         "repo": "rocn",
-        "rev": "4096abd283f025d0e96d8d36219b55b4a902e63e",
+        "rev": "9d0c1e605136b55a216deb4e30cd9eee884bb26e",
         "type": "github"
       },
       "original": {
