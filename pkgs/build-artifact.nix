@@ -283,6 +283,17 @@ let
         null;
     # The libraries the artifact links against, for rocm-tree.nix.
     libraries = buildInputs;
+    # The attribute that names the lockfile, and its state: `locked`,
+    # `stale` (locked with other configure flags) or `unlocked` (no
+    # lockfile). The check `locks` reads both at evaluation time.
+    lockAttr = attr;
+    lockState =
+      if !locked then
+        "unlocked"
+      else if staleFlags then
+        "stale"
+      else
+        "locked";
   };
 
   # Both placeholders have the outputs of the build, so that a dependent
