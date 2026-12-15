@@ -467,30 +467,29 @@ let
     };
   };
 
-  packages =
-    {
-      inherit
-        rocm-sdk
-        rocm-bootstrap
-        uccl_2_15
-        uccl_2_14
-        uccl_2_13
-        ;
-    }
-    // jax
-    // lib.concatMapAttrs (
-      suffix: set: lib.mapAttrs' (name: lib.nameValuePair "${name}_${suffix}") set
-    ) releases
-    // {
-      inherit (r_2_15)
-        triton
-        torch
-        torchvision
-        torchaudio
-        apex
-        ;
-      uccl = uccl_2_15;
-    };
+  packages = {
+    inherit
+      rocm-sdk
+      rocm-bootstrap
+      uccl_2_15
+      uccl_2_14
+      uccl_2_13
+      ;
+  }
+  // jax
+  // lib.concatMapAttrs (
+    suffix: set: lib.mapAttrs' (name: lib.nameValuePair "${name}_${suffix}") set
+  ) releases
+  // {
+    inherit (r_2_15)
+      triton
+      torch
+      torchvision
+      torchaudio
+      apex
+      ;
+    uccl = uccl_2_15;
+  };
   # The names of an overlay cannot depend on the set it is applied to, so
   # the packages are defined for any Python, and a package for a Python
   # that ROCn lacks a build for throws when it is evaluated.

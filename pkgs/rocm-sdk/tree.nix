@@ -28,15 +28,13 @@ let
       ${python.sitePackages} ${libraries} ${lib.escapeShellArgs devices}
   '';
   libraries = python.pkgs.toPythonModule (
-    runCommand "rocm-sdk-python${python.pythonVersion}-${host.version}"
-      {
-        passthru = {
-          inherit host devices;
-          inherit (host) wheels version;
-          optional-dependencies.devel = [ devel ];
-        };
-      }
-      (tree "libraries" "${host}" "-")
+    runCommand "rocm-sdk-python${python.pythonVersion}-${host.version}" {
+      passthru = {
+        inherit host devices;
+        inherit (host) wheels version;
+        optional-dependencies.devel = [ devel ];
+      };
+    } (tree "libraries" "${host}" "-")
   );
   devel = python.pkgs.buildPythonPackage {
     pname = "rocm-sdk-devel";

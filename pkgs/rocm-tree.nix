@@ -59,96 +59,96 @@ stdenv.mkDerivation (
     '';
   }
   // {
-  inherit name;
-  dontUnpack = true;
-  nativeBuildInputs = [
-    autoPatchelfHook
-    makeWrapper
-  ];
-  buildInputs = lib.unique (lib.concatMap (a: a.passthru.libraries) artifacts) ++ extraLibraries;
-  installPhase = ''
-    runHook preInstall
-    mkdir -p $out
-    shopt -s nullglob
-    # The artifact directories to merge. The artifacts of several families
-    # each hold the same `_generic` directories, built in separate builds;
-    # the first of each is merged, as TheRock's Python packaging takes it
-    # (pkgs/rocm-python-wheels).
-    dirs=()
-    declare -A generic
-    for artifact in ${lib.escapeShellArgs artifacts}; do
-      for dir in "$artifact"/artifacts/*; do
-        [ -d "$dir" ] || continue
-        name=$(basename "$dir")${
-          lib.optionalString (components != null) ''
+    inherit name;
+    dontUnpack = true;
+    nativeBuildInputs = [
+      autoPatchelfHook
+      makeWrapper
+    ];
+    buildInputs = lib.unique (lib.concatMap (a: a.passthru.libraries) artifacts) ++ extraLibraries;
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out
+      shopt -s nullglob
+      # The artifact directories to merge. The artifacts of several families
+      # each hold the same `_generic` directories, built in separate builds;
+      # the first of each is merged, as TheRock's Python packaging takes it
+      # (pkgs/rocm-python-wheels).
+      dirs=()
+      declare -A generic
+      for artifact in ${lib.escapeShellArgs artifacts}; do
+        for dir in "$artifact"/artifacts/*; do
+          [ -d "$dir" ] || continue
+          name=$(basename "$dir")${
+            lib.optionalString (components != null) ''
 
-            component=''${name#*_}
-            component=''${component%%_*}
-            case " ${lib.concatStringsSep " " components} " in
-              *" $component "*) ;;
-              *) ${
-                if extraComponents == { } then
-                  "continue"
-                else
-                  ''
-                    case ''${name%%_*} in
-                    ${lib.concatStrings (
-                      lib.mapAttrsToList (artifact: extra: ''
-                        ${artifact}) case " ${lib.concatStringsSep " " extra} " in *" $component "*) ;; *) continue ;; esac ;;
-                      '') extraComponents
-                    )}
-                      *) continue ;;
-                    esac''
-              } ;;
-            esac''
-        }
-        if [[ $name == *_generic ]]; then
-          [ -z "''${generic[$name]:-}" ] || continue
-          generic[$name]=1
-        fi
-        dirs+=("$dir")
+              component=''${name#*_}
+              component=''${component%%_*}
+              case " ${lib.concatStringsSep " " components} " in
+                *" $component "*) ;;
+                *) ${
+                  if extraComponents == { } then
+                    "continue"
+                  else
+                    ''
+                      case ''${name%%_*} in
+                      ${lib.concatStrings (
+                        lib.mapAttrsToList (artifact: extra: ''
+                          ${artifact}) case " ${lib.concatStringsSep " " extra} " in *" $component "*) ;; *) continue ;; esac ;;
+                        '') extraComponents
+                      )}
+                        *) continue ;;
+                      esac''
+                } ;;
+              esac''
+          }
+          if [[ $name == *_generic ]]; then
+            [ -z "''${generic[$name]:-}" ] || continue
+            generic[$name]=1
+          fi
+          dirs+=("$dir")
+        done
       done
-    done
-    for dir in "''${dirs[@]}"; do
-      while IFS= read -r stage; do
-        if [ -n "$stage" ] && [ -d "$dir/$stage" ]; then
-          cp -r --no-preserve=mode,ownership "$dir/$stage"/. $out/
+      for dir in "''${dirs[@]}"; do
+        while IFS= read -r stage; do
+          if [ -n "$stage" ] && [ -d "$dir/$stage" ]; then
+            cp -r --no-preserve=mode,ownership "$dir/$stage"/. $out/
+          fi
+        done <"$dir/artifact_manifest.txt"
+      done
+      # The copies lost their modes; each file that is executable in a stage
+      # directory is made executable again.
+      for dir in "''${dirs[@]}"; do
+        while IFS= read -r stage; do
+          [ -n "$stage" ] && [ -d "$dir/$stage" ] || continue
+          (cd "$dir/$stage" && find . -type f -perm -u+x -print0) |
+            while IFS= read -r -d "" f; do chmod +x "$out/$f"; done
+        done <"$dir/artifact_manifest.txt"
+      done
+      # The CMake files of the artifacts read /var/empty/rocm where TheRock's
+      # sources have /opt/rocm, as the CMake setup hook of nixpkgs rewrote
+      # them; in the tree, those fallbacks are the tree itself.
+      grep -rlIZ --include='*.cmake' /var/empty/rocm $out |
+        xargs -0 -r sed -i "s|/var/empty/rocm|$out|g"
+      # HIP's programs read ROCM_PATH and HIP_PATH, which name the tree, as
+      # the wrappers of nixpkgs' clr set them.
+      for program in $out/bin/hipcc $out/bin/hipconfig; do
+        if [ -x "$program" ]; then
+          wrapProgram "$program" \
+            --set-default ROCM_PATH $out \
+            --set-default HIP_PATH $out \
+            --set-default HIP_PLATFORM amd
         fi
-      done <"$dir/artifact_manifest.txt"
-    done
-    # The copies lost their modes; each file that is executable in a stage
-    # directory is made executable again.
-    for dir in "''${dirs[@]}"; do
-      while IFS= read -r stage; do
-        [ -n "$stage" ] && [ -d "$dir/$stage" ] || continue
-        (cd "$dir/$stage" && find . -type f -perm -u+x -print0) |
-          while IFS= read -r -d "" f; do chmod +x "$out/$f"; done
-      done <"$dir/artifact_manifest.txt"
-    done
-    # The CMake files of the artifacts read /var/empty/rocm where TheRock's
-    # sources have /opt/rocm, as the CMake setup hook of nixpkgs rewrote
-    # them; in the tree, those fallbacks are the tree itself.
-    grep -rlIZ --include='*.cmake' /var/empty/rocm $out |
-      xargs -0 -r sed -i "s|/var/empty/rocm|$out|g"
-    # HIP's programs read ROCM_PATH and HIP_PATH, which name the tree, as
-    # the wrappers of nixpkgs' clr set them.
-    for program in $out/bin/hipcc $out/bin/hipconfig; do
-      if [ -x "$program" ]; then
-        wrapProgram "$program" \
-          --set-default ROCM_PATH $out \
-          --set-default HIP_PATH $out \
-          --set-default HIP_PLATFORM amd
-      fi
-    done
-    runHook postInstall
-  '';
-  # A build that takes the tree as an input finds ROCm and HIP in it.
-  setupHook = writeText "rocm-tree-setup-hook.sh" ''
-    export ROCM_PATH=@out@
-    export HIP_PATH=@out@
-  '';
-  # The symbolic links between the slices of the artifacts resolve in the
-  # merged tree. The stage directories are stripped as TheRock strips them.
-  dontStrip = true;
+      done
+      runHook postInstall
+    '';
+    # A build that takes the tree as an input finds ROCm and HIP in it.
+    setupHook = writeText "rocm-tree-setup-hook.sh" ''
+      export ROCM_PATH=@out@
+      export HIP_PATH=@out@
+    '';
+    # The symbolic links between the slices of the artifacts resolve in the
+    # merged tree. The stage directories are stripped as TheRock strips them.
+    dontStrip = true;
   }
 )

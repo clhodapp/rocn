@@ -42,83 +42,85 @@
 }:
 # A module of `python`, so that `python.withPackages` puts the packages'
 # console scripts next to the interpreter, where rocm_sdk looks for them.
-python.pkgs.toPythonModule (stdenv.mkDerivation {
-  pname = "rocm-sdk-${lib.optionalString hostOnly "host-"}python${python.pythonVersion}";
-  inherit (wheels) version;
-  outputs = [
-    "out"
-  ]
-  ++ lib.optionals hostOnly [
-    "kpackLibs"
-    "devel"
-  ];
-  dontUnpack = true;
-  nativeBuildInputs = [
-    patchelf
-    autoPatchelfHook
-    python
-    python.pkgs.pip
-    python.pkgs.setuptools
-  ];
-  # The libraries of nixpkgs that the artifacts link against without a run
-  # path, as TheRock's CI image has them installed; autoPatchelf adds a run
-  # path to each library a file needs that the packages do not provide.
-  buildInputs = wheels.libraries;
-  autoPatchelfIgnoreMissingDeps = map (p: "libpython${p.pythonVersion}.so*") otherPythons;
-  # Apart from autoPatchelf, the files keep the run paths and symbols
-  # TheRock's packager gave them.
-  dontFixup = true;
-  # The artifacts the wheels are made of, as inputs alone: the installed
-  # files name store paths of their closures, such as the GCC prefix in
-  # the clang configuration, which the compressed wheels hide from Nix's
-  # reference scan. With the artifacts among the inputs, the install keeps
-  # the paths its files name, and nothing else of the artifacts.
-  ROCN_ARTIFACTS = wheels.artifacts;
-  installPhase = ''
-    runHook preInstall
-    python -m pip install --no-index --no-deps --no-build-isolation \
-      --no-cache-dir --no-compile --prefix $out \
-      ${wheels}/rocm-${wheels.version}.tar.gz \
-      ${if hostOnly then "$(ls ${wheels}/*.whl | grep -v /rocm_sdk_device_)" else "${wheels}/*.whl"}
-    site=$out/${python.sitePackages}
-    PYTHONPATH=$site python -c 'from rocm_sdk import _devel; print(_devel.get_devel_root())'
-    patch -d $site -p1 -i ${./read-only-devel.patch}
-    python ${./link-devel-mirrors.py} $site
-    for dir in ${lib.escapeShellArgs systemLibraryDirs}; do
-      addAutoPatchelfSearchPath "$dir"
-    done
-    autoPatchelf $out
-    for other in ${lib.escapeShellArgs otherPythons}; do
-      grep -rlF "$other" $out | while read -r f; do
-        ${removeReferencesTo}/bin/remove-references-to -t "$other" "$f"
+python.pkgs.toPythonModule (
+  stdenv.mkDerivation {
+    pname = "rocm-sdk-${lib.optionalString hostOnly "host-"}python${python.pythonVersion}";
+    inherit (wheels) version;
+    outputs = [
+      "out"
+    ]
+    ++ lib.optionals hostOnly [
+      "kpackLibs"
+      "devel"
+    ];
+    dontUnpack = true;
+    nativeBuildInputs = [
+      patchelf
+      autoPatchelfHook
+      python
+      python.pkgs.pip
+      python.pkgs.setuptools
+    ];
+    # The libraries of nixpkgs that the artifacts link against without a run
+    # path, as TheRock's CI image has them installed; autoPatchelf adds a run
+    # path to each library a file needs that the packages do not provide.
+    buildInputs = wheels.libraries;
+    autoPatchelfIgnoreMissingDeps = map (p: "libpython${p.pythonVersion}.so*") otherPythons;
+    # Apart from autoPatchelf, the files keep the run paths and symbols
+    # TheRock's packager gave them.
+    dontFixup = true;
+    # The artifacts the wheels are made of, as inputs alone: the installed
+    # files name store paths of their closures, such as the GCC prefix in
+    # the clang configuration, which the compressed wheels hide from Nix's
+    # reference scan. With the artifacts among the inputs, the install keeps
+    # the paths its files name, and nothing else of the artifacts.
+    ROCN_ARTIFACTS = wheels.artifacts;
+    installPhase = ''
+      runHook preInstall
+      python -m pip install --no-index --no-deps --no-build-isolation \
+        --no-cache-dir --no-compile --prefix $out \
+        ${wheels}/rocm-${wheels.version}.tar.gz \
+        ${if hostOnly then "$(ls ${wheels}/*.whl | grep -v /rocm_sdk_device_)" else "${wheels}/*.whl"}
+      site=$out/${python.sitePackages}
+      PYTHONPATH=$site python -c 'from rocm_sdk import _devel; print(_devel.get_devel_root())'
+      patch -d $site -p1 -i ${./read-only-devel.patch}
+      python ${./link-devel-mirrors.py} $site
+      for dir in ${lib.escapeShellArgs systemLibraryDirs}; do
+        addAutoPatchelfSearchPath "$dir"
       done
-    done
-  ''
-  + lib.optionalString hostOnly ''
-    # The wheels' directory is named by pip's direct_url.json records and
-    # by a run-path entry that the compiler wrapper of the wheels' build
-    # gave the packager's launcher programs, for a lib directory that the
-    # wheels do not have.
-    grep -rlF ${wheels} $out | while read -r f; do
-      ${removeReferencesTo}/bin/remove-references-to -t ${wheels} "$f"
-    done
-    python ${./rewrite-shebangs.py} $out ${python.interpreter} ${buildPython}
-    python ${./scrub-references.py} ${patchelf}/bin/patchelf ${removeReferencesTo}/bin/remove-references-to \
-      $out ${lib.escapeShellArgs debugInfoPaths}
-    python ${./relative-runpaths.py} ${patchelf}/bin/patchelf $out $out
-    python ${./runtime-runpaths.py} ${patchelf}/bin/patchelf $out
-    python ${./split-kpack.py} ${patchelf}/bin/patchelf $out $kpackLibs
-    # The files of the rocm-sdk-devel package: the expanded devel tree, the
-    # rocm_sdk_devel module and its dist-info.
-    mkdir -p $devel/${python.sitePackages}
-    for entry in $site/_rocm_sdk_devel $site/rocm_sdk_devel $site/rocm_sdk_devel-*.dist-info; do
-      mv "$entry" $devel/${python.sitePackages}/
-    done
-  ''
-  + ''
-    runHook postInstall
-  '';
-  passthru = {
-    inherit wheels python;
-  };
-})
+      autoPatchelf $out
+      for other in ${lib.escapeShellArgs otherPythons}; do
+        grep -rlF "$other" $out | while read -r f; do
+          ${removeReferencesTo}/bin/remove-references-to -t "$other" "$f"
+        done
+      done
+    ''
+    + lib.optionalString hostOnly ''
+      # The wheels' directory is named by pip's direct_url.json records and
+      # by a run-path entry that the compiler wrapper of the wheels' build
+      # gave the packager's launcher programs, for a lib directory that the
+      # wheels do not have.
+      grep -rlF ${wheels} $out | while read -r f; do
+        ${removeReferencesTo}/bin/remove-references-to -t ${wheels} "$f"
+      done
+      python ${./rewrite-shebangs.py} $out ${python.interpreter} ${buildPython}
+      python ${./scrub-references.py} ${patchelf}/bin/patchelf ${removeReferencesTo}/bin/remove-references-to \
+        $out ${lib.escapeShellArgs debugInfoPaths}
+      python ${./relative-runpaths.py} ${patchelf}/bin/patchelf $out $out
+      python ${./runtime-runpaths.py} ${patchelf}/bin/patchelf $out
+      python ${./split-kpack.py} ${patchelf}/bin/patchelf $out $kpackLibs
+      # The files of the rocm-sdk-devel package: the expanded devel tree, the
+      # rocm_sdk_devel module and its dist-info.
+      mkdir -p $devel/${python.sitePackages}
+      for entry in $site/_rocm_sdk_devel $site/rocm_sdk_devel $site/rocm_sdk_devel-*.dist-info; do
+        mv "$entry" $devel/${python.sitePackages}/
+      done
+    ''
+    + ''
+      runHook postInstall
+    '';
+    passthru = {
+      inherit wheels python;
+    };
+  }
+)

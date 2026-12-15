@@ -641,14 +641,16 @@ let
   # targets, as the scopes install them (pkgs/rocm-sdk/tree.nix): the host
   # packages of allWheels, which TheRock's release pairs with the device
   # packages of any set of targets, and a device package for each target.
-  sdkHost = python: (allWheels.forPython python).override {
-    hostOnly = true;
-    buildPython = therock-python;
-    debugInfoPaths = [
-      compiler.gcc.cc
-      compiler.gfortran.cc
-    ];
-  };
+  sdkHost =
+    python:
+    (allWheels.forPython python).override {
+      hostOnly = true;
+      buildPython = therock-python;
+      debugInfoPaths = [
+        compiler.gcc.cc
+        compiler.gfortran.cc
+      ];
+    };
   sdkDevices = lib.genAttrs allTargets (
     target:
     callPackage ./rocm-sdk/device.nix {
@@ -683,62 +685,62 @@ let
         # The debug tools build rocgdb for each of these Pythons.
         extraLibraries = distPythons;
       };
-    # A ROCm tree of the artifacts that a function selects from
-    # `rocmPkgs`, and the artifacts they depend on, for a program that
-    # needs part of ROCm and not the whole tree in its closure:
-    # `rocmWithPackages (rocmPkgs: [ rocmPkgs.blas rocmPkgs.rocwmma ])`. Each
-    # field of `rocmPkgs` is the package of an artifact; for an
-    # artifact built per family, the package of the first family of
-    # the scope, and the tree takes the artifact of every family. An
-    # artifact of a set of coBuilt brings the rest of the set, whose
-    # libraries it links.
-    rocmWithPackages = selectionTree [
-      "lib"
-      "run"
-      "dev"
-    ];
-    # The tree of `rocmWithPackages select`, with the given components of
-    # the artifacts (pkgs/rocm-tree.nix), or all of them for null.
-    selectionTree =
-      components: select:
-      let
-        # Each field is the package of an artifact, with `test` and `doc`,
-        # which select those components of the artifact as well.
-        rocmPkgs = lib.genAttrs names (
-          n:
-          (if perFamily.${n} then byFamily.${builtins.head ordered}.${n} else once.${n})
-          // lib.genAttrs [ "test" "doc" ] (component: {
-            rocnComponent = component;
-            artifact = n;
-          })
-        );
-        chosen = select rocmPkgs;
-        markers = builtins.filter (x: x ? rocnComponent) chosen;
-        selectedNames = lib.unique (
-          map (p: p.passthru.name) (builtins.filter (x: !(x ? rocnComponent)) chosen)
-          ++ map (m: m.artifact) markers
-        );
-        extraComponents = lib.foldl' (
-          acc: m: acc // { ${m.artifact} = lib.unique ((acc.${m.artifact} or [ ]) ++ [ m.rocnComponent ]); }
-        ) { } markers;
-        selected = lib.unique (
-          lib.concatMap (n: setOf n ++ lib.concatMap (m: closureOf.${m}) (setOf n)) selectedNames
-        );
-      in
-      rocmTree {
-        name = "rocm-${lib.concatStringsSep "-" orderedAttrs}-${
-          lib.concatStringsSep "-" (lib.sort (a: b: a < b) selectedNames)
-        }${lib.optionalString (components != null) "-${lib.concatStringsSep "-" components}"}${
-          lib.concatStrings (
-            lib.mapAttrsToList (a: cs: lib.concatMapStrings (c: "-${a}.${c}") cs) extraComponents
-          )
-        }-${lock.version}";
-        artifacts = lib.concatMap (
-          n: if perFamily.${n} then map (f: byFamily.${f}.${n}) ordered else [ once.${n} ]
-        ) selected;
-        extraLibraries = distPythons;
-        inherit components extraComponents;
-      };
+      # A ROCm tree of the artifacts that a function selects from
+      # `rocmPkgs`, and the artifacts they depend on, for a program that
+      # needs part of ROCm and not the whole tree in its closure:
+      # `rocmWithPackages (rocmPkgs: [ rocmPkgs.blas rocmPkgs.rocwmma ])`. Each
+      # field of `rocmPkgs` is the package of an artifact; for an
+      # artifact built per family, the package of the first family of
+      # the scope, and the tree takes the artifact of every family. An
+      # artifact of a set of coBuilt brings the rest of the set, whose
+      # libraries it links.
+      rocmWithPackages = selectionTree [
+        "lib"
+        "run"
+        "dev"
+      ];
+      # The tree of `rocmWithPackages select`, with the given components of
+      # the artifacts (pkgs/rocm-tree.nix), or all of them for null.
+      selectionTree =
+        components: select:
+        let
+          # Each field is the package of an artifact, with `test` and `doc`,
+          # which select those components of the artifact as well.
+          rocmPkgs = lib.genAttrs names (
+            n:
+            (if perFamily.${n} then byFamily.${builtins.head ordered}.${n} else once.${n})
+            // lib.genAttrs [ "test" "doc" ] (component: {
+              rocnComponent = component;
+              artifact = n;
+            })
+          );
+          chosen = select rocmPkgs;
+          markers = builtins.filter (x: x ? rocnComponent) chosen;
+          selectedNames = lib.unique (
+            map (p: p.passthru.name) (builtins.filter (x: !(x ? rocnComponent)) chosen)
+            ++ map (m: m.artifact) markers
+          );
+          extraComponents = lib.foldl' (
+            acc: m: acc // { ${m.artifact} = lib.unique ((acc.${m.artifact} or [ ]) ++ [ m.rocnComponent ]); }
+          ) { } markers;
+          selected = lib.unique (
+            lib.concatMap (n: setOf n ++ lib.concatMap (m: closureOf.${m}) (setOf n)) selectedNames
+          );
+        in
+        rocmTree {
+          name = "rocm-${lib.concatStringsSep "-" orderedAttrs}-${
+            lib.concatStringsSep "-" (lib.sort (a: b: a < b) selectedNames)
+          }${lib.optionalString (components != null) "-${lib.concatStringsSep "-" components}"}${
+            lib.concatStrings (
+              lib.mapAttrsToList (a: cs: lib.concatMapStrings (c: "-${a}.${c}") cs) extraComponents
+            )
+          }-${lock.version}";
+          artifacts = lib.concatMap (
+            n: if perFamily.${n} then map (f: byFamily.${f}.${n}) ordered else [ once.${n} ]
+          ) selected;
+          extraLibraries = distPythons;
+          inherit components extraComponents;
+        };
     in
     if unknown != [ ] then
       throw "ROCn has no GPU families ${lib.concatStringsSep ", " unknown}."
