@@ -741,6 +741,24 @@ let
           extraLibraries = distPythons;
           inherit components extraComponents;
         };
+      pythonOverrides = callPackage ./python-overrides { } {
+        inherit targets;
+        rocmSdkFor = python: sdkTree python targets;
+        pytorchFor = pytorchMultiArch;
+        pytorchSplitFor = pytorchSplit;
+        jaxFor = jaxMultiArch;
+        inherit rocmBootstrapSrc;
+        sdkPythonVersions = map (p: p.pythonVersion) distPythons;
+        wheelPythonVersions = [
+          "3.12"
+          "3.13"
+          "3.14"
+        ];
+        debugInfoPaths = [
+          compiler.gcc.cc
+          compiler.gfortran.cc
+        ];
+      };
     in
     if unknown != [ ] then
       throw "ROCn has no GPU families ${lib.concatStringsSep ", " unknown}."
@@ -770,25 +788,20 @@ let
             );
             inherit targets;
           };
-        pythonOverrides = callPackage ./python-overrides { } {
-          inherit targets;
-          rocmSdkFor = python: sdkTree python targets;
-          pytorchFor = pytorchMultiArch;
-          pytorchSplitFor = pytorchSplit;
-          jaxFor = jaxMultiArch;
-          inherit rocmBootstrapSrc;
-          sdkPythonVersions = map (p: p.pythonVersion) distPythons;
-          wheelPythonVersions = [
-            "3.12"
-            "3.13"
-            "3.14"
-          ];
-          debugInfoPaths = [
-            compiler.gcc.cc
-            compiler.gfortran.cc
-          ];
-        };
-      };
+        inherit pythonOverrides;
+      }
+      # python311 to python314: the Pythons of distPythons with
+      # pythonOverrides as their packageOverrides. With overlays.default
+      # these are the Pythons of ROCn's nixpkgs pin, so their package sets
+      # are the derivations that the binary cache has.
+      // lib.listToAttrs (
+        map (
+          python:
+          lib.nameValuePair "python${lib.replaceStrings [ "." ] [ "" ] python.pythonVersion}" (
+            python.override { packageOverrides = pythonOverrides; }
+          )
+        ) distPythons
+      );
   rocmPythonWheelsOf =
     wheelFamilies:
     callPackage ./rocm-python-wheels {

@@ -15,6 +15,7 @@ family, `pkgs.rocn.<family>`:
 | `pkgs.rocn.<family>.rocm` | Every artifact of the family and every artifact built once, merged into one ROCm prefix |
 | `pkgs.rocn.<family>.hipStdenvWithPackages (rocmPkgs: [ ... ])` | The HIP stdenv over a ROCm tree of the selected artifacts |
 | `pkgs.rocn.<family>.hipStdenv` | A stdenv whose compiler is TheRock's clang, wrapped, that compiles HIP for the family |
+| `pkgs.rocn.<family>.python311` to `pkgs.rocn.<family>.python314` | The Pythons of the nixpkgs that the scope is built against, with `pythonOverrides` as their `packageOverrides`; with `overlays.default`, the Pythons of ROCn's nixpkgs pin, whose packages under `rocn` the binary cache has |
 | `pkgs.rocn.<family>.pythonOverrides` | A Python package-set overlay that adds `rocn`, with `rocm-sdk`, `triton`, `torch`, `torchvision`, `torchaudio`, `apex`, `uccl` and JAX |
 | `pkgs.rocn.forFamilies [ <family> ... ]` | An attribute set of the same shape for several families |
 | `pkgs.rocn.pythonPolyfill` | A Python package-set overlay, applied after the `pythonOverrides` of `rocn.<family>` or `forFamilies`, that binds nixpkgs' names of those packages to the packages of `rocn` |
@@ -36,12 +37,7 @@ rocn.gfx120X.hipStdenv.mkDerivation {
 and a Python environment:
 
 ```nix
-let
-  python = pkgs.python314.override {
-    packageOverrides = pkgs.rocn.gfx120X.pythonOverrides;
-  };
-in
-python.withPackages (ps: [ ps.rocn.torch ps.rocn.torchvision ])
+pkgs.rocn.gfx120X.python314.withPackages (ps: [ ps.rocn.torch ps.rocn.torchvision ])
 ```
 
 ## The ROCm tree
@@ -151,6 +147,16 @@ a suffix are `torch_2_15` and its companions.
 The overlay also has `jax-rocm10-plugin` and `jax-rocm10-pjrt`, the
 wheels of TheRock's `external-builds/jax`, with `jax` and `jaxlib` from
 PyPI in the version those wheels build against.
+
+`python311` to `python314` are the Pythons of `distPythons` in
+`pkgs/default.nix`, taken from the scope's package set, with
+`pythonOverrides` as their `packageOverrides`. The scope's package set
+is ROCn's nixpkgs pin with `overlays.default` and the consumer's nixpkgs
+with `overlays.consumer-nixpkgs`, so these Pythons follow the same split
+as the artifacts. A consumer that extends a set composes its
+`packageOverrides` with `old.packageOverrides` in
+`python314.override (old: { ... })`, which keeps the packages under
+`rocn` the derivations of the scope.
 
 `rocm-sdk` is built for Python 3.11 to 3.14 (`distPythons` in
 `pkgs/default.nix`), and the other packages for Python 3.12 to 3.14

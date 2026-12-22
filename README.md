@@ -109,33 +109,68 @@ its GPU family, or of `rocn.forFamilies [ ... ]` for several families
 | `rocn.<family>.rocmWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The libraries, programs and development files of the selected artifacts and those they depend on, copied into a single ROCm prefix; `rocmPkgs.blas.test` and `rocmPkgs.blas.doc` add the tests and benchmarks, or the documentation, of an artifact |
 | `rocn.<family>.hipStdenv` | A stdenv that compiles HIP with TheRock's clang for the family's GPUs, with `rocn.<family>.rocm` in the build inputs |
 | `rocn.<family>.hipStdenvWithPackages (rocmPkgs: [ rocmPkgs.blas ... ])` | The same stdenv with a ROCm tree of the selected artifacts in the build inputs, so that the programs it builds keep that smaller tree in their closure |
+| `rocn.<family>.python311` to `rocn.<family>.python314` | The Pythons of the nixpkgs that the ROCn packages are built against, with `pythonOverrides` as their `packageOverrides`: with `overlays.default`, the Pythons of ROCn's nixpkgs pin, whose packages under `rocn` the binary cache has |
 | `rocn.<family>.pythonOverrides` | A Python package-set overlay that adds the packages below under `rocn` |
 | `rocn.pythonPolyfill` | A Python package-set overlay, applied after `pythonOverrides`, that binds nixpkgs' `torch`, `triton`, `torchvision`, `torchaudio`, `apex`, `jax` and `jaxlib` to the packages under `rocn` |
 
 ```nix
 rocn.gfx120X.hipStdenv.mkDerivation { ... }
-(python314.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
+rocn.gfx120X.python314.withPackages (ps: [ ps.rocn.torch ])
 ```
 
-`examples/simple` is a flake that runs a small language model with the
-torch of `rocn.gfx120X.pythonOverrides`.
+`examples/simple` is a flake that runs a small language model with
+ROCn's torch for the gfx120X family.
+
+### Python packages from the binary cache
+
+`rocn.<family>.python314` and the other Pythons of `rocn.<family>` come
+from the nixpkgs that the ROCn packages are built against, as the
+overlays choose it. With `overlays.default` they are the Pythons of
+ROCn's nixpkgs pin: the packages under `ps.rocn` in their package sets
+are the derivations of the binary cache, and the rest of the set comes
+from ROCn's nixpkgs pin, whose builds cache.nixos.org serves. A Python
+environment built from them downloads torch, triton and the ROCm Python
+packages:
+
+```nix
+rocn.gfx120X.python314.withPackages (ps: [ ps.rocn.torch ps.transformers ])
+```
+
+With `overlays.consumer-nixpkgs` they are the Pythons of your nixpkgs,
+and the packages under `ps.rocn` build from source.
 
 `pythonOverrides` leaves the other attributes of the package set
-unchanged. A package of nixpkgs that lists `torch` only as an optional
+unchanged. A package of nixpkgs that lists `torch` as an optional
 dependency, such as `transformers`, works with `ps.rocn.torch` in the
 same environment, as in `examples/simple`. Packages of nixpkgs that
 require `torch` or `jax`, such as `accelerate` and `flax`, keep nixpkgs'
 builds of them unless `rocn.pythonPolyfill` is applied too, which
-shadows those attributes:
+shadows those attributes. To add the polyfill or further packages to the
+set, extend its `packageOverrides`. The added packages build against
+ROCn's nixpkgs pin, and the packages under `ps.rocn` keep the
+derivations of the cache:
 
 ```nix
-python314.override {
-  packageOverrides = lib.composeManyExtensions [
-    rocn.gfx120X.pythonOverrides
-    rocn.pythonPolyfill
-  ];
-}
+let
+  python = rocn.gfx120X.python314.override (old: {
+    packageOverrides = lib.composeManyExtensions [
+      old.packageOverrides
+      rocn.pythonPolyfill
+      (self: super: { my-package = self.callPackage ./my-package.nix { }; })
+    ];
+  });
+in
+python.withPackages (ps: [ ps.accelerate ps.my-package ])
 ```
+
+`pythonOverrides` can also be the `packageOverrides` of a Python from
+another nixpkgs, such as `pkgs.python314.override { packageOverrides =
+rocn.gfx120X.pythonOverrides; }`. The packages under `ps.rocn` are then
+built for that Python. A Python of another nixpkgs commit is a different
+derivation, even in the same version, so those packages are derivations
+that the cache lacks, and the build compiles torch, triton, torchvision
+and the ROCm Python packages from source, which takes hours. The cache
+serves them when the nixpkgs is ROCn's pin (`rocn.inputs.nixpkgs`).
 
 The Python packages under `ps.rocn`, for Python 3.12 to 3.14, are built
 for TheRock's GPU targets together, as TheRock's release builds them.
@@ -181,7 +216,7 @@ For Python 3.12 to 3.14, the overlay also has JAX 0.11.2:
 | `jax`, `jaxlib` | JAX's wheels from PyPI |
 
 ```nix
-(python313.override { packageOverrides = rocn.gfx120X.pythonOverrides; }).withPackages (ps: [ ps.rocn.jax ps.rocn.jax-rocm10-plugin ])
+rocn.gfx120X.python313.withPackages (ps: [ ps.rocn.jax ps.rocn.jax-rocm10-plugin ])
 ```
 
 ### Assembling packages for several GPU families
@@ -195,7 +230,7 @@ listed families. A machine with an RX 9070 and an RX 6800 would use
 let
   rocnForGfx120XAndGfx103X = rocn.forFamilies [ "gfx120X" "gfx103X" ];
 in
-(python314.override { packageOverrides = rocnForGfx120XAndGfx103X.pythonOverrides; }).withPackages (ps: [ ps.rocn.torch ])
+rocnForGfx120XAndGfx103X.python314.withPackages (ps: [ ps.rocn.torch ])
 ```
 
 In `rocnForGfx120XAndGfx103X`, `rocm` has the gfx120X and gfx103X
