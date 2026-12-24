@@ -81,12 +81,13 @@
             ;
         };
 
-        configs = lib: lib.caisson.mkModules ./configs;
+        inherit (caisson.lib.caisson.defaultDirs ./.)
+          configs
+          libOverlays
+          pkgOverlays
+          ;
 
         pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };
-
-        libOverlays = lib: lib.caisson.mkLibOverlays ./lib-overlays;
-        pkgOverlays = lib: lib.caisson.mkPkgOverlays ./pkg-overlays;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };
